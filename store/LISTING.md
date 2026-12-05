@@ -32,7 +32,7 @@ Five blockers. One extension.
 
 Shield replaces the pile of ad blockers, pop-up blockers and security add-ons you used to need. It stops ads, trackers, sneaky pop-ups, scam sites and risky downloads, and it does it with one clean, fast extension.
 
-WHAT SCHILD DOES
+WHAT SHIELD DOES
 
 Pop-up blocker that understands clicks
 Many streaming and download sites lay an invisible layer over the video player. Your click on "Play" opens an ad in a new tab. Shield catches it and shows a short notice. If you did want the window, one click on "Open" brings it back.
