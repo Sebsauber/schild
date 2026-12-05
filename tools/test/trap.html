@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Filmabend</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;background:light-dark(#e6ebea,#121414)}
+#player{width:432px;height:243px;margin:24px;border-radius:16px;background:radial-gradient(circle at 50% 45%,#4a505a,#141518);display:grid;place-items:center}
+#player::before,#player::after{content:'';grid-area:1/1}
+#player::before{width:56px;height:56px;border-radius:50%;background:#fff}
+#player::after{border:solid transparent;border-width:11px 0 11px 17px;border-left-color:#141518;translate:3px}
+#trap{position:fixed;inset:0;opacity:0;z-index:9}
+</style>
+<div id="player"></div>
+<a id="trap" href="http://ads.localhost:8765/ad.html" target="_blank"></a>
+<script async src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>
+<img src="https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?guid=ON" alt="">
+<script async src="https://static.hotjar.com/c/hotjar-1.js?sv=6"></script>
+<script>
+document.addEventListener('click', () => window.open('http://ads.localhost:8765/pop.html'), { once: true });
+</script>

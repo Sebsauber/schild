@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="de" data-seed="meer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schild: alle Blocker in einer Chrome-Erweiterung</title>
+<meta name="description" content="Werbeblocker, Pop-up-Sperre, Tracker-Schutz, Download-Prüfung und DNS-Filter in einer Chrome-Erweiterung. Entwickelt in Deutschland, kostenlos und quelloffen.">
+<meta property="og:title" content="Schild: alle Blocker in einer Erweiterung">
+<meta property="og:description" content="Werbung, Tracker, heimliche Pop-ups, gefährliche Seiten und Downloads. Eine Erweiterung statt fünf.">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="site.css">
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/logo.svg" alt="" width="32" height="32">Schild</a>
+    <nav>
+      <a href="#funktionen">Funktionen</a>
+      <a href="#installieren">Installieren</a>
+      <a href="#fragen">Fragen</a>
+      <a href="#trinkgeld">Trinkgeld</a>
+    </nav>
+    <a class="btn" href="https://chromewebstore.google.com/search/Schild">Zu Chrome hinzufügen</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <p class="made"><span class="flag"></span>Entwickelt in Deutschland. Für deine Privatsphäre.</p>
+      <h1>Fünf Blocker. Eine Erweiterung.</h1>
+      <p>Werbung, Tracker, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads: Schild stoppt alles, wofür du bisher mehrere Erweiterungen gebraucht hast. Kostenlos und quelloffen.</p>
+      <div class="cta">
+        <a class="btn big" href="https://chromewebstore.google.com/search/Schild"><svg class="i"><use href="icons.svg#add"/></svg>Zu Chrome hinzufügen</a>
+        <a class="btn big tonal" href="#installieren">So geht’s</a>
+      </div>
+    </div>
+    <div class="shots">
+      <picture class="back">
+        <source srcset="img/popup-sonne-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="img/popup-sonne-light.png" alt="" width="340" height="570">
+      </picture>
+      <picture class="front">
+        <source srcset="img/popup-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="img/popup-light.png" alt="Das Fenster von Schild: auf filmabend.example wurden 5 Werbe- und Trackeranfragen und 1 Pop-up blockiert" width="340" height="570">
+      </picture>
+    </div>
+  </section>
+
+  <section class="wrap" id="funktionen">
+    <h2>Was Schild macht</h2>
+    <div class="bento">
+      <article class="tile wide">
+        <div class="txt">
+          <h3>Pop-ups beim Klicken</h3>
+          <p>Viele Streamingseiten legen eine unsichtbare Fläche über den Player. Der Klick darauf öffnet Werbung in einem neuen Tab. Schild fängt ihn ab und meldet sich kurz. Wolltest du das Fenster doch, reicht „Öffnen“.</p>
+        </div>
+        <picture>
+          <source srcset="img/trap-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="img/trap-light.png" alt="Ein Videoplayer, darunter die Meldung „Pop-up blockiert“ mit den Knöpfen „Öffnen“ und „Immer erlauben“" width="480" height="340" loading="lazy">
+        </picture>
+      </article>
+      <article class="tile tint">
+        <span class="badge"><svg class="i"><use href="icons.svg#block"/></svg></span>
+        <div class="txt">
+          <h3>Werbung und Tracker</h3>
+          <p>Schild nutzt die Filterlisten von uBlock Origin Lite. Werbung und bekannte Tracker lädt Chrome dann gar nicht erst.</p>
+        </div>
+      </article>
+      <article class="tile">
+        <div class="txt">
+          <h3>Downloads mit Rückfrage</h3>
+          <p>Programme und getarnte Dateien wie rechnung.pdf.exe hält Schild an, bis du entscheidest. Seiten, denen du vertraust, kommen auf eine Liste.</p>
+        </div>
+        <picture>
+          <source srcset="img/download-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="img/download-light.png" alt="Rückfrage zu setup.exe mit den Knöpfen „Behalten“ und „Löschen“" width="420" height="400" loading="lazy">
+        </picture>
+      </article>
+      <article class="tile wide">
+        <div class="txt">
+          <h3>Gefährliche Seiten</h3>
+          <p>Steht eine Adresse auf einer Liste für Schadsoftware oder Betrug, stoppt Schild die Seite, bevor sie lädt. In den Einstellungen siehst du außerdem, ob Chromes eigener Schutz Safe Browsing eingeschaltet ist.</p>
+        </div>
+        <picture>
+          <source srcset="img/block-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="img/block-light.png" alt="Warnseite „Diese Seite wurde angehalten“ für eine Adresse auf einer Sperrliste" width="620" height="620" loading="lazy">
+        </picture>
+      </article>
+      <article class="tile wide dns">
+        <div class="txt">
+          <h3>DNS mit Filter</h3>
+          <p>Ein Klick stellt Chrome auf AdGuard DNS, DNS4EU, Mullvad oder einen eigenen Server um. Werbeadressen fallen dann schon bei der Namensauflösung weg. Dafür braucht es ein kleines Hilfsprogramm, das unter Windows läuft.</p>
+        </div>
+        <picture>
+          <source srcset="img/dns-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="img/dns-light.png" alt="Auswahl der DNS-Dienste in Schild, AdGuard DNS ist gewählt" width="672" height="312" loading="lazy">
+        </picture>
+      </article>
+      <article class="tile look">
+        <div class="txt">
+          <h3>Deine Farbe</h3>
+          <p>Sechs Farbtöne im Stil von Material You, hell und dunkel. Probier sie gleich hier aus.</p>
+        </div>
+        <div class="seeds">
+          <button data-seed="meer" aria-label="Meer" aria-pressed="true"></button>
+          <button data-seed="himmel" aria-label="Himmel"></button>
+          <button data-seed="lavendel" aria-label="Lavendel"></button>
+          <button data-seed="beere" aria-label="Beere"></button>
+          <button data-seed="sonne" aria-label="Sonne"></button>
+          <button data-seed="wald" aria-label="Wald"></button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap install" id="installieren">
+    <div class="lead">
+      <h2>Installieren</h2>
+      <p>Schild gibt es kostenlos im Chrome Web Store. Ein Klick genügt:</p>
+      <a class="btn big" href="https://chromewebstore.google.com/search/Schild"><svg class="i"><use href="icons.svg#add"/></svg>Zu Chrome hinzufügen</a>
+    </div>
+    <ol class="steps">
+      <li><h3>Im Store öffnen</h3><p>Öffne Schild im Chrome Web Store und klicke auf „Hinzufügen“. Updates kommen danach von selbst.</p></li>
+      <li><h3>Bestätigen</h3><p>Chrome zeigt, welche Rechte Schild braucht. Mit „Erweiterung hinzufügen“ ist der Schutz sofort aktiv, ohne Konto und ohne Einrichtung.</p></li>
+      <li><h3>Anheften</h3><p>Über das Puzzle-Symbol neben der Adresszeile kannst du Schild an die Leiste anheften. Ein Klick darauf zeigt, was auf der Seite blockiert wurde.</p></li>
+    </ol>
+    <aside class="helper">
+      <h3>DNS-Schalter einrichten (Windows)</h3>
+      <p>Lade zusätzlich <a href="https://github.com/Sebsauber/schild/releases/latest"><code>schild-dns.zip</code></a> von GitHub, entpacke es in einen festen Ordner und starte <code>install.cmd</code>. Danach kannst du in Schild ein DNS wählen. Chrome zeigt dann „Wird von deiner Organisation verwaltet“, weil die Einstellung als Richtlinie gespeichert wird. Mit <code>uninstall.cmd</code> ist alles wieder weg.</p>
+    </aside>
+  </section>
+
+  <section class="wrap faq" id="fragen">
+    <h2>Fragen</h2>
+    <details>
+      <summary>Wer steckt hinter Schild?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
+      <p>Schild wird in Deutschland entwickelt und gepflegt. Es gibt kein Konto, keine Werbung und keine Auswertung deines Surfverhaltens. Wer dahintersteht, steht im <a href="impressum.html">Impressum</a>.</p>
+    </details>
+    <details>
+      <summary>Ersetzt Schild einen Virenscanner?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
+      <p>Nein. Schild stoppt bekannte Schadseiten und hält Programme an, bis du sie freigibst. Was schon auf dem Rechner ist, findet nur ein Virenscanner.</p>
+    </details>
+    <details>
+      <summary>Was erfährt Schild über mich?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
+      <p>Schild schickt nichts an uns oder an andere. Die Zähler bleiben lokal in Chrome, ein Konto gibt es nicht. Nachprüfen kannst du das im <a href="https://github.com/Sebsauber/schild">Quellcode</a>.</p>
+    </details>
+    <details>
+      <summary>Eine Seite funktioniert nicht mehr richtig.<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
+      <p>Öffne Schild über das Symbol in der Leiste und klicke auf das große Schild. Damit pausierst du den Schutz für diese Seite. Melde sie gern bei <a href="https://github.com/Sebsauber/schild/issues">GitHub</a>, dann sehen wir uns das an.</p>
+    </details>
+    <details>
+      <summary>Warum steht in Chrome „Wird von deiner Organisation verwaltet“?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
+      <p>Das kommt vom DNS-Schalter. Chrome lässt Erweiterungen das DNS nicht ändern, deshalb speichert das Hilfsprogramm die Einstellung als Richtlinie. <code>uninstall.cmd</code> entfernt sie wieder.</p>
+    </details>
+    <details>
+      <summary>Woher kommen die Filterlisten?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
+      <p>Von <a href="https://github.com/uBlockOrigin/uBOL-home">uBlock Origin Lite</a>, entwickelt von Raymond Hill und veröffentlicht unter der GPL-3.0. Schild baut darauf auf und ergänzt die Pop-up-Sperre, die Download-Prüfung und den DNS-Schalter.</p>
+    </details>
+  </section>
+
+  <section class="wrap" id="trinkgeld">
+    <div class="tips">
+      <span class="badge"><svg class="i"><use href="icons.svg#favorite"/></svg></span>
+      <h2>Trinkgeld</h2>
+      <p>Schild ist kostenlos und bleibt es. Wenn es dir den Ärger mit Pop-ups erspart, freuen wir uns über ein kleines Trinkgeld. Jeder Betrag hilft, auch ein kleiner.</p>
+      <div class="amounts">
+        <a class="btn" href="https://www.paypal.me/SebastianMair35/1EUR">1 €</a>
+        <a class="btn" href="https://www.paypal.me/SebastianMair35/3EUR">3 €</a>
+        <a class="btn" href="https://www.paypal.me/SebastianMair35/5EUR">5 €</a>
+        <a class="btn tonal" href="https://www.paypal.me/SebastianMair35">Betrag wählen</a>
+      </div>
+      <small>Bezahlt wird über PayPal. Das Trinkgeld ist freiwillig, es gibt dafür keine Gegenleistung und keine Spendenquittung.</small>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/logo.svg" alt="" width="28" height="28">Schild</a>
+    <p>Freie Software unter der GPL-3.0. Die Filterlisten stammen aus uBlock Origin Lite von Raymond Hill.</p>
+    <nav>
+      <a href="https://github.com/Sebsauber/schild">Quellcode</a>
+      <a href="https://github.com/Sebsauber/schild/issues">Fehler melden</a>
+      <a href="datenschutz.html">Datenschutz</a>
+      <a href="impressum.html">Impressum</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.amounts a').forEach(a => a.onclick = e => open(a.href, 'paypal', 'popup,width=480,height=740') && e.preventDefault());
+const seeds = document.querySelectorAll('.seeds button');
+seeds.forEach(b => b.onclick = () => {
+  document.documentElement.dataset.seed = b.dataset.seed;
+  seeds.forEach(x => x.ariaPressed = x === b);
+});
+</script>

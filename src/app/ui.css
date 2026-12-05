@@ -1,0 +1,63 @@
+@import url(fonts/fonts.css);
+@import url(theme.css);
+
+:root {
+  color-scheme: light dark;
+  --spring: linear(0, .108, .329, .561, .753, .89, .975, 1.02, 1.037, 1.037, 1.031, 1.022, 1.013, 1.007, 1.003, 1, .999, 1);
+  --out: cubic-bezier(.2, 0, 0, 1);
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 14px/20px Flex, system-ui, sans-serif;
+  accent-color: var(--primary);
+}
+[data-theme=light] { color-scheme: light }
+[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; margin: 0 }
+body { font: inherit }
+[hidden] { display: none !important }
+h1, h2, h3, .num { font-variation-settings: 'ROND' 100 }
+h3 { font-size: 14px; font-weight: 500; color: var(--primary); padding: 16px 16px 8px }
+small { display: block; font-size: 12px; line-height: 16px; color: var(--on-surface-variant) }
+button, input, select { font: inherit; color: inherit }
+button { border: 0; background: none; cursor: pointer }
+a { color: inherit; text-decoration: none }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px }
+.i { width: 24px; height: 24px; fill: currentColor; flex: none }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px;
+  border-radius: 20px; background: var(--primary); color: var(--on-primary); font-weight: 500;
+  transition: border-radius .3s var(--spring), scale .16s var(--out);
+}
+.btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container) }
+.btn.flat { background: none; color: var(--primary); padding: 0 12px }
+.btn:active, .icon:active { border-radius: 12px; scale: .97 }
+.btn:disabled { opacity: .38; pointer-events: none }
+.icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; transition: border-radius .3s var(--spring), background .2s }
+@media (hover: hover) { .icon:hover, .list > a:hover { background: color-mix(in srgb, currentColor 8%, transparent) } }
+
+.switch {
+  appearance: none; position: relative; width: 52px; height: 32px; border-radius: 16px; flex: none; cursor: pointer;
+  border: 2px solid var(--outline); background: var(--surface-container-highest); transition: background .2s, border-color .2s;
+}
+.switch::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 6px; margin: auto 0; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--outline); transition: translate .35s var(--spring), scale .2s var(--out), background .2s;
+}
+.switch:checked { background: var(--primary); border-color: var(--primary) }
+.switch:checked::before { background: var(--on-primary); translate: 20px; scale: 1.5 }
+.switch:active::before { scale: 1.75 }
+
+.list { display: grid; gap: 2px }
+.list > * {
+  display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px;
+  background: var(--surface-container); border-radius: 4px; cursor: pointer; transition: background .2s;
+}
+.list > :first-child { border-top-left-radius: 20px; border-top-right-radius: 20px }
+.list > :last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px }
+.list > * > span { flex: 1 }
+.list > * > .i { color: var(--on-surface-variant) }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important } }
+
+:dir(rtl) .i:has(use[href$="chevron_right"]) { scale: -1 1 }

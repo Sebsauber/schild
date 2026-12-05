@@ -1,0 +1,6 @@
+.cache/
+.impeccable/
+dist/
+node_modules/
+*.zip
+*.pem

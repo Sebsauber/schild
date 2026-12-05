@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schild</title>
+<link rel="icon" href="../img/icon_32.png">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="options.css">
+<script src="boot.js"></script>
+<script type="module" src="options.js"></script>
+<body>
+<main>
+  <header>
+    <img src="../img/logo.svg" alt="">
+    <h1>Schild</h1>
+  </header>
+
+  <section class="week">
+    <div>
+      <small data-t="week"></small>
+      <b class="num" id="total">0</b>
+      <small id="split"></small>
+    </div>
+    <div id="bars"></div>
+  </section>
+
+  <h3 data-t="protection"></h3>
+  <div class="list">
+    <label><svg class="i"><use href="icons.svg#web_asset_off"/></svg><span data-t="guard"><small data-t="guardInfo"></small></span><input type="checkbox" class="switch" data-key="guard"></label>
+    <label><svg class="i"><use href="icons.svg#info"/></svg><span data-t="hint"><small data-t="hintInfo"></small></span><input type="checkbox" class="switch" data-key="hint"></label>
+    <label><svg class="i"><use href="icons.svg#download"/></svg><span data-t="downloads"><small data-t="downloadsInfo"></small></span><input type="checkbox" class="switch" data-key="downloads"></label>
+    <label><svg class="i"><use href="icons.svg#notifications_off"/></svg><span data-t="notif"><small data-t="notifInfo"></small></span><input type="checkbox" class="switch" data-key="notif"></label>
+    <div><svg class="i"><use href="icons.svg#verified_user"/></svg><span>Google Safe Browsing<small data-t="safeInfo"></small></span><b id="safe" data-t="on"></b><button class="btn tonal" id="safeOn" hidden data-t="turnOn"></button></div>
+  </div>
+
+  <h3 id="dns">DNS</h3>
+  <p class="note" data-t="dnsNote"></p>
+  <div class="banner" id="setup" hidden>
+    <svg class="i"><use href="icons.svg#extension"/></svg>
+    <p><b data-t="setupHead"></b><span data-t="setup1"></span><a href="https://github.com/Sebsauber/schild/releases/latest" target="_blank" data-t="setupLink"></a><span data-t="setup2"></span></p>
+  </div>
+  <div class="list" id="dnslist"></div>
+  <div class="banner" id="apply" hidden>
+    <svg class="i"><use href="icons.svg#refresh"/></svg>
+    <p><b data-t="savedHead"></b><span data-t="savedText"></span></p>
+    <button class="btn tonal" id="policy" data-t="open"></button>
+  </div>
+
+  <h3 data-t="pausedOn"></h3>
+  <div class="chips" id="allow"></div>
+
+  <h3 data-t="trusted"></h3>
+  <div class="chips" id="trusted"></div>
+
+  <h3 data-t="more"></h3>
+  <div class="list">
+    <a href="../dashboard.html" target="_blank"><svg class="i"><use href="icons.svg#filter_list"/></svg><span data-t="lists"><small data-t="listsInfo"></small></span><svg class="i"><use href="icons.svg#open_in_new"/></svg></a>
+    <button id="others"><svg class="i"><use href="icons.svg#extension"/></svg><span data-t="others"><small data-t="othersInfo"></small></span><svg class="i"><use href="icons.svg#chevron_right"/></svg></button>
+  </div>
+  <div class="list" id="otherlist"></div>
+
+  <h3 data-t="look"></h3>
+  <div class="look">
+    <div class="seeds">
+      <button data-seed="meer" data-title="meer"></button>
+      <button data-seed="himmel" data-title="himmel"></button>
+      <button data-seed="lavendel" data-title="lavendel"></button>
+      <button data-seed="beere" data-title="beere"></button>
+      <button data-seed="sonne" data-title="sonne"></button>
+      <button data-seed="wald" data-title="wald"></button>
+    </div>
+    <div class="modes">
+      <button value="auto"><svg class="i"><use href="icons.svg#routine"/></svg><span data-t="auto"></span></button>
+      <button value="light"><svg class="i"><use href="icons.svg#light_mode"/></svg><span data-t="light"></span></button>
+      <button value="dark"><svg class="i"><use href="icons.svg#dark_mode"/></svg><span data-t="dark"></span></button>
+    </div>
+  </div>
+
+  <h3 data-t="about"></h3>
+  <div class="list">
+    <a href="https://sebsauber.github.io/schild/" target="_blank"><svg class="i"><use href="icons.svg#public"/></svg><span data-t="website"></span><svg class="i"><use href="icons.svg#open_in_new"/></svg></a>
+    <a href="https://sebsauber.github.io/schild/#trinkgeld" target="_blank"><svg class="i tip"><use href="icons.svg#favorite"/></svg><span data-t="tip"><small data-t="tipInfo"></small></span><svg class="i"><use href="icons.svg#open_in_new"/></svg></a>
+    <a href="https://github.com/Sebsauber/schild" target="_blank"><svg class="i"><use href="icons.svg#code"/></svg><span data-t="source"><small>GitHub</small></span><svg class="i"><use href="icons.svg#open_in_new"/></svg></a>
+  </div>
+  <p class="fine" id="fine"></p>
+</main>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<title>Schild</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="popup.css">
+<script src="boot.js"></script>
+<script type="module" src="popup.js"></script>
+<body>
+<header>
+  <img src="../img/logo.svg" alt="">
+  <h1>Schild</h1>
+  <a class="icon tip" href="https://sebsauber.github.io/schild/#trinkgeld" target="_blank" data-title="tip"><svg class="i"><use href="icons.svg#favorite"/></svg></a>
+  <a class="icon" href="options.html" target="_blank" data-title="settings"><svg class="i"><use href="icons.svg#settings"/></svg></a>
+</header>
+<section class="hero">
+  <button id="power"><svg class="i"><use href="icons.svg#shield"/></svg></button>
+  <h2 id="site"></h2>
+  <p id="state"></p>
+</section>
+<h3 data-t="blockedHere"><small id="today"></small></h3>
+<div class="stats">
+  <p><svg class="i"><use href="icons.svg#block"/></svg><b class="num" id="ads">0</b><span data-t="ads"></span></p>
+  <p><svg class="i"><use href="icons.svg#web_asset_off"/></svg><b class="num" id="pop">0</b><span data-t="pops"></span></p>
+  <p><svg class="i"><use href="icons.svg#bug_report"/></svg><b class="num" id="risk">0</b><span data-t="risks"></span></p>
+</div>
+<div class="list">
+  <label><svg class="i"><use href="icons.svg#web_asset_off"/></svg><span data-t="guard"></span><input type="checkbox" class="switch" data-key="guard"></label>
+  <label><svg class="i"><use href="icons.svg#download"/></svg><span data-t="downloads"></span><input type="checkbox" class="switch" data-key="downloads"></label>
+  <a href="options.html#dns" target="_blank"><svg class="i"><use href="icons.svg#dns"/></svg><span>DNS<small id="dns"></small></span><svg class="i"><use href="icons.svg#chevron_right"/></svg></a>
+</div>

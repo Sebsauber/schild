@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t="sbPage"></title>
+<link rel="icon" href="img/icon_32.png">
+<link rel="stylesheet" href="app/ui.css">
+<link rel="stylesheet" href="app/block.css">
+<script src="app/boot.js"></script>
+<body class="loading">
+<main>
+  <div class="sign"><svg class="i"><use href="app/icons.svg#warning"/></svg></div>
+  <h1 data-t="sbHead"></h1>
+  <p data-t="sbText"></p>
+  <div id="theURL" class="collapsed">
+    <p class="code"><span></span><button id="toggleParse" class="icon hidden" data-title="sbParse"><svg class="i"><use href="app/icons.svg#tune"/></svg></button></p>
+    <ul id="parsed"></ul>
+  </div>
+  <p id="reason" hidden></p>
+  <p id="urlskip" hidden></p>
+  <label class="check"><input type="checkbox" id="disableWarning"><span data-t="sbNoWarn"></span></label>
+  <div class="actions">
+    <button id="proceed" class="btn flat" data-t="sbProceed"></button>
+    <button id="bye" class="btn" data-i18n="strictblockClose"></button>
+    <button id="back" class="btn" data-i18n="strictblockBack"></button>
+  </div>
+</main>
+<script type="module" src="js/strictblock.js"></script>

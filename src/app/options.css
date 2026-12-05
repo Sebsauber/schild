@@ -1,0 +1,82 @@
+main { width: min(100% - 32px, 640px); margin: 0 auto; padding-bottom: 48px }
+header { display: flex; align-items: center; gap: 16px; padding: 40px 8px 28px }
+header img { width: 44px }
+h1 { font-size: 36px; line-height: 44px; font-weight: 500 }
+h3 { padding-top: 28px }
+code { font: 13px ui-monospace, Consolas, monospace }
+.note, .fine { padding: 0 16px 12px; color: var(--on-surface-variant) }
+.fine { padding-top: 16px; font-size: 12px }
+
+.week {
+  display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 24px 28px;
+  border-radius: 28px; background: var(--primary-container); color: var(--on-primary-container);
+}
+.week small { color: inherit; opacity: .8 }
+.week .num { display: block; font-size: 48px; line-height: 56px; color: inherit }
+#bars { display: flex; align-items: end; gap: 8px; height: 88px }
+#bars div { display: grid; justify-items: center; gap: 6px; font-size: 11px; line-height: 14px; opacity: .8 }
+#bars div::before {
+  content: ''; width: 16px; height: 68px; background: var(--primary);
+  clip-path: inset(calc((1 - var(--h)) * 60px) 0 0 round 8px); transition: clip-path .9s var(--spring);
+}
+@starting-style { #bars div::before { clip-path: inset(60px 0 0 round 8px) } }
+#bars div:last-child { opacity: 1; font-weight: 600 }
+
+.list label:has([type=radio]:checked) { background: var(--secondary-container); color: var(--on-secondary-container) }
+.list label:has([type=radio]:disabled) { opacity: .5; cursor: default }
+.list > button { text-align: left }
+.list > :is(div, p) { cursor: default }
+.list > p, .chips p { color: var(--on-surface-variant) }
+#safe { font-weight: 500; color: var(--primary) }
+#otherlist:not(:empty) { margin-top: 8px }
+
+[type=radio] {
+  appearance: none; flex: none; width: 20px; height: 20px; margin: 2px; border-radius: 50%; border: 2px solid var(--on-surface-variant);
+  transition: border-color .2s, box-shadow .4s var(--spring);
+}
+[type=radio]:checked { border-color: var(--primary); box-shadow: inset 0 0 0 3px var(--secondary-container), inset 0 0 0 8px var(--primary) }
+
+form { display: flex; gap: 8px; flex: 1 }
+input[type=url], input[type=text] {
+  flex: 1; min-width: 0; height: 40px; padding: 0 16px; border: 1px solid var(--outline); border-radius: 12px; background: none;
+}
+input:focus { outline: 2px solid var(--primary); outline-offset: -1px }
+
+.banner {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 16px 20px; border-radius: 20px;
+  background: var(--tertiary-container); color: var(--on-tertiary-container);
+}
+.banner p { flex: 1 }
+.banner b { display: block }
+.banner a { text-decoration: underline }
+#apply { margin: 12px 0 0 }
+
+.look { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: var(--surface-container) }
+.seeds { display: flex; gap: 10px }
+.seeds button {
+  width: 44px; height: 44px; border-radius: 50%; outline: 2px solid transparent; outline-offset: 0;
+  background: conic-gradient(from -90deg, var(--primary) 0 50%, var(--tertiary-container) 0 75%, var(--secondary-container) 0);
+  transition: outline-offset .4s var(--spring), outline-color .2s, scale .16s var(--out);
+}
+.seeds button:active { scale: .92 }
+.seeds [aria-pressed=true] { outline-color: var(--on-surface); outline-offset: 3px }
+.modes { display: flex; gap: 2px }
+.modes button {
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 8px;
+  background: var(--surface-container-highest); transition: border-radius .4s var(--spring), background .2s;
+}
+.modes button:first-child { border-radius: 20px 8px 8px 20px }
+.modes button:last-child { border-radius: 8px 20px 20px 8px }
+.modes .i { width: 18px; height: 18px }
+.modes button[aria-pressed=true] { border-radius: 20px; background: var(--primary); color: var(--on-primary) }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; border-radius: 20px; background: var(--surface-container) }
+.chips > span {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px;
+  border: 1px solid var(--outline-variant); border-radius: 8px; font-weight: 500;
+}
+.chips img { width: 18px; height: 18px; border-radius: 4px }
+.chips span button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; color: var(--on-surface-variant) }
+.chips span .i { width: 18px; height: 18px }
+.chips form { flex-basis: 100%; margin-top: 8px }
+.tip { color: light-dark(#c2185b, #ff8fb1) }

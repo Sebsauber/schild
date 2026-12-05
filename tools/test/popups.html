@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pop-up-Test</title>
+<style>body{font:15px system-ui;margin:24px}button,a{display:block;margin:6px 0}</style>
+<button id="wopen" onclick="window.open('http://ads.localhost:8765/ad.html')">window.open</button>
+<button id="aclick" onclick="const a=document.createElement('a');a.href='http://ads.localhost:8765/ad.html';a.target='_blank';a.click()">a.click()</button>
+<button id="disp" onclick="const a=document.createElement('a');a.href='http://ads.localhost:8765/ad.html';a.target='_blank';document.body.append(a);a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))">dispatchEvent</button>
+<button id="frame" onclick="const f=document.createElement('iframe');document.body.append(f);f.contentWindow.open('http://ads.localhost:8765/ad.html')">iframe.contentWindow.open</button>
+<button id="frames" onclick="const f=document.createElement('iframe');document.body.append(f);frames[frames.length-1].open('http://ads.localhost:8765/ad.html')">frames[n].open</button>
+<button id="blank" onclick="const w=window.open('');if(w)w.location='http://ads.localhost:8765/ad.html'">about:blank</button>
+<button id="under" onclick="window.open(location.href);location.href='http://ads.localhost:8765/ad.html'">Tab-under</button>
+<button id="login" onclick="window.open('https://accounts.google.com/','login','width=500,height=600')">Login-Fenster</button>
+<button id="same" onclick="window.open('/page.html')">Gleiche Seite</button>
+<a id="link" href="http://news.localhost:8765/page.html" target="_blank">Echter Link</a>

@@ -1,0 +1,146 @@
+# Schild im Chrome Web Store einreichen
+
+Dauer: etwa 15 Minuten. Alles, was du brauchst, liegt in diesem Ordner.
+
+1. https://chrome.google.com/webstore/devconsole öffnen, **Neues Element**, `schild-store-1.0.0.zip` aus dem Projektordner hochladen.
+2. Die Adresse im Browser enthält jetzt die ID (32 Buchstaben). Im Projektordner ausführen:
+   `npm run store -- <ID>`
+   Das trägt den Store-Link auf der Webseite und im README ein, erlaubt der ID das DNS-Hilfsprogramm, baut neu, committet, pusht und ersetzt `schild-dns.zip` im GitHub-Release.
+3. Die Felder unten ausfüllen, Bilder hochladen, **Zur Überprüfung einreichen**.
+
+Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in allen Sprachen der Erweiterung.
+
+## Tab „Store-Eintrag“
+
+- **Kategorie:** Datenschutz und Sicherheit (Privacy & Security)
+- **Sprache:** Englisch ist die Standardsprache. Unter „Sprache hinzufügen“ Deutsch anlegen und dort die deutsche Beschreibung und die Bilder aus `store/de` verwenden.
+- **Symbol:** `dist/img/icon_128.png`
+- **Screenshots (1280 × 800):** `store/en/screenshot-1.png` bis `-5.png`, für Deutsch `store/de/…`
+- **Kleine Werbekachel (440 × 280):** `store/en/promo-small.png` bzw. `store/de/promo-small.png`
+- **Marquee (1400 × 560, freiwillig):** `store/en/promo-marquee.png` bzw. `store/de/promo-marquee.png`
+- **Offizielle URL:** keine
+- **Startseite:** https://sebsauber.github.io/schild/
+- **Support:** https://github.com/Sebsauber/schild/issues
+- **Nicht jugendfrei:** nein
+
+### Beschreibung (Englisch)
+
+```
+Five blockers. One extension.
+
+Schild replaces the pile of ad blockers, pop-up blockers and security add-ons you used to need. It stops ads, trackers, sneaky pop-ups, scam sites and risky downloads, and it does it with one clean, fast extension.
+
+WHAT SCHILD DOES
+
+Pop-up blocker that understands clicks
+Many streaming and download sites lay an invisible layer over the video player. Your click on "Play" opens an ad in a new tab. Schild catches it and shows a short notice. If you did want the window, one click on "Open" brings it back.
+
+Ads and trackers
+Schild uses the proven filter lists of uBlock Origin Lite. Ads and known trackers are never loaded, which makes pages lighter and faster.
+
+Downloads that ask first
+Programs (.exe, .msi, .bat and more) and disguised files such as invoice.pdf.exe are paused until you decide. Sites you trust go on an allow list.
+
+Dangerous sites stay shut
+If an address is on a list for malware, phishing or scams, Schild stops the page before it loads. Schild also shows whether Chrome's own Safe Browsing protection is turned on.
+
+Filtering DNS in one click
+Switch Chrome's secure DNS to AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare or your own server. Ad domains then fail before a connection is even made. This needs a small helper program for Windows, which you can download from the website.
+
+Block notification prompts
+On request, websites can no longer ask to send you notifications.
+
+YOUR PRIVACY
+
+Schild collects no data and sends nothing to us. Counters and settings stay in your browser. There is no account and no tracking. The source code is public on GitHub.
+
+Developed in Germany. Available in more than 20 languages, and it follows the language of your browser.
+
+Pause any time: click the Schild icon and then the big shield to pause protection on the current site.
+
+Schild is free. If it saves you from pop-up hell, a small tip on the website keeps it going.
+
+Schild builds on uBlock Origin Lite by Raymond Hill (GPL-3.0). Schild is not a virus scanner.
+```
+
+### Beschreibung (Deutsch)
+
+```
+Fünf Blocker. Eine Erweiterung.
+
+Schild ersetzt den Stapel aus Werbeblockern, Pop-up-Blockern und Sicherheits-Erweiterungen, den du bisher gebraucht hast. Es stoppt Werbung, Tracker, heimliche Pop-ups, Betrugsseiten und riskante Downloads, mit einer einzigen schlanken Erweiterung.
+
+WAS SCHILD MACHT
+
+Pop-up-Sperre, die Klicks versteht
+Viele Streaming- und Downloadseiten legen eine unsichtbare Fläche über den Player. Dein Klick auf „Play“ öffnet dann Werbung in einem neuen Tab. Schild fängt ihn ab und meldet sich kurz. Wolltest du das Fenster doch, reicht ein Klick auf „Öffnen“.
+
+Werbung und Tracker
+Schild nutzt die bewährten Filterlisten von uBlock Origin Lite. Werbung und bekannte Tracker lädt Chrome gar nicht erst, Seiten werden leichter und schneller.
+
+Downloads mit Rückfrage
+Programme (.exe, .msi, .bat und mehr) und getarnte Dateien wie rechnung.pdf.exe hält Schild an, bis du entscheidest. Seiten, denen du vertraust, kommen auf eine Liste.
+
+Gefährliche Seiten bleiben zu
+Steht eine Adresse auf einer Liste für Schadsoftware, Phishing oder Betrug, stoppt Schild die Seite, bevor sie lädt. Außerdem zeigt Schild, ob Chromes eigener Schutz Safe Browsing eingeschaltet ist.
+
+DNS mit Filter per Klick
+Stell das sichere DNS von Chrome auf AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder einen eigenen Server um. Werbeadressen fallen dann schon vor dem Verbindungsaufbau weg. Dafür braucht es ein kleines Hilfsprogramm für Windows, das es auf der Webseite gibt.
+
+Benachrichtigungen sperren
+Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Mitteilungen schicken.
+
+DEINE PRIVATSPHÄRE
+
+Schild sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Der Quellcode ist öffentlich auf GitHub.
+
+Entwickelt in Deutschland. In über 20 Sprachen verfügbar, Schild richtet sich nach der Sprache deines Browsers.
+
+Jederzeit pausieren: Schild-Symbol anklicken, dann auf das große Schild. Damit ist der Schutz für diese Seite aus.
+
+Schild ist kostenlos. Wenn es dir Ärger mit Pop-ups erspart, hält ein kleines Trinkgeld auf der Webseite es am Laufen.
+
+Schild baut auf uBlock Origin Lite von Raymond Hill auf (GPL-3.0). Schild ist kein Virenscanner.
+```
+
+## Tab „Datenschutz“
+
+**Einziger Zweck (Single purpose):**
+
+```
+Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-ups and known malicious sites, and pauses risky downloads until the user confirms them.
+```
+
+**Begründungen für die Berechtigungen:**
+
+| Berechtigung | Begründung |
+|---|---|
+| activeTab | Shows the number of blocked items for the current tab in the popup and lets the user pause protection on the current site. |
+| alarms | Used by the uBlock Origin Lite engine to schedule periodic maintenance of its filter state. |
+| declarativeNetRequest | Core function: blocks ads, trackers and malicious sites using packaged filter lists. |
+| declarativeNetRequestFeedback | Counts which requests were blocked in a tab so the popup can show the numbers. Nothing leaves the browser. |
+| offscreen | Used by the uBlock Origin Lite engine to process filter data outside the service worker. |
+| scripting | Injects cosmetic filters and the pop-up guard into pages so hidden click traps cannot open new tabs. |
+| storage | Saves the user's settings, allow lists and local counters. |
+| unlimitedStorage | The packaged filter data is larger than the default storage quota. |
+| userScripts | Used by the uBlock Origin Lite engine to apply scriptlet filters in the page context, needed to neutralize ad and pop-up scripts. |
+| webNavigation | Detects tabs that a page opens on a click, so deceptive pop-up tabs can be closed immediately. |
+| downloads | Pauses program files and disguised files (e.g. invoice.pdf.exe) until the user chooses to keep or delete them. |
+| contentSettings | Optional setting chosen by the user: blocks websites from asking for notification permission. |
+| privacy | Reads whether Chrome Safe Browsing is on and lets the user turn it on with one click in the settings. |
+| nativeMessaging | Talks to an optional helper program the user installs separately to switch Chrome's secure DNS to a filtering DNS provider. Without the helper nothing happens. |
+| favicon | Shows site icons next to the sites in the allow lists. |
+| management (optional) | Requested only when the user clicks "Turn off other blockers": lists other active ad blockers and turns off the ones the user selects. |
+| Host permissions (<all_urls>) | Blocking ads, trackers, pop-ups and malicious sites has to work on every website the user visits. |
+
+**Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket.)
+
+**Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
+
+**Datenschutzerklärung:** https://sebsauber.github.io/schild/datenschutz.html
+
+## Tab „Vertrieb“
+
+- Sichtbarkeit: Öffentlich
+- Regionen: alle
+- Falls der Store nach dem Händlerstatus (Trader/Non-Trader nach dem Digital Services Act) fragt: Das ist deine rechtliche Entscheidung. Eine kostenlose Erweiterung mit freiwilligem Trinkgeld spricht eher für „Kein Händler“. Als Händler würden Anschrift, Telefon und E-Mail öffentlich im Store stehen.

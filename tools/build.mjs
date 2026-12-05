@@ -1,0 +1,60 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const UBOL = '2026.1127.1828';
+const EXTRA = ['annoyances-cookies', 'annoyances-notifications', 'adguard-spyware-url'];
+
+const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
+const read = p => JSON.parse(readFileSync(p, 'utf8'));
+const engine = at(`.cache/ubol/${UBOL}`), dist = at('dist');
+const tar = (...a) => execFileSync(process.platform === 'win32' ? `${process.env.SystemRoot}/System32/tar.exe` : 'tar', a);
+
+if (!existsSync(engine)) {
+  mkdirSync(engine, { recursive: true });
+  const res = await fetch(`https://github.com/uBlockOrigin/uBOL-home/releases/download/${UBOL}/uBOLite_${UBOL}.chromium.zip`);
+  writeFileSync(`${engine}.zip`, Buffer.from(await res.arrayBuffer()));
+  tar('-xf', `${engine}.zip`, '-C', engine);
+}
+
+rmSync(dist, { recursive: true, force: true });
+cpSync(engine, dist, { recursive: true });
+for (const f of ['_metadata', 'README.md']) rmSync(`${dist}/${f}`, { recursive: true, force: true });
+cpSync(at('src'), dist, { recursive: true });
+
+const base = read(`${engine}/manifest.json`), own = read(at('src/manifest.json'));
+const rules = base.declarative_net_request.rule_resources;
+const details = read(`${dist}/rulesets/ruleset-details.json`);
+for (const r of [...rules, ...details]) r.enabled ||= EXTRA.includes(r.id);
+
+const skip = {};
+for (const { id, path } of rules) {
+  const ids = read(dist + path).filter(r => !['block', 'redirect'].includes(r.action.type)).map(r => r.id);
+  if (ids.length) skip[id] = ids;
+}
+
+const { author, short_name, ...rest } = base;
+writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...rest, ...own, permissions: [...new Set([...base.permissions, ...own.permissions])] }, null, 1));
+writeFileSync(`${dist}/rulesets/ruleset-details.json`, JSON.stringify(details));
+writeFileSync(`${dist}/app/skip.json`, JSON.stringify(skip));
+
+for (const f of readdirSync(at('i18n'))) {
+  const dir = `${dist}/_locales/${f.slice(0, -5)}`, file = `${dir}/messages.json`;
+  const msgs = Object.fromEntries(Object.entries(read(at(`i18n/${f}`))).map(([k, message]) => [`s_${k}`, { message }]));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, JSON.stringify({ ...existsSync(file) && read(file), ...msgs }));
+}
+
+if (process.argv.includes('--zip')) {
+  const zip = at(`schild-${own.version}.zip`);
+  rmSync(zip, { force: true });
+  tar('-a', '-cf', zip, '-C', dist, '.');
+  const { key, ...store } = read(`${dist}/manifest.json`);
+  writeFileSync(`${dist}/manifest.json`, JSON.stringify(store, null, 1));
+  rmSync(at(`schild-store-${own.version}.zip`), { force: true });
+  tar('-a', '-cf', at(`schild-store-${own.version}.zip`), '-C', dist, '.');
+  writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, key }, null, 1));
+  rmSync(at('schild-dns.zip'), { force: true });
+  tar('-a', '-cf', at('schild-dns.zip'), '-C', at('helper'), '.');
+  console.log(zip);
+}

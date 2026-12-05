@@ -1,0 +1,7 @@
+{
+  "name": "de.schild.dns",
+  "description": "Schild DNS",
+  "path": "dns.cmd",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://gjocngjlfbmaiimpedidpboeaeojikgm/"]
+}

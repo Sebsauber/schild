@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<title data-t="dlPage"></title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="block.css">
+<script src="boot.js"></script>
+<script type="module" src="download.js"></script>
+<body class="small">
+<main>
+  <div class="sign"><svg class="i"><use href="icons.svg#download"/></svg></div>
+  <h1 id="title" data-t="dlTitle"></h1>
+  <div id="file"><b id="name"></b><small id="from"></small></div>
+  <p id="why" data-t="dlWhy"></p>
+  <label class="check"><input type="checkbox" id="trust"><span id="trustText"></span></label>
+  <div class="actions">
+    <button id="keep" class="btn flat" data-t="keep"></button>
+    <button id="drop" class="btn" data-t="delete"></button>
+  </div>
+</main>
