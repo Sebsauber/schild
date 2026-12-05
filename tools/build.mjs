@@ -44,6 +44,11 @@ for (const f of readdirSync(at('i18n'))) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, JSON.stringify({ ...existsSync(file) && read(file), ...msgs }));
 }
+const fallback = Object.fromEntries(Object.entries(read(at('i18n/en.json'))).map(([k, message]) => [`s_${k}`, { message }]));
+for (const l of readdirSync(`${dist}/_locales`)) {
+  const file = `${dist}/_locales/${l}/messages.json`, msgs = read(file);
+  if (!msgs.s_name) writeFileSync(file, JSON.stringify({ ...msgs, ...fallback }));
+}
 
 if (process.argv.includes('--zip')) {
   const zip = at(`schild-${own.version}.zip`);
