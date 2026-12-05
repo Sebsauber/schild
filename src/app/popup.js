@@ -1,4 +1,4 @@
-import { DNS, bind, conf, host, save, site, t } from './lib.js';
+import { DNS, bind, conf, host, newer, save, site, t } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => (n ?? 0).toLocaleString();
@@ -26,7 +26,7 @@ const render = async () => {
   $('today').textContent = t('today', fmt((d.ads ?? 0) + (d.pop ?? 0) + (d.risk ?? 0)));
 };
 
-$('site').textContent = web ? name : 'Schild';
+$('site').textContent = web ? name : t('brand');
 $('power').disabled = !web;
 $('power').onclick = async () => {
   const off = !c.allow.includes(name);
@@ -38,10 +38,32 @@ $('power').onclick = async () => {
   chrome.tabs.reload(tab.id);
 };
 
+const VERSION = chrome.runtime.getManifest().version;
+const updates = async () => {
+  const { schildUpdate: u = {} } = await chrome.storage.local.get('schildUpdate');
+  const red = newer(u.critical, VERSION), ready = newer(u.available, VERSION);
+  $('update').dataset.dot = red ? 'red' : ready ? 'orange' : '';
+  $('update').title = t(red ? 'updCritical' : ready ? 'updReady' : 'update');
+  $('alert').hidden = !red;
+  return red;
+};
+$('update').onclick = $('alert').onclick = async () => {
+  const red = await updates(), note = $('note');
+  note.hidden = false;
+  note.textContent = t('updChecking');
+  const status = await chrome.runtime.sendMessage({ what: 'schild:update' });
+  note.textContent = status === 'update_available' ? t('updInstall')
+    : red && status !== 'error' ? t('updPending')
+    : status === 'no_update' ? t('updLatest', VERSION)
+    : t(status === 'throttled' ? 'updLater' : 'updFail');
+};
+
 bind(c);
 $('dns').textContent = c.dns ? DNS.find(d => d.url === c.dns)?.name ?? host(c.dns) : t('off');
 
 paint();
 render();
+updates();
 chrome.storage.session.onChanged.addListener(render);
 chrome.tabs.onUpdated.addListener((id, { status }) => id === tab.id && status === 'complete' && render());
+chrome.storage.local.onChanged.addListener(ch => ch.schildUpdate && updates());

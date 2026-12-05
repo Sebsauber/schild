@@ -5,6 +5,20 @@ header .icon { color: var(--on-surface-variant) }
 header .tip { margin-right: -8px; color: light-dark(#c2185b, #ff8fb1) }
 @media (prefers-reduced-motion: no-preference) { header .tip:hover .i { animation: beat .8s var(--out) } }
 @keyframes beat { 30% { scale: 1.25 } 60% { scale: .95 } }
+#update { position: relative }
+#update::after {
+  content: ''; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 5px;
+  background: var(--dot); box-shadow: 0 0 0 2px var(--surface); scale: 0; transition: scale .3s var(--spring);
+}
+#update[data-dot=orange] { --dot: light-dark(#e65100, #ffb74d) }
+#update[data-dot=red] { --dot: light-dark(#ba1a1a, #ffb4ab) }
+#update:is([data-dot=orange], [data-dot=red])::after { scale: 1 }
+.alert {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 8px; padding: 12px 16px; border-radius: 16px;
+  background: var(--error-container); color: var(--on-error-container); font-weight: 500; text-align: start; transition: scale .16s var(--out);
+}
+.alert:active { scale: .98 }
+#note { margin: 4px 0 8px; padding: 10px 16px; border-radius: 16px; background: var(--surface-container-high); color: var(--on-surface-variant) }
 h1 { flex: 1; font-size: 20px; font-weight: 600 }
 
 .hero { display: grid; justify-items: center; text-align: center }

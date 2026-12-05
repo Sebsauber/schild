@@ -1,5 +1,5 @@
 import { un } from './fix.js';
-import { RISKY, TWIN, conf, host, save, site } from './lib.js';
+import { RISKY, TWIN, conf, host, newer, save, site } from './lib.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
 const hints = new Map();
@@ -46,12 +46,60 @@ async function inspect({ id, filename, url, finalUrl }) {
   chrome.windows.create({ url: `app/download.html#${id}`, type: 'popup', width: 420, height: 440 });
 }
 
-chrome.runtime.onInstalled.addListener(({ reason }) => {
+const FEED = 'https://sebsauber.github.io/schild/update.json';
+const VERSION = chrome.runtime.getManifest().version;
+let want = false;
+
+async function mark(patch) {
+  const { schildUpdate: u = {} } = await chrome.storage.local.get('schildUpdate');
+  const next = { ...u, ...patch }, red = newer(next.critical, VERSION);
+  if (red || next.badge) {
+    chrome.action.setBadgeBackgroundColor({ color: '#ba1a1a' });
+    chrome.action.setBadgeTextColor({ color: '#ffffff' });
+    chrome.action.setBadgeText({ text: red ? '!' : '' });
+  }
+  await chrome.storage.local.set({ schildUpdate: { ...next, badge: red } });
+  return next;
+}
+
+async function upgrade() {
+  want = true;
+  try { return (await chrome.runtime.requestUpdateCheck()).status; } catch { return 'error'; }
+}
+
+async function feed(force) {
+  const [c, { schildUpdate: u = {} }] = await Promise.all([conf(), chrome.storage.local.get('schildUpdate')]);
+  if (!c.feed) return u.critical && mark({ critical: '' });
+  if (!force && Date.now() - (u.checked ?? 0) < 20 * 36e5) return;
+  try {
+    const { critical = '' } = await (await fetch(FEED, { cache: 'no-store', credentials: 'omit' })).json();
+    await mark({ critical: String(critical), checked: Date.now() });
+    if (newer(critical, VERSION)) upgrade();
+  } catch {}
+}
+
+async function daily() {
+  if (!await chrome.alarms.get('schild:feed')) chrome.alarms.create('schild:feed', { periodInMinutes: 360 });
+  feed();
+}
+
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   sync();
   if (reason === 'install') chrome.runtime.openOptionsPage();
+  await mark({ available: '' });
+  daily();
 });
-chrome.runtime.onStartup.addListener(sync);
-chrome.storage.onChanged.addListener((ch, area) => area === 'local' && ch.schild && sync());
+chrome.runtime.onStartup.addListener(() => { sync(); daily(); });
+chrome.alarms.onAlarm.addListener(({ name }) => name === 'schild:feed' && feed());
+chrome.runtime.onUpdateAvailable.addListener(async ({ version }) => {
+  const u = await mark({ available: version });
+  if (want || newer(u.critical, VERSION)) chrome.runtime.reload();
+});
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area !== 'local' || !ch.schild) return;
+  sync();
+  if (ch.schild.newValue?.feed !== ch.schild.oldValue?.feed) feed(true);
+});
 
 chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId: from, tabId, url }) => {
   const [c, src] = await Promise.all([conf(), chrome.tabs.get(from).catch(() => ({}))]);
@@ -88,6 +136,13 @@ chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
     case 'schild:allow':
       conf().then(c => save({ allow: [...new Set([...c.allow, site(host(tab.url))])] }));
       break;
+    case 'schild:update':
+      chrome.storage.local.get('schildUpdate').then(async ({ schildUpdate: u = {} }) => {
+        if (!newer(u.available, VERSION)) return reply(await upgrade());
+        reply('update_available');
+        chrome.runtime.reload();
+      });
+      return true;
     case 'schild:stats':
       state().then(s => reply({ tab: s.tabs[m.tab] ?? {}, days: s.days }));
       return true;

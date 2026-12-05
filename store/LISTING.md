@@ -28,21 +28,21 @@ Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in allen Sprac
 ```
 Five blockers. One extension.
 
-Schild replaces the pile of ad blockers, pop-up blockers and security add-ons you used to need. It stops ads, trackers, sneaky pop-ups, scam sites and risky downloads, and it does it with one clean, fast extension.
+Shield replaces the pile of ad blockers, pop-up blockers and security add-ons you used to need. It stops ads, trackers, sneaky pop-ups, scam sites and risky downloads, and it does it with one clean, fast extension.
 
 WHAT SCHILD DOES
 
 Pop-up blocker that understands clicks
-Many streaming and download sites lay an invisible layer over the video player. Your click on "Play" opens an ad in a new tab. Schild catches it and shows a short notice. If you did want the window, one click on "Open" brings it back.
+Many streaming and download sites lay an invisible layer over the video player. Your click on "Play" opens an ad in a new tab. Shield catches it and shows a short notice. If you did want the window, one click on "Open" brings it back.
 
 Ads and trackers
-Schild uses the proven filter lists of uBlock Origin Lite. Ads and known trackers are never loaded, which makes pages lighter and faster.
+Shield uses the proven filter lists of uBlock Origin Lite. Ads and known trackers are never loaded, which makes pages lighter and faster.
 
 Downloads that ask first
 Programs (.exe, .msi, .bat and more) and disguised files such as invoice.pdf.exe are paused until you decide. Sites you trust go on an allow list.
 
 Dangerous sites stay shut
-If an address is on a list for malware, phishing or scams, Schild stops the page before it loads. Schild also shows whether Chrome's own Safe Browsing protection is turned on.
+If an address is on a list for malware, phishing or scams, Shield stops the page before it loads. Shield also shows whether Chrome's own Safe Browsing protection is turned on.
 
 Filtering DNS in one click
 Switch Chrome's secure DNS to AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare or your own server. Ad domains then fail before a connection is even made. This needs a small helper program for Windows, which you can download from the website.
@@ -52,15 +52,15 @@ On request, websites can no longer ask to send you notifications.
 
 YOUR PRIVACY
 
-Schild collects no data and sends nothing to us. Counters and settings stay in your browser. There is no account and no tracking. The source code is public on GitHub.
+Shield collects no data and sends nothing to us. Counters and settings stay in your browser. There is no account and no tracking. Once a day Shield fetches a small file of security alerts from its website, so it can warn you with a red dot if your version has a known flaw. You can turn this off in the settings. The source code is public on GitHub.
 
 Developed in Germany. Available in more than 20 languages, and it follows the language of your browser.
 
-Pause any time: click the Schild icon and then the big shield to pause protection on the current site.
+Pause any time: click the Shield icon and then the big shield to pause protection on the current site.
 
-Schild is free. If it saves you from pop-up hell, a small tip on the website keeps it going.
+Shield is free. If it saves you from pop-up hell, a small tip on the website keeps it going.
 
-Schild builds on uBlock Origin Lite by Raymond Hill (GPL-3.0). Schild is not a virus scanner.
+Shield builds on uBlock Origin Lite by Raymond Hill (GPL-3.0). Shield is not a virus scanner.
 ```
 
 ### Beschreibung (Deutsch)
@@ -92,7 +92,7 @@ Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Mitteilungen schicken
 
 DEINE PRIVATSPHÄRE
 
-Schild sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Der Quellcode ist öffentlich auf GitHub.
+Schild sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Schild von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Der Quellcode ist öffentlich auf GitHub.
 
 Entwickelt in Deutschland. In über 20 Sprachen verfügbar, Schild richtet sich nach der Sprache deines Browsers.
 
@@ -116,7 +116,7 @@ Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-
 | Berechtigung | Begründung |
 |---|---|
 | activeTab | Shows the number of blocked items for the current tab in the popup and lets the user pause protection on the current site. |
-| alarms | Used by the uBlock Origin Lite engine to schedule periodic maintenance of its filter state. |
+| alarms | Used by the uBlock Origin Lite engine to schedule periodic maintenance of its filter state, and once a day to check the extension's own website for security alerts about outdated versions (the user can turn this off). |
 | declarativeNetRequest | Core function: blocks ads, trackers and malicious sites using packaged filter lists. |
 | declarativeNetRequestFeedback | Counts which requests were blocked in a tab so the popup can show the numbers. Nothing leaves the browser. |
 | offscreen | Used by the uBlock Origin Lite engine to process filter data outside the service worker. |
@@ -135,7 +135,7 @@ Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-
 
 **Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket.)
 
-**Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
+**Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` schickt nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
 
 **Datenschutzerklärung:** https://sebsauber.github.io/schild/datenschutz.html
 
@@ -144,3 +144,9 @@ Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-
 - Sichtbarkeit: Öffentlich
 - Regionen: alle
 - Falls der Store nach dem Händlerstatus (Trader/Non-Trader nach dem Digital Services Act) fragt: Das ist deine rechtliche Entscheidung. Eine kostenlose Erweiterung mit freiwilligem Trinkgeld spricht eher für „Kein Händler“. Als Händler würden Anschrift, Telefon und E-Mail öffentlich im Store stehen.
+
+## Später: Updates veröffentlichen
+
+1. Version in `src/manifest.json` und `package.json` erhöhen, `npm run zip`.
+2. In der Devconsole unter **Paket** die neue `schild-store-<Version>.zip` hochladen und einreichen. Nach der Prüfung holt Chrome das Update bei allen Nutzern von selbst (meist innerhalb weniger Stunden).
+3. **Nur bei einer kritischen Sicherheitslücke:** in `docs/update.json` bei `critical` die erste reparierte Version eintragen, zum Beispiel `{ "critical": "1.0.1" }`, committen und pushen. Alle älteren Versionen zeigen dann innerhalb eines Tages einen roten Punkt und ein „!“ am Symbol und holen sich das Update sofort, sobald es im Store ist. Erst eintragen, wenn die reparierte Version eingereicht ist.

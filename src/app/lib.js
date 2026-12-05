@@ -6,6 +6,13 @@ export const DEF = {
   trusted: ['microsoft.com', 'windowsupdate.com', 'google.com', 'github.com', 'githubusercontent.com', 'mozilla.org', 'python.org', 'nodejs.org', 'videolan.org', 'apple.com', 'steampowered.com', 'nvidia.com', 'amd.com', 'intel.com'],
   notif: false,
   dns: '',
+  feed: true,
+};
+
+export const newer = (a, b) => {
+  const x = String(a ?? '').split('.').map(Number), y = String(b ?? '').split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
 };
 
 export const t = (k, ...a) => chrome.i18n.getMessage(`s_${k}`, a.map(String));

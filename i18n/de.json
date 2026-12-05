@@ -90,5 +90,17 @@
  "dnsEu": "Von der EU gefördert, Werbung und Schadseiten",
  "dnsMullvad": "Werbung und Tracker, aus Schweden",
  "dnsQuad9": "Nur Schadsoftware und Phishing, aus der Schweiz",
- "dnsCf": "Nur Schadsoftware, keine Werbefilter"
+ "dnsCf": "Nur Schadsoftware, keine Werbefilter",
+ "brand": "Schild",
+ "update": "Nach Updates suchen",
+ "updReady": "Update bereit. Klicken zum Installieren",
+ "updCritical": "Wichtiges Sicherheitsupdate. Jetzt aktualisieren",
+ "updChecking": "Suche nach Updates …",
+ "updInstall": "Update wird installiert. Schild startet gleich neu.",
+ "updLatest": "Du hast die neueste Version ($1).",
+ "updPending": "Die Korrektur ist noch nicht im Store. Schild schaut weiter nach und installiert sie, sobald sie da ist.",
+ "updLater": "Gerade erst geprüft. Versuch es in ein paar Minuten noch mal.",
+ "updFail": "Das Prüfen hat nicht geklappt. Bist du online?",
+ "feed": "Sicherheitswarnungen",
+ "feedInfo": "Einmal am Tag fragt Schild auf seiner Webseite nach, ob deine Version eine bekannte Sicherheitslücke hat. GitHub, wo die Seite liegt, sieht dabei deine IP-Adresse. Sonst wird nichts übertragen."
 }

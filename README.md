@@ -14,7 +14,9 @@ Fünf Blocker, eine Erweiterung: Schild sperrt Werbung, Tracker, heimliche Pop-u
 - **Gefährliche Seiten:** Adressen auf Listen für Schadsoftware und Betrug werden vor dem Laden gestoppt.
 - **DNS mit Filter:** AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder ein eigener Server, umgestellt mit einem Klick (Hilfsprogramm für Windows).
 
-Schild spricht über 20 Sprachen und richtet sich nach der Sprache von Chrome. Es ist kein Virenscanner, sammelt keine Daten und schickt nichts an uns.
+- **Updates:** kommen automatisch über den Chrome Web Store. Ein oranger Punkt am Update-Knopf zeigt ein bereites Update, ein roter Punkt eine bekannte Sicherheitslücke in der installierten Version (dazu fragt Schild einmal am Tag `docs/update.json` ab, abschaltbar).
+
+Schild spricht über 20 Sprachen und richtet sich nach der Sprache von Chrome; außerhalb des deutschen Sprachraums heißt es Shield. Es ist kein Virenscanner, sammelt keine Daten und schickt nichts an uns.
 
 ## DNS-Schalter
 

@@ -8,6 +8,7 @@ const img = (lang, name) => pathToFileURL(at(`.cache/store/${lang}/${name}-light
 
 const copy = {
   de: {
+    brand: 'Schild',
     made: 'Entwickelt in Deutschland. Für deine Privatsphäre.',
     slides: [
       ['Fünf Blocker. Eine Erweiterung.', 'Werbung, Tracker, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads. Alles in Schild.', 'hero', true],
@@ -18,13 +19,14 @@ const copy = {
     ],
   },
   en: {
+    brand: 'Shield',
     made: 'Developed in Germany. Built for your privacy.',
     slides: [
-      ['Five blockers. One extension.', 'Ads, trackers, sneaky pop-ups, scam sites and risky downloads. All in Schild.', 'hero', true],
+      ['Five blockers. One extension.', 'Ads, trackers, sneaky pop-ups, scam sites and risky downloads. All in Shield.', 'hero', true],
       ['Click play. No new tab.', 'Invisible layers over video players no longer open ad tabs. If you did want the window, one click opens it.', 'trap'],
       ['Downloads that ask first.', 'Programs and disguised files like invoice.pdf.exe wait until you decide.', 'download'],
-      ['Dangerous sites stay shut.', 'If an address is on a malware or scam list, Schild stops the page before it loads.', 'block'],
-      ['Filtering DNS. No data collection.', 'AdGuard DNS, DNS4EU, Mullvad or Quad9 in one click (Windows helper). Schild itself sends nothing to us.', 'dns', true],
+      ['Dangerous sites stay shut.', 'If an address is on a malware or scam list, Shield stops the page before it loads.', 'block'],
+      ['Filtering DNS. No data collection.', 'AdGuard DNS, DNS4EU, Mullvad or Quad9 in one click (Windows helper). Shield itself sends nothing to us.', 'dns', true],
     ],
   },
 };
@@ -57,7 +59,7 @@ const art = (lang, kind) => kind === 'hero'
   : `<div class="art"><img src="${img(lang, kind)}" style="width:${{ trap: 560, download: 440, block: 520, dns: 600 }[kind]}px"></div>`;
 
 const slide = (lang, [h, p, kind, made]) => `
-  <div>${made ? `<p class="made"><span class="flag"></span>${copy[lang].made}</p>` : '<div class="brand"><img src="img/logo.svg">Schild</div>'}
+  <div>${made ? `<p class="made"><span class="flag"></span>${copy[lang].made}</p>` : `<div class="brand"><img src="img/logo.svg">${copy[lang].brand}</div>`}
   <h1>${h}</h1><p>${p}</p></div>${art(lang, kind)}`;
 
 const browser = await chromium.launch({ channel: 'chromium' });
@@ -75,7 +77,7 @@ for (const lang of Object.keys(copy)) {
   const out = at(`store/${lang}`);
   mkdirSync(out, { recursive: true });
   for (const [i, s] of copy[lang].slides.entries()) await shoot(`${out}/screenshot-${i + 1}.png`, 1280, 800, slide(lang, s));
-  await shoot(`${out}/promo-small.png`, 440, 280, `<img src="img/logo.svg"><h1>Schild</h1><b>${copy[lang].slides[0][0]}</b>`, 'tile');
+  await shoot(`${out}/promo-small.png`, 440, 280, `<img src="img/logo.svg"><h1>${copy[lang].brand}</h1><b>${copy[lang].slides[0][0]}</b>`, 'tile');
   await shoot(`${out}/promo-marquee.png`, 1400, 560, slide(lang, copy[lang].slides[0]));
 }
 await browser.close();
