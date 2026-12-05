@@ -99,12 +99,14 @@ if (sw) try {
 }
 
 await fresh('ads.html');
-await new Promise(r => setTimeout(r, 2000));
+// the count is read 2.5 s after the load event, as in a store build
+await new Promise(r => setTimeout(r, 4500));
 const stats = sw && await sw.evaluate(async () => {
   const [t] = await chrome.tabs.query({ url: '*://a.localhost/ads.html' });
   const { schildTabs = {} } = await chrome.storage.session.get('schildTabs');
   return { tab: schildTabs[t?.id], scripts: (await chrome.scripting.getRegisteredContentScripts()).map(s => s.id) };
 });
+rows.push({ id: 'werbezähler', ok: stats?.tab?.ads > 0 ? 'ja' : 'NEIN' });
 
 console.table(rows.map(r => ({ ...r, ok: r.ok ?? (r.alive === r.want && !r.moved && (r.want || !r.created) ? 'ja' : 'NEIN') })));
 console.log(JSON.stringify(stats));

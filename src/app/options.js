@@ -1,4 +1,4 @@
-import { DNS, HOST, bind, conf, host, save, site, t } from './lib.js';
+import { DNS, ask, windows, bind, conf, host, save, site, t } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString();
@@ -30,13 +30,14 @@ $('fine').textContent = t('fine', chrome.runtime.getManifest().version);
 const { schildDays: days = {} } = await chrome.storage.local.get('schildDays');
 const week = Array.from({ length: 7 }, (_, i) => {
   const d = new Date(Date.now() - (6 - i) * 864e5), v = days[d.toLocaleDateString('sv')] ?? {};
-  return { day: d.toLocaleDateString(undefined, { weekday: 'short' }), ads: v.ads ?? 0, pop: v.pop ?? 0, risk: v.risk ?? 0 };
+  const all = ['ads', 'cookies', 'links', 'pop', 'risk'].reduce((a, k) => a + (v[k] ?? 0), 0);
+  return { day: d.toLocaleDateString(undefined, { weekday: 'short' }), all, pop: v.pop ?? 0, risk: v.risk ?? 0 };
 });
-const sum = k => week.reduce((a, d) => a + (k ? d[k] : d.ads + d.pop + d.risk), 0);
-const max = Math.max(1, ...week.map(d => d.ads + d.pop + d.risk));
+const sum = k => week.reduce((a, d) => a + d[k ?? 'all'], 0);
+const max = Math.max(1, ...week.map(d => d.all));
 $('total').textContent = fmt(sum());
 $('split').textContent = t('weekSplit', fmt(sum('pop')), fmt(sum('risk')));
-$('bars').append(...week.map(d => h('div', { title: fmt(d.ads + d.pop + d.risk), style: `--h:${(d.ads + d.pop + d.risk) / max}` }, d.day)));
+$('bars').append(...week.map(d => h('div', { title: fmt(d.all), style: `--h:${d.all / max}` }, d.day)));
 
 const safe = chrome.privacy.services.safeBrowsingEnabled;
 const paintSafe = async () => {
@@ -47,10 +48,19 @@ const paintSafe = async () => {
 $('safeOn').onclick = () => safe.set({ value: true }).then(paintSafe);
 paintSafe();
 
-const ask = msg => chrome.runtime.sendNativeMessage(HOST, msg).catch(() => null);
 const now = await ask({});
 if (now && (now.url ?? '') !== c.dns) save({ dns: c.dns = now.url ?? '' });
 $('setup').hidden = !!now;
+if (!now && !await windows()) {
+  $('setuptext').textContent = t('dnsNoWin');
+  $('getdns').hidden = true;
+}
+$('getdns').onclick = async () => {
+  await chrome.runtime.sendMessage({ what: 'schild:dnsSetup' });
+  $('setuptext').textContent = ['dnsStep1', 'dnsStep2', 'dnsStep3'].map(t).join(' ');
+  $('getdns').hidden = true;
+  const poll = setInterval(async () => (await ask({})) && (clearInterval(poll), location.reload()), 1500);
+};
 const own = h('input', { type: 'url', placeholder: 'https://dns.example.com/dns-query', value: DNS.some(d => d.url === c.dns) ? '' : c.dns });
 const radio = url => h('input', { type: 'radio', name: 'dns', value: url, checked: url === c.dns, disabled: !now });
 $('dnslist').append(

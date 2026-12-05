@@ -11,22 +11,22 @@ const copy = {
     brand: 'Schild',
     made: 'Entwickelt in Deutschland. Für deine Privatsphäre.',
     slides: [
-      ['Fünf Blocker. Eine Erweiterung.', 'Werbung, Tracker, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads. Alles in Schild.', 'hero', true],
+      ['Alle Blocker. Eine Erweiterung.', 'Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads. Alles in Schild.', 'hero', true],
       ['Klick auf Play. Kein neuer Tab.', 'Unsichtbare Flächen über Videoplayern öffnen keine Werbetabs mehr. Wolltest du das Fenster doch, reicht ein Klick.', 'trap'],
+      ['Falsches PayPal? Schild merkt es.', 'Nachgemachte Adressen von Banken, Shops und Paketdiensten fallen auf, auch mit Buchstaben aus fremden Alphabeten. Geprüft wird auf deinem Gerät.', 'fake'],
       ['Downloads mit Rückfrage.', 'Programme und getarnte Dateien wie rechnung.pdf.exe warten, bis du entscheidest.', 'download'],
-      ['Gefährliche Seiten bleiben zu.', 'Steht eine Adresse auf einer Liste für Schadsoftware oder Betrug, stoppt Schild die Seite, bevor sie lädt.', 'block'],
-      ['DNS mit Filter. Ohne Datensammlung.', 'AdGuard DNS, DNS4EU, Mullvad oder Quad9 mit einem Klick (Hilfsprogramm für Windows). Schild selbst schickt nichts an uns.', 'dns', true],
+      ['DNS mit Filter, direkt im Menü.', 'Einmal eine kleine Datei starten, dann wechselst du zwischen AdGuard DNS, DNS4EU, Mullvad und Quad9 mit einem Klick. Nur unter Windows.', 'dnspanel', true],
     ],
   },
   en: {
     brand: 'Shield',
     made: 'Developed in Germany. Built for your privacy.',
     slides: [
-      ['Five blockers. One extension.', 'Ads, trackers, sneaky pop-ups, scam sites and risky downloads. All in Shield.', 'hero', true],
+      ['Every blocker. One extension.', 'Ads, trackers, cookie banners, sneaky pop-ups, scam sites and risky downloads. All in Shield.', 'hero', true],
       ['Click play. No new tab.', 'Invisible layers over video players no longer open ad tabs. If you did want the window, one click opens it.', 'trap'],
+      ['Fake PayPal? Shield notices.', 'Look-alike addresses of banks, shops and parcel services stand out, even with letters from other alphabets. The check runs on your device.', 'fake'],
       ['Downloads that ask first.', 'Programs and disguised files like invoice.pdf.exe wait until you decide.', 'download'],
-      ['Dangerous sites stay shut.', 'If an address is on a malware or scam list, Shield stops the page before it loads.', 'block'],
-      ['Filtering DNS. No data collection.', 'AdGuard DNS, DNS4EU, Mullvad or Quad9 in one click (Windows helper). Shield itself sends nothing to us.', 'dns', true],
+      ['Filtering DNS, right in the menu.', 'Run one small file once, then switch between AdGuard DNS, DNS4EU, Mullvad and Quad9 in one click. Windows only.', 'dnspanel', true],
     ],
   },
 };
@@ -56,7 +56,7 @@ p { margin-top: 24px; color: var(--on-surface-variant); text-wrap: pretty }
 
 const art = (lang, kind) => kind === 'hero'
   ? `<div class="art hero"><img class="back" src="${img(lang, 'popup-sonne')}"><img class="front" src="${img(lang, 'popup')}"></div>`
-  : `<div class="art"><img src="${img(lang, kind)}" style="width:${{ trap: 560, download: 440, block: 520, dns: 600 }[kind]}px"></div>`;
+  : `<div class="art"><img src="${img(lang, kind)}" style="width:${{ trap: 560, download: 440, block: 520, dns: 600, fake: 540, dnspanel: 400 }[kind]}px"></div>`;
 
 const slide = (lang, [h, p, kind, made]) => `
   <div>${made ? `<p class="made"><span class="flag"></span>${copy[lang].made}</p>` : `<div class="brand"><img src="img/logo.svg">${copy[lang].brand}</div>`}

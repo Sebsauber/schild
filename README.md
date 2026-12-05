@@ -1,6 +1,6 @@
 # Schild
 
-Fünf Blocker, eine Erweiterung: Schild sperrt Werbung, Tracker, heimliche Pop-ups, gefährliche Seiten und riskante Downloads in Chrome. Entwickelt in Deutschland.
+Alle Blocker, eine Erweiterung: Schild sperrt Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte und gefährliche Seiten und riskante Downloads in Chrome. Entwickelt in Deutschland.
 
 <img src="docs/img/popup-light.png" alt="Das Fenster von Schild" width="300">
 
@@ -12,7 +12,10 @@ Fünf Blocker, eine Erweiterung: Schild sperrt Werbung, Tracker, heimliche Pop-u
 - **Werbung und Tracker:** Filterlisten von uBlock Origin Lite, ausgewertet direkt in Chrome.
 - **Downloads mit Rückfrage:** Programme und getarnte Dateien wie `rechnung.pdf.exe` warten, bis du sie freigibst.
 - **Gefährliche Seiten:** Adressen auf Listen für Schadsoftware und Betrug werden vor dem Laden gestoppt.
-- **DNS mit Filter:** AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder ein eigener Server, umgestellt mit einem Klick (Hilfsprogramm für Windows).
+- **Nachgemachte Seiten:** Adressen, die nur wie eine von rund 60 bekannten Banken, Shops und Diensten aussehen (`paypa1.com`, kyrillische Buchstaben, `sparkasse-login.xyz`), führen auf eine Warnseite. Die Prüfung läuft lokal (`src/app/twin.js`).
+- **Cookie-Banner:** werden ausgeblendet, nie beantwortet. Die Klick-Skripte der Cookie-Liste baut Schild bewusst heraus, weil sie auf manchen Seiten zustimmen. Tracking-Parameter wie `utm_source` fallen aus Links.
+- **Kurze Meldung:** nach dem Laden einer Seite drei Sekunden oben rechts, was gestoppt wurde (abschaltbar).
+- **DNS mit Filter:** AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder ein eigener Server, umgestellt im Popup (Windows, einmalig eine kleine Datei starten).
 
 - **Updates:** kommen automatisch über den Chrome Web Store. Ein oranger Punkt am Update-Knopf zeigt ein bereites Update, ein roter Punkt eine bekannte Sicherheitslücke in der installierten Version (dazu fragt Schild einmal am Tag `docs/update.json` ab, abschaltbar).
 
@@ -20,7 +23,11 @@ Schild spricht über 20 Sprachen und richtet sich nach der Sprache von Chrome; a
 
 ## DNS-Schalter
 
-Chrome lässt Erweiterungen das DNS nicht selbst ändern. Dafür `schild-dns.zip` aus den [Releases](https://github.com/Sebsauber/schild/releases/latest) entpacken und `install.cmd` starten. `uninstall.cmd` nimmt die Einstellung wieder heraus.
+Chrome lässt Erweiterungen das DNS nicht selbst ändern. Im Popup unter „DNS“ auf „Datei laden“ klicken und die geladene `Schild-DNS.cmd` einmal starten. Sie legt das Hilfsprogramm (`helper/`) in `%LOCALAPPDATA%\Schild` ab, meldet es bei Chrome an und schaltet AdGuard DNS ein. `uninstall.cmd` in diesem Ordner nimmt alles wieder heraus.
+
+## uBlock Origin Lite aktuell halten
+
+Die GitHub Action `uBOL update` (`.github/workflows/ubol.yml`) prüft jeden Morgen, ob es ein neues uBOL gibt. Wenn ja, setzt `tools/ubol.mjs` die Version, baut die Store-Zip, legt einen Branch und einen Release-Entwurf an und öffnet ein Issue. Lokal geht dasselbe mit `node tools/ubol.mjs`.
 
 ## Selbst bauen
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="../img/icon_32.png">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="block.css">
+<script src="boot.js"></script>
+<script type="module" src="fake.js"></script>
+<body>
+<main>
+  <div class="sign"><svg class="i"><use href="icons.svg#warning"/></svg></div>
+  <h1 id="head"></h1>
+  <p id="text"></p>
+  <div id="theURL"><p class="code"><span id="addr"></span></p></div>
+  <p id="reason"></p>
+  <div class="actions">
+    <button id="proceed" class="btn flat" data-t="sbProceed"></button>
+    <a id="real" class="btn tonal"></a>
+    <button id="back" class="btn" data-t="fakeBack"></button>
+  </div>
+</main>

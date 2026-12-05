@@ -1,0 +1,80 @@
+name: uBOL update
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: ubol
+
+jobs:
+  check:
+    # Windows, because the build packs zips with the bsdtar that ships there
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: ubol
+        run: node tools/ubol.mjs
+
+      - id: seen
+        if: steps.ubol.outputs.ubol
+        run: |
+          if git ls-remote --exit-code --heads origin "ubol-${{ steps.ubol.outputs.ubol }}" >/dev/null; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "branch ubol-${{ steps.ubol.outputs.ubol }} exists already"
+          fi
+
+      - if: steps.ubol.outputs.ubol && !steps.seen.outputs.skip
+        run: npm ci
+
+      - id: zip
+        if: steps.ubol.outputs.ubol && !steps.seen.outputs.skip
+        run: npm run zip
+
+      - if: steps.ubol.outputs.ubol && !steps.seen.outputs.skip
+        env:
+          UBOL: ${{ steps.ubol.outputs.ubol }}
+          OLD: ${{ steps.ubol.outputs.old }}
+          VERSION: ${{ steps.ubol.outputs.version }}
+        run: |
+          branch="ubol-$UBOL"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git checkout -b "$branch"
+          git commit -am "Update uBOL to $UBOL"
+          git push origin "$branch"
+          gh release create "v$VERSION" "schild-store-$VERSION.zip" "schild-$VERSION.zip" \
+            --draft --target "$branch" --title "Schild $VERSION" \
+            --notes "Filter engine uBOL $OLD -> $UBOL (https://github.com/uBlockOrigin/uBOL-home/releases/tag/$UBOL)."
+          cat > body.md <<EOF
+          uBlock Origin Lite **$UBOL** ist erschienen (vorher $OLD). Schild **$VERSION** ist gebaut.
+
+          - Änderungen von uBOL: https://github.com/uBlockOrigin/uBOL-home/releases/tag/$UBOL
+          - Branch: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch
+          - Entwurf mit Store-Zip: https://github.com/$GITHUB_REPOSITORY/releases
+
+          Vor dem Hochladen: lokal \`git fetch\`, \`git checkout $branch\`, \`npm test\`, kurz im Browser ansehen.
+          Danach \`schild-store-$VERSION.zip\` im Developer Dashboard hochladen und den Branch in main mergen.
+          EOF
+          gh issue create --title "uBOL $UBOL: Schild $VERSION bereit" --body-file body.md --assignee "$GITHUB_REPOSITORY_OWNER"
+
+      - if: failure()
+        run: |
+          title='uBOL-Prüfung fehlgeschlagen'
+          [ -n "$(gh issue list --state open --search "in:title $title" --json number --jq '.[].number')" ] && exit 0
+          gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
+            --body "Der tägliche Lauf ist gescheitert: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

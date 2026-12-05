@@ -27,8 +27,11 @@
   <p><svg class="i"><use href="icons.svg#web_asset_off"/></svg><b class="num" id="pop">0</b><span data-t="pops"></span></p>
   <p><svg class="i"><use href="icons.svg#bug_report"/></svg><b class="num" id="risk">0</b><span data-t="risks"></span></p>
 </div>
+<p class="extra" id="extra" hidden></p>
 <div class="list">
   <label><svg class="i"><use href="icons.svg#web_asset_off"/></svg><span data-t="guard"></span><input type="checkbox" class="switch" data-key="guard"></label>
   <label><svg class="i"><use href="icons.svg#download"/></svg><span data-t="downloads"></span><input type="checkbox" class="switch" data-key="downloads"></label>
-  <a href="options.html#dns" target="_blank"><svg class="i"><use href="icons.svg#dns"/></svg><span>DNS<small id="dns"></small></span><svg class="i"><use href="icons.svg#chevron_right"/></svg></a>
+  <label><svg class="i"><use href="icons.svg#shield"/></svg><span data-t="sumSet"></span><input type="checkbox" class="switch" data-key="toast"></label>
+  <button id="dnsrow" aria-expanded="false" aria-controls="dnspanel"><svg class="i"><use href="icons.svg#dns"/></svg><span>DNS<small id="dns"></small></span><svg class="i chev"><use href="icons.svg#chevron_right"/></svg></button>
 </div>
+<div id="dnspanel" hidden></div>

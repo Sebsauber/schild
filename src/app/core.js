@@ -1,7 +1,10 @@
 import { un } from './fix.js';
-import { RISKY, TWIN, conf, host, newer, save, site } from './lib.js';
+import { DNS, RISKY, TWIN, conf, host, newer, save, site, t } from './lib.js';
+import { twin } from './twin.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
+const COOKIE = /^annoyances-cookies$/;
+const TRACK = /^adguard-spyware-url$/;
 const hints = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -17,16 +20,83 @@ async function sync() {
 }
 
 let loading, timer, skip;
-const state = () => loading ??= Promise.all([chrome.storage.local.get('schildDays'), chrome.storage.session.get('schildTabs')])
-  .then(([a, b]) => ({ days: a.schildDays ?? {}, tabs: b.schildTabs ?? {} }));
+const state = () => loading ??= Promise.all([chrome.storage.local.get('schildDays'), chrome.storage.session.get(['schildTabs', 'schildMark'])])
+  .then(([a, b]) => ({ days: a.schildDays ?? {}, tabs: b.schildTabs ?? {}, mark: b.schildMark ?? { t: 0, keys: [] } }));
 
-async function count(tab, k) {
-  const s = await state(), day = (s.days[new Date().toLocaleDateString('sv')] ??= {});
-  day[k] = (day[k] ?? 0) + 1;
-  if (tab >= 0) (s.tabs[tab] ??= {})[k] = (s.tabs[tab][k] ?? 0) + 1;
+const persist = s => {
   clearTimeout(timer);
   timer = setTimeout(() => chrome.storage.local.set({ schildDays: Object.fromEntries(Object.entries(s.days).slice(-60)) })
-    .then(() => chrome.storage.session.set({ schildTabs: s.tabs })), 800);
+    .then(() => chrome.storage.session.set({ schildTabs: s.tabs, schildMark: s.mark })), 800);
+};
+
+async function count(tab, k, by = 1) {
+  const s = await state(), day = (s.days[new Date().toLocaleDateString('sv')] ??= {});
+  day[k] = (day[k] ?? 0) + by;
+  if (tab >= 0) (s.tabs[tab] ??= {})[k] = (s.tabs[tab][k] ?? 0) + by;
+  persist(s);
+}
+
+// Store builds cannot use onRuleMatchedDebug (unpacked only), so every count comes from getMatchedRules.
+// Chrome allows it 20 times in 10 minutes (calls from a user gesture, like opening the popup, are free).
+// So one call fetches the matches of all tabs, Schild keeps its own tally of calls, and when the budget is
+// spent it waits for an alarm. Matches stay readable for at least five minutes, so nothing is lost.
+const QUOTA = 18, WINDOW = 10 * 60e3, ALARM = 'schild:count';
+let queue = Promise.resolve();
+
+async function kind({ rulesetId: set, ruleId: id }, dyn) {
+  skip ??= fetch('/app/skip.json').then(r => r.json()).then(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, new Set(v)])));
+  const type = !set.startsWith('_') ? (await skip)[set]?.has(id) ? '' : 'block'
+    : (dyn[set] ??= Object.fromEntries((await chrome.declarativeNetRequest[set === '_session' ? 'getSessionRules' : 'getDynamicRules']()).map(r => [r.id, r.action.type])))[id];
+  return /block|redirect/.test(type) ? RISK.test(set) ? 'risk' : COOKIE.test(set) ? 'cookies' : TRACK.test(set) ? 'links' : 'ads' : '';
+}
+
+// Counts each match once: into the day, and into its tab when it belongs to the page now open there.
+// When a tab moves on to another page, Chrome files the old page's matches under tab -1, same time stamp.
+async function record(matched) {
+  const s = await state(), dyn = {}, key = m => `${m.rule.rulesetId}:${m.rule.ruleId}:${m.timeStamp}`;
+  const fresh = matched.filter(m => m.timeStamp > s.mark.t || (m.timeStamp === s.mark.t && !s.mark.keys.includes(key(m))));
+  for (const m of fresh) {
+    const k = await kind(m.rule, dyn), now = s.tabs[m.tabId], mine = now && m.timeStamp >= (now.since ?? 0);
+    if (k === 'cookies') { if (mine) now.net = true; }
+    else if (k) await count(mine ? m.tabId : -1, k);
+  }
+  const top = Math.max(s.mark.t, ...fresh.map(m => m.timeStamp));
+  s.mark = { t: top, keys: matched.filter(m => m.timeStamp === top).map(key) };
+  persist(s);
+}
+
+const later = async when => {
+  const a = await chrome.alarms.get(ALARM);
+  if (!a || a.scheduledTime > when) chrome.alarms.create(ALARM, { when });
+};
+
+// matched: handed over by the popup. Without it Schild asks Chrome itself, if the budget allows.
+function tally(matched) {
+  return queue = queue.then(async () => {
+    if (!matched) {
+      const { schildCalls = [] } = await chrome.storage.session.get('schildCalls');
+      const calls = schildCalls.filter(t => Date.now() - t < WINDOW);
+      if (calls.length >= QUOTA) return later(calls[0] + WINDOW + 1e3).then(() => false);
+      await chrome.storage.session.set({ schildCalls: [...calls, Date.now()] });
+      try { matched = (await chrome.declarativeNetRequest.getMatchedRules({})).rulesMatchedInfo; }
+      catch { return later(Date.now() + 60e3).then(() => false); }
+    }
+    await record(matched);
+    return true;
+  }).catch(() => false);
+}
+
+async function sum(tab) {
+  const [c, t] = await Promise.all([conf(), chrome.tabs.get(tab).catch(() => null)]);
+  if (!t?.active) return later(Date.now() + 60e3);
+  if (!/^https?:/.test(t.url) || c.allow.includes(site(host(t.url)))) return;
+  const counted = await tally(), now = ((await state()).tabs[tab] ??= {});
+  if (!now.cookies && await chrome.tabs.sendMessage(tab, { what: 'schild:cmp', net: !!now.net }, { frameId: 0 }).catch(() => 0)) await count(tab, 'cookies');
+  const total = ['ads', 'cookies', 'links', 'pop', 'risk'].reduce((a, k) => a + (now[k] ?? 0), 0);
+  // a deferred count would make the note late or wrong, so it is left out for that page
+  if (!counted || !c.toast || !total || now.shown) return;
+  now.shown = true;
+  chrome.tabs.sendMessage(tab, { what: 'schild:sum', ads: now.ads, cookies: now.cookies, links: now.links, pop: now.pop, risk: now.risk }, { frameId: 0 }).catch(() => {});
 }
 
 const hint = (tab, url) => hints.set(tab, [...(hints.get(tab) ?? []).filter(x => Date.now() - x.t < 1e4), { url, t: Date.now() }]);
@@ -39,14 +109,53 @@ async function blocked(tab, url) {
   if (c.hint) chrome.tabs.sendMessage(tab, { what: 'schild:toast', url }, { frameId: 0 }).catch(() => {});
 }
 
-async function inspect({ id, filename, url, finalUrl }) {
+async function inspect({ id, filename, url, finalUrl, byExtensionId }) {
   if (!RISKY.test(filename)) return;
   const [c] = await Promise.all([conf(), chrome.downloads.pause(id).catch(() => {})]), h = host(finalUrl || url);
   if (!c.downloads || !TWIN.test(filename) && c.trusted.some(t => h === t || h.endsWith('.' + t))) return chrome.downloads.resume(id).catch(() => {});
   chrome.windows.create({ url: `app/download.html#${id}`, type: 'popup', width: 420, height: 440 });
 }
 
-const FEED = 'https://sebsauber.github.io/schild/update.json';
+const IDS = ['gjocngjlfbmaiimpedidpboeaeojikgm', 'oigohghjldnnlelljdmkbgfomccfclka'];
+const echo = s => s.replace(/[\^&|<>]/g, '^$&').replace(/%/g, '%%');
+
+async function setup() {
+  const ps1 = (await (await fetch('/app/dns.ps1')).text()).replace(/\r?\n/g, '\r\n');
+  const origins = [...new Set([chrome.runtime.id, ...IDS])].map(id => `"chrome-extension://${id}/"`).join(',');
+  const lines = [
+    '@echo off',
+    'setlocal',
+    'set "D=%LOCALAPPDATA%\\Schild"',
+    'if not exist "%D%" mkdir "%D%"',
+    'more +LINES "%~f0" > "%D%\\dns.ps1"',
+    '> "%D%\\dns.cmd" echo @powershell -NoProfile -ExecutionPolicy Bypass -File "%%~dp0dns.ps1"',
+    `> "%D%\\host.json" echo {"name":"de.schild.dns","description":"Schild DNS","path":"dns.cmd","type":"stdio","allowed_origins":[${origins}]}`,
+    '> "%D%\\uninstall.cmd" echo @reg delete "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\de.schild.dns" /f ^>nul 2^>^&1',
+    '>> "%D%\\uninstall.cmd" echo @reg delete "HKCU\\Software\\Policies\\Google\\Chrome" /v DnsOverHttpsMode /f ^>nul 2^>^&1',
+    '>> "%D%\\uninstall.cmd" echo @reg delete "HKCU\\Software\\Policies\\Google\\Chrome" /v DnsOverHttpsTemplates /f ^>nul 2^>^&1',
+    'chcp 65001 >nul',
+    'reg add "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\de.schild.dns" /ve /d "%D%\\host.json" /f >nul || goto fail',
+    'reg add "HKCU\\Software\\Policies\\Google\\Chrome" /v DnsOverHttpsMode /d automatic /f >nul || goto fail',
+    `reg add "HKCU\\Software\\Policies\\Google\\Chrome" /v DnsOverHttpsTemplates /d "${DNS[0].url}" /f >nul || goto fail`,
+    'echo.',
+    `echo ${echo(t('cmdDone'))}`,
+    'goto end',
+    ':fail',
+    `echo ${echo(t('cmdFail'))}`,
+    ':end',
+    'echo.',
+    `echo ${echo(t('cmdKey'))}`,
+    'pause >nul',
+    'exit /b',
+  ];
+  const text = lines.join('\r\n').replace('LINES', lines.length) + '\r\n' + ps1;
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return chrome.downloads.download({ url: `data:application/octet-stream;base64,${btoa(bin)}`, filename: 'Schild-DNS.cmd', conflictAction: 'overwrite' });
+}
+
+const FEED ='https://sebsauber.github.io/schild/update.json';
 const VERSION = chrome.runtime.getManifest().version;
 let want = false;
 
@@ -90,7 +199,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   daily();
 });
 chrome.runtime.onStartup.addListener(() => { sync(); daily(); });
-chrome.alarms.onAlarm.addListener(({ name }) => name === 'schild:feed' && feed());
+chrome.alarms.onAlarm.addListener(({ name }) => name === 'schild:feed' ? feed() : name === ALARM && tally());
 chrome.runtime.onUpdateAvailable.addListener(async ({ version }) => {
   const u = await mark({ available: version });
   if (want || newer(u.critical, VERSION)) chrome.runtime.reload();
@@ -112,18 +221,35 @@ chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId:
   blocked(from, url);
 });
 
-chrome.webNavigation.onCommitted.addListener(async ({ tabId, frameId }) => frameId === 0 && delete (await state()).tabs[tabId]);
+chrome.webNavigation.onBeforeNavigate.addListener(async ({ tabId, frameId, timeStamp, url }) => {
+  if (frameId !== 0 || tabId < 0) return;
+  if (/^https?:/.test(url)) {
+    const h = host(url), [c, { schildFakeOk: ok = [] }] = await Promise.all([conf(), chrome.storage.session.get('schildFakeOk')]);
+    if (c.fake && !ok.includes(h) && !c.allow.includes(site(h)) && twin(h)) {
+      count(tabId, 'risk');
+      return chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(url)}`) }).catch(() => {});
+    }
+  }
+  const s = await state();
+  s.tabs[tabId] = { since: Math.floor(timeStamp) };
+  persist(s);
+});
+// Sourcepoint, the consent tool of most large German publishers: hide its window and undo the scroll lock, without answering it.
+const CONSENT_CSS = '[id^="sp_message_container_"]{display:none!important}'
+  + 'html.sp-message-open,html.sp-message-open body{overflow:auto!important;height:auto!important;position:static!important}';
+chrome.webNavigation.onCommitted.addListener(async ({ tabId, frameId, url }) => {
+  if (frameId !== 0 || !/^https?:/.test(url)) return;
+  const c = await conf();
+  if (!c.allow.includes(site(host(url)))) chrome.scripting.insertCSS({ target: { tabId, frameIds: [0] }, css: CONSENT_CSS, origin: 'USER' }).catch(() => {});
+});
+chrome.webNavigation.onCompleted.addListener(({ tabId, frameId }) => frameId === 0 && setTimeout(() => sum(tabId), 2500));
 chrome.tabs.onRemoved.addListener(async id => delete (await state()).tabs[id]);
 
-chrome.declarativeNetRequest.onRuleMatchedDebug?.addListener(async ({ request, rule: { rulesetId: set, ruleId: id } }) => {
-  const dnr = chrome.declarativeNetRequest;
-  skip ??= fetch('/app/skip.json').then(r => r.json()).then(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, new Set(v)])));
-  const type = set.startsWith('_') ? (await dnr[set === '_session' ? 'getSessionRules' : 'getDynamicRules']({ ruleIds: [id] }))[0]?.action.type
-    : (await skip)[set]?.has(id) ? '' : 'block';
-  if (/block|redirect/.test(type)) count(request.tabId, RISK.test(set) ? 'risk' : 'ads');
+chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (item.byExtensionId === chrome.runtime.id) return suggest({ filename: 'Schild-DNS.cmd', conflictAction: 'overwrite' });
+  inspect(item).finally(() => suggest());
+  return true;
 });
-
-chrome.downloads.onDeterminingFilename.addListener((item, suggest) => { inspect(item).finally(() => suggest()); return true; });
 
 chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
   switch (m.what) {
@@ -136,6 +262,12 @@ chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
     case 'schild:allow':
       conf().then(c => save({ allow: [...new Set([...c.allow, site(host(tab.url))])] }));
       break;
+    case 'schild:fakeOk':
+      chrome.storage.session.get('schildFakeOk').then(({ schildFakeOk: ok = [] }) => chrome.storage.session.set({ schildFakeOk: [...ok, m.host] })).then(() => reply(true));
+      return true;
+    case 'schild:dnsSetup':
+      setup().then(reply, e => reply({ error: String(e) }));
+      return true;
     case 'schild:update':
       chrome.storage.local.get('schildUpdate').then(async ({ schildUpdate: u = {} }) => {
         if (!newer(u.available, VERSION)) return reply(await upgrade());
@@ -144,7 +276,7 @@ chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
       });
       return true;
     case 'schild:stats':
-      state().then(s => reply({ tab: s.tabs[m.tab] ?? {}, days: s.days }));
+      (m.matched ? tally(m.matched) : Promise.resolve()).then(state).then(s => reply({ tab: s.tabs[m.tab] ?? {}, days: s.days }));
       return true;
   }
 });

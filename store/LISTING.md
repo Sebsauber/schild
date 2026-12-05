@@ -28,9 +28,9 @@ Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in allen Sprac
 ### Beschreibung (Englisch)
 
 ```
-Five blockers. One extension.
+Every blocker. One extension.
 
-Shield replaces the pile of ad blockers, pop-up blockers and security add-ons you used to need. It stops ads, trackers, sneaky pop-ups, scam sites and risky downloads, and it does it with one clean, fast extension.
+Shield replaces the pile of ad blockers, pop-up blockers, cookie banner hiders and security add-ons you used to need. It stops ads, trackers, cookie banners, sneaky pop-ups, fake look-alike sites and risky downloads, and it does it with one clean, fast extension.
 
 WHAT SHIELD DOES
 
@@ -40,6 +40,15 @@ Many streaming and download sites lay an invisible layer over the video player. 
 Ads and trackers
 Shield uses the proven filter lists of uBlock Origin Lite. Ads and known trackers are never loaded, which makes pages lighter and faster.
 
+Cookie banners out of the way
+Shield hides cookie banners without clicking anything for you: it neither accepts nor rejects, so sites that refuse visitors who decline keep working. Tracking parameters such as utm_source or fbclid are removed from links.
+
+Warning about fake sites
+Addresses like paypa1.com, sparkasse-login.xyz or a PayPal address written with Cyrillic letters only look like the real thing. Shield compares the address with about 60 well-known banks, shops, parcel services and accounts and shows a warning page with a link to the real site. The check runs entirely on your device.
+
+See what was stopped
+After a page loads, a small note at the top right shows for three seconds what Shield stopped there, only when something was actually blocked. You can turn it off.
+
 Downloads that ask first
 Programs (.exe, .msi, .bat and more) and disguised files such as invoice.pdf.exe are paused until you decide. Sites you trust go on an allow list.
 
@@ -47,7 +56,7 @@ Dangerous sites stay shut
 If an address is on a list for malware, phishing or scams, Shield stops the page before it loads. Shield also shows whether Chrome's own Safe Browsing protection is turned on.
 
 Filtering DNS in one click
-Switch Chrome's secure DNS to AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare or your own server. Ad domains then fail before a connection is even made. This needs a small helper program for Windows, which you can download from the website.
+Switch Chrome's secure DNS to AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare or your own server, right in the Shield menu. Ad domains then fail before a connection is even made. Chrome does not let extensions change the DNS themselves, so Shield gives you one small file to run once (Windows only). It stays in your user folder and can be removed again.
 
 Block notification prompts
 On request, websites can no longer ask to send you notifications.
@@ -68,9 +77,9 @@ Shield builds on uBlock Origin Lite by Raymond Hill (GPL-3.0). Shield is not a v
 ### Beschreibung (Deutsch)
 
 ```
-Fünf Blocker. Eine Erweiterung.
+Alle Blocker. Eine Erweiterung.
 
-Schild ersetzt den Stapel aus Werbeblockern, Pop-up-Blockern und Sicherheits-Erweiterungen, den du bisher gebraucht hast. Es stoppt Werbung, Tracker, heimliche Pop-ups, Betrugsseiten und riskante Downloads, mit einer einzigen schlanken Erweiterung.
+Schild ersetzt den Stapel aus Werbeblockern, Pop-up-Blockern, Cookie-Banner-Ausblendern und Sicherheits-Erweiterungen, den du bisher gebraucht hast. Es stoppt Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte Seiten und riskante Downloads, mit einer einzigen schlanken Erweiterung.
 
 WAS SCHILD MACHT
 
@@ -80,6 +89,15 @@ Viele Streaming- und Downloadseiten legen eine unsichtbare Fläche über den Pla
 Werbung und Tracker
 Schild nutzt die bewährten Filterlisten von uBlock Origin Lite. Werbung und bekannte Tracker lädt Chrome gar nicht erst, Seiten werden leichter und schneller.
 
+Cookie-Banner aus dem Weg
+Schild blendet Cookie-Banner aus, ohne für dich zu klicken: Es stimmt weder zu noch lehnt es ab. So bleiben auch Seiten offen, die Besucher nach einem Nein aussperren. Tracking-Anhänge wie utm_source oder fbclid verschwinden aus Links.
+
+Warnung vor nachgemachten Seiten
+Adressen wie paypa1.com, sparkasse-login.xyz oder eine PayPal-Adresse mit kyrillischen Buchstaben sehen nur echt aus. Schild vergleicht die Adresse mit rund 60 bekannten Banken, Shops, Paketdiensten und Konten und zeigt eine Warnseite mit Link zur echten Seite. Geprüft wird nur auf deinem Gerät.
+
+Sehen, was gestoppt wurde
+Nach dem Laden einer Seite zeigt eine kleine Meldung oben rechts drei Sekunden lang, was Schild dort gestoppt hat, aber nur, wenn wirklich etwas blockiert wurde. Lässt sich abschalten.
+
 Downloads mit Rückfrage
 Programme (.exe, .msi, .bat und mehr) und getarnte Dateien wie rechnung.pdf.exe hält Schild an, bis du entscheidest. Seiten, denen du vertraust, kommen auf eine Liste.
 
@@ -87,7 +105,7 @@ Gefährliche Seiten bleiben zu
 Steht eine Adresse auf einer Liste für Schadsoftware, Phishing oder Betrug, stoppt Schild die Seite, bevor sie lädt. Außerdem zeigt Schild, ob Chromes eigener Schutz Safe Browsing eingeschaltet ist.
 
 DNS mit Filter per Klick
-Stell das sichere DNS von Chrome auf AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder einen eigenen Server um. Werbeadressen fallen dann schon vor dem Verbindungsaufbau weg. Dafür braucht es ein kleines Hilfsprogramm für Windows, das es auf der Webseite gibt.
+Stell das sichere DNS von Chrome direkt im Schild-Menü auf AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder einen eigenen Server um. Werbeadressen fallen dann schon vor dem Verbindungsaufbau weg. Chrome lässt Erweiterungen das DNS nicht selbst ändern, deshalb gibt dir Schild eine kleine Datei, die du einmal startest (nur Windows). Sie bleibt in deinem Benutzerordner und lässt sich wieder entfernen.
 
 Benachrichtigungen sperren
 Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Mitteilungen schicken.
@@ -110,7 +128,7 @@ Schild baut auf uBlock Origin Lite von Raymond Hill auf (GPL-3.0). Schild ist ke
 **Einziger Zweck (Single purpose):**
 
 ```
-Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-ups and known malicious sites, and pauses risky downloads until the user confirms them.
+Schild protects the user while browsing: it blocks ads, trackers, cookie banners, deceptive pop-ups, known malicious sites and look-alike phishing addresses, and pauses risky downloads until the user confirms them.
 ```
 
 **Begründungen für die Berechtigungen:**
@@ -131,6 +149,7 @@ Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-
 | contentSettings | Optional setting chosen by the user: blocks websites from asking for notification permission. |
 | privacy | Reads whether Chrome Safe Browsing is on and lets the user turn it on with one click in the settings. |
 | nativeMessaging | Talks to an optional helper program the user installs separately to switch Chrome's secure DNS to a filtering DNS provider. Without the helper nothing happens. |
+| downloads (helper) | The same permission also saves the helper's setup file when the user clicks "Get file" in the popup. |
 | favicon | Shows site icons next to the sites in the allow lists. |
 | management (optional) | Requested only when the user clicks "Turn off other blockers": lists other active ad blockers and turns off the ones the user selects. |
 | Host permissions (<all_urls>) | Blocking ads, trackers, pop-ups and malicious sites has to work on every website the user visits. |
@@ -148,6 +167,8 @@ Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-
 - Falls der Store nach dem Händlerstatus (Trader/Non-Trader nach dem Digital Services Act) fragt: Das ist deine rechtliche Entscheidung. Eine kostenlose Erweiterung mit freiwilligem Trinkgeld spricht eher für „Kein Händler“. Als Händler würden Anschrift, Telefon und E-Mail öffentlich im Store stehen.
 
 ## Später: Updates veröffentlichen
+
+Neue Versionen von uBlock Origin Lite meldet die GitHub Action `uBOL update` von selbst: Sie prüft jeden Morgen, baut bei einer neuen Version die Store-Zip, legt einen Branch `ubol-<Version>` und einen Release-Entwurf mit der Zip an und öffnet ein Issue, das dich benachrichtigt. Dann nur noch lokal testen, Zip hochladen, Branch mergen.
 
 1. Version in `src/manifest.json` und `package.json` erhöhen, `npm run zip`.
 2. In der Devconsole unter **Paket** die neue `schild-store-<Version>.zip` hochladen und einreichen. Nach der Prüfung holt Chrome das Update bei allen Nutzern von selbst (meist innerhalb weniger Stunden).

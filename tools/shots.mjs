@@ -36,7 +36,8 @@ const snap = async (page, name, scheme, clip) => {
 
 const site = await ctx.newPage();
 await site.setViewportSize({ width: 480, height: 340 });
-await site.goto('http://filmabend.example/trap.html');
+// the tracking parameters show the link cleaning in the popup
+await site.goto('http://filmabend.example/trap.html?utm_source=newsletter&fbclid=IwAR0demo');
 await site.waitForTimeout(1500);
 await site.mouse.click(240, 140);
 await site.waitForTimeout(700);
@@ -69,9 +70,21 @@ for (const s of SCHEMES) {
     await page.evaluate(() => localStorage.removeItem('seed'));
     await page.close();
   }
+  const panel = await open('app/popup.html', 340, 1000, s);
+  await panel.waitForFunction(() => document.querySelector('#dnspanel .dnsgrid'));
+  // a background tab plays no transitions, the panel would stay at its starting opacity
+  await panel.bringToFront();
+  await panel.click('#dnsrow');
+  await panel.waitForTimeout(1200);
+  const row = await panel.locator('#dnsrow').boundingBox(), body = await panel.locator('#dnspanel').boundingBox();
+  await snap(panel, 'dnspanel', s, { x: 0, y: row.y - 12, width: 340, height: body.y + body.height - row.y + 24 });
+  await panel.close();
   const block = await open('strictblock.html#https://free-codec-update.example/setup.exe?campaign=play&id=4417', 620, 620, s);
   await snap(block, 'block', s);
   await block.close();
+  const fake = await open(`app/fake.html#${encodeURIComponent('http://xn--pypal-4ve.com/signin')}`, 620, 620, s);
+  await snap(fake, 'fake', s);
+  await fake.close();
 }
 
 await (await ctx.newCDPSession(site)).send('Browser.setDownloadBehavior', { behavior: 'default' });

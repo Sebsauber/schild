@@ -58,6 +58,14 @@ a { color: inherit; text-decoration: none }
 .list > * > span { flex: 1 }
 .list > * > .i { color: var(--on-surface-variant) }
 
+[type=radio] {
+  appearance: none; flex: none; width: 20px; height: 20px; margin: 2px; border-radius: 50%; border: 2px solid var(--on-surface-variant);
+  transition: border-color .2s, box-shadow .4s var(--spring);
+}
+[type=radio]:checked { border-color: var(--primary); box-shadow: inset 0 0 0 3px var(--secondary-container), inset 0 0 0 8px var(--primary) }
+label:has([type=radio]:checked) { background: var(--secondary-container); color: var(--on-secondary-container) }
+label:has([type=radio]:disabled) { opacity: .5; cursor: default }
+
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important } }
 
 :dir(rtl) .i:has(use[href$="chevron_right"]) { scale: -1 1 }

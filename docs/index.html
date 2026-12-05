@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Schild: alle Blocker in einer Chrome-Erweiterung</title>
-<meta name="description" content="Werbeblocker, Pop-up-Sperre, Tracker-Schutz, Download-Prüfung und DNS-Filter in einer Chrome-Erweiterung. Entwickelt in Deutschland, kostenlos und quelloffen.">
+<meta name="description" content="Werbeblocker, Pop-up-Sperre, Tracker-Schutz, Cookie-Banner weg, Warnung vor Fake-Seiten, Download-Prüfung und DNS-Filter in einer Chrome-Erweiterung. Entwickelt in Deutschland, kostenlos und quelloffen.">
 <meta property="og:title" content="Schild: alle Blocker in einer Erweiterung">
-<meta property="og:description" content="Werbung, Tracker, heimliche Pop-ups, gefährliche Seiten und Downloads. Eine Erweiterung statt fünf.">
+<meta property="og:description" content="Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte Seiten und Downloads. Eine Erweiterung statt vieler.">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="theme.css">
@@ -28,8 +28,8 @@
   <section class="wrap hero">
     <div>
       <p class="made"><span class="flag"></span>Entwickelt in Deutschland. Für deine Privatsphäre.</p>
-      <h1>Fünf Blocker. Eine Erweiterung.</h1>
-      <p>Werbung, Tracker, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads: Schild stoppt alles, wofür du bisher mehrere Erweiterungen gebraucht hast. Kostenlos und quelloffen.</p>
+      <h1>Alle Blocker. Eine Erweiterung.</h1>
+      <p>Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte Seiten und gefährliche Downloads: Schild stoppt alles, wofür du bisher mehrere Erweiterungen gebraucht hast. Kostenlos und quelloffen.</p>
       <div class="cta">
         <a class="btn big" href="https://chromewebstore.google.com/search/Schild"><svg class="i"><use href="icons.svg#add"/></svg>Zu Chrome hinzufügen</a>
         <a class="btn big tonal" href="#installieren">So geht’s</a>
@@ -38,11 +38,11 @@
     <div class="shots">
       <picture class="back">
         <source srcset="img/popup-sonne-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="img/popup-sonne-light.png" alt="" width="340" height="570">
+        <img src="img/popup-sonne-light.png" alt="" width="340" height="600">
       </picture>
       <picture class="front">
         <source srcset="img/popup-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="img/popup-light.png" alt="Das Fenster von Schild: auf filmabend.example wurden 5 Werbe- und Trackeranfragen und 1 Pop-up blockiert" width="340" height="570">
+        <img src="img/popup-light.png" alt="Das Fenster von Schild: auf filmabend.example wurden 5 Werbe- und Trackeranfragen und 1 Pop-up blockiert" width="340" height="600">
       </picture>
     </div>
   </section>
@@ -79,18 +79,39 @@
       </article>
       <article class="tile wide">
         <div class="txt">
-          <h3>Gefährliche Seiten</h3>
-          <p>Steht eine Adresse auf einer Liste für Schadsoftware oder Betrug, stoppt Schild die Seite, bevor sie lädt. In den Einstellungen siehst du außerdem, ob Chromes eigener Schutz Safe Browsing eingeschaltet ist.</p>
+          <h3>Nachgemachte und gefährliche Seiten</h3>
+          <p>Adressen wie paypa1.com oder eine PayPal-Adresse mit kyrillischem „а“ sehen nur echt aus. Schild vergleicht sie mit rund 60 bekannten Banken, Shops und Paketdiensten und warnt, mit Link zur echten Seite. Geprüft wird nur auf deinem Gerät. Steht eine Adresse auf einer Liste für Schadsoftware oder Betrug, stoppt Schild die Seite, bevor sie lädt.</p>
         </div>
         <picture>
-          <source srcset="img/block-dark.png" media="(prefers-color-scheme: dark)">
-          <img src="img/block-light.png" alt="Warnseite „Diese Seite wurde angehalten“ für eine Adresse auf einer Sperrliste" width="620" height="620" loading="lazy">
+          <source srcset="img/fake-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="img/fake-light.png" alt="Warnseite „Das ist wahrscheinlich nicht PayPal“ mit der markierten falschen Adresse" width="620" height="620" loading="lazy">
         </picture>
+      </article>
+      <article class="tile tint">
+        <span class="badge"><svg class="i"><use href="icons.svg#shield"/></svg></span>
+        <div class="txt">
+          <h3>Cookie-Banner weg</h3>
+          <p>Schild blendet Cookie-Banner aus, ohne für dich zu klicken. Es stimmt weder zu noch lehnt ab, so bleiben auch Seiten offen, die nach einem Nein aussperren. Tracking-Anhänge wie utm_source verschwinden aus Links.</p>
+        </div>
+      </article>
+      <article class="tile look">
+        <span class="badge"><svg class="i"><use href="icons.svg#info"/></svg></span>
+        <div class="txt">
+          <h3>Sehen, was gestoppt wurde</h3>
+          <p>Nach dem Laden zeigt eine kleine Meldung oben rechts drei Sekunden lang, was Schild auf der Seite gestoppt hat. Nur wenn wirklich etwas blockiert wurde, und abschaltbar.</p>
+        </div>
+      </article>
+      <article class="tile tint">
+        <span class="badge"><svg class="i"><use href="icons.svg#notifications_off"/></svg></span>
+        <div class="txt">
+          <h3>Ruhe vor Mitteilungs-Fragen</h3>
+          <p>Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Benachrichtigungen schicken. Ein Schalter in den Einstellungen.</p>
+        </div>
       </article>
       <article class="tile wide dns">
         <div class="txt">
           <h3>DNS mit Filter</h3>
-          <p>Ein Klick stellt Chrome auf AdGuard DNS, DNS4EU, Mullvad oder einen eigenen Server um. Werbeadressen fallen dann schon bei der Namensauflösung weg. Dafür braucht es ein kleines Hilfsprogramm, das unter Windows läuft.</p>
+          <p>Im Schild-Menü stellst du Chrome auf AdGuard DNS, DNS4EU, Mullvad, Quad9 oder einen eigenen Server um. Werbeadressen fallen dann schon bei der Namensauflösung weg. Einmal eine kleine Datei starten, die Schild selbst anbietet, dann geht es mit einem Klick (Windows).</p>
         </div>
         <picture>
           <source srcset="img/dns-dark.png" media="(prefers-color-scheme: dark)">
@@ -127,7 +148,7 @@
     </ol>
     <aside class="helper">
       <h3>DNS-Schalter einrichten (Windows)</h3>
-      <p>Lade zusätzlich <a href="https://github.com/Sebsauber/schild/releases/latest"><code>schild-dns.zip</code></a> von GitHub, entpacke es in einen festen Ordner und starte <code>install.cmd</code>. Danach kannst du in Schild ein DNS wählen. Chrome zeigt dann „Wird von deiner Organisation verwaltet“, weil die Einstellung als Richtlinie gespeichert wird. Mit <code>uninstall.cmd</code> ist alles wieder weg.</p>
+      <p>Klick im Schild-Menü auf „DNS“ und dann auf „Datei laden“. Starte die geladene <code>Schild-DNS.cmd</code> einmal (warnt Windows, auf „Weitere Informationen“ und „Trotzdem ausführen“). Sie legt ein kleines Hilfsprogramm in <code>%LOCALAPPDATA%\Schild</code> ab und schaltet AdGuard DNS ein. Danach wählst du das DNS direkt im Menü. Chrome zeigt dann „Wird von deiner Organisation verwaltet“, weil die Einstellung als Richtlinie gespeichert wird. Mit <code>uninstall.cmd</code> in diesem Ordner ist alles wieder weg.</p>
     </aside>
   </section>
 
@@ -151,11 +172,11 @@
     </details>
     <details>
       <summary>Warum steht in Chrome „Wird von deiner Organisation verwaltet“?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
-      <p>Das kommt vom DNS-Schalter. Chrome lässt Erweiterungen das DNS nicht ändern, deshalb speichert das Hilfsprogramm die Einstellung als Richtlinie. <code>uninstall.cmd</code> entfernt sie wieder.</p>
+      <p>Das kommt vom DNS-Schalter. Chrome lässt Erweiterungen das DNS nicht ändern, deshalb speichert das Hilfsprogramm die Einstellung als Richtlinie. <code>uninstall.cmd</code> im Ordner <code>%LOCALAPPDATA%\Schild</code> entfernt sie wieder.</p>
     </details>
     <details>
       <summary>Woher kommen die Filterlisten?<svg class="i"><use href="icons.svg#chevron_right"/></svg></summary>
-      <p>Von <a href="https://github.com/uBlockOrigin/uBOL-home">uBlock Origin Lite</a>, entwickelt von Raymond Hill und veröffentlicht unter der GPL-3.0. Schild baut darauf auf und ergänzt die Pop-up-Sperre, die Download-Prüfung und den DNS-Schalter.</p>
+      <p>Von <a href="https://github.com/uBlockOrigin/uBOL-home">uBlock Origin Lite</a>, entwickelt von Raymond Hill und veröffentlicht unter der GPL-3.0. Schild baut darauf auf und ergänzt die Pop-up-Sperre, die Warnung vor nachgemachten Seiten, die Download-Prüfung und den DNS-Schalter.</p>
     </details>
   </section>
 

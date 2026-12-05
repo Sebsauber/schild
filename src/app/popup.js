@@ -1,4 +1,4 @@
-import { DNS, bind, conf, host, newer, save, site, t } from './lib.js';
+import { DNS, ask, bind, conf, host, newer, save, site, t, windows } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => (n ?? 0).toLocaleString();
@@ -19,11 +19,15 @@ const paint = () => {
   $('state').textContent = t(!web ? 'nothing' : off ? 'paused' : 'protected');
 };
 
-const render = async () => {
-  const { tab: now, days } = await chrome.runtime.sendMessage({ what: 'schild:stats', tab: tab.id });
+const render = async fresh => {
+  const matched = fresh === true && web ? await chrome.declarativeNetRequest.getMatchedRules({}).then(r => r.rulesMatchedInfo, () => null) : null;
+  const { tab: now, days } = await chrome.runtime.sendMessage({ what: 'schild:stats', tab: tab.id, matched });
   for (const k of ['ads', 'pop', 'risk']) $(k).textContent = fmt(now[k]);
+  const extra = [['cookies', 'cookies'], ['links', 'links']].filter(([k]) => now[k] > 0);
+  $('extra').hidden = !extra.length;
+  $('extra').replaceChildren(`${t('extraHead')} `, ...extra.flatMap(([k, label], i) => [...i ? [' · '] : [], h('b', { textContent: fmt(now[k]) }), ` ${t(label)}`]));
   const d = days[new Date().toLocaleDateString('sv')] ?? {};
-  $('today').textContent = t('today', fmt((d.ads ?? 0) + (d.pop ?? 0) + (d.risk ?? 0)));
+  $('today').textContent = t('today', fmt(['ads', 'cookies', 'links', 'pop', 'risk'].reduce((a, k) => a + (d[k] ?? 0), 0)));
 };
 
 $('site').textContent = web ? name : t('brand');
@@ -59,11 +63,93 @@ $('update').onclick = $('alert').onclick = async () => {
 };
 
 bind(c);
-$('dns').textContent = c.dns ? DNS.find(d => d.url === c.dns)?.name ?? host(c.dns) : t('off');
+
+const h = (tag, props, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+};
+const icon = name => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.classList.add('i');
+  s.innerHTML = `<use href="icons.svg#${name}"/>`;
+  return s;
+};
+const panel = $('dnspanel'), row = $('dnsrow');
+const open = show => {
+  panel.hidden = !show;
+  row.ariaExpanded = show;
+  if (show) requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+};
+const label = () => $('dns').textContent = c.dns ? DNS.find(d => d.url === c.dns)?.name ?? host(c.dns) : t('off');
+let helper = null, waiting = 0;
+
+const choose = async url => {
+  const r = await ask({ url });
+  if (!r) return (helper = null, dnsPanel());
+  await save({ dns: c.dns = r.url ?? '' });
+  label();
+  panel.querySelector('.wait').hidden = false;
+};
+
+const watch = () => {
+  clearInterval(waiting);
+  waiting = setInterval(async () => {
+    const r = await ask({});
+    if (!r) return;
+    clearInterval(waiting);
+    helper = r;
+    await save({ dns: c.dns = r.url ?? '' });
+    label();
+    dnsPanel(true);
+  }, 1500);
+};
+
+const dnsPanel = fresh => {
+  panel.className = '';
+  if (!helper) {
+    panel.className = 'setup';
+    return panel.replaceChildren(
+      h('div', {}, h('b', { textContent: t('dnsSetupHead') }), h('p', { textContent: t('dnsSetupText') })),
+      h('div', { className: 'row' },
+        h('button', {
+          className: 'btn', onclick: async () => {
+            await chrome.runtime.sendMessage({ what: 'schild:dnsSetup' });
+            panel.replaceChildren(h('b', { textContent: t('dnsSetupHead') }), h('ol', { className: 'steps' }, ...['dnsStep1', 'dnsStep2', 'dnsStep3'].map(k => h('li', { textContent: t(k) }))));
+            watch();
+          },
+        }, icon('download'), t('dnsSetupBtn')),
+        h('button', { className: 'btn flat', textContent: t('dnsLater'), onclick: () => (save({ dnsLater: true }), open(false)) }),
+      ),
+    );
+  }
+  const list = [...DNS, { name: t('off'), url: '', info: t('dnsOff') }];
+  if (c.dns && !DNS.some(d => d.url === c.dns)) list.splice(-1, 0, { name: host(c.dns), url: c.dns, info: c.dns });
+  panel.replaceChildren(
+    h('div', { className: 'dnsgrid', onchange: e => choose(e.target.value) }, ...list.map(d => h('label', { title: d.info },
+      h('input', { type: 'radio', name: 'dns', value: d.url, checked: d.url === c.dns }), h('span', { textContent: d.name })))),
+    h('div', { className: 'wait row', hidden: !fresh },
+      h('p', { textContent: t('dnsWait') }),
+      h('button', { className: 'btn tonal', textContent: t('dnsNow'), onclick: () => chrome.tabs.create({ url: 'chrome://policy' }) })),
+  );
+};
+
+label();
+row.onclick = () => open(panel.hidden);
+(async () => {
+if (!await windows()) {
+  row.onclick = () => (panel.replaceChildren(h('p', { textContent: t('dnsNoWin') })), open(panel.hidden));
+} else {
+  helper = await ask({});
+  if (helper && (helper.url ?? '') !== c.dns) save({ dns: c.dns = helper.url ?? '' }).then(label);
+  dnsPanel();
+  if (!helper && !c.dnsLater) open(true);
+}
+})();
 
 paint();
-render();
+render(true);
 updates();
-chrome.storage.session.onChanged.addListener(render);
-chrome.tabs.onUpdated.addListener((id, { status }) => id === tab.id && status === 'complete' && render());
+chrome.storage.session.onChanged.addListener(() => render());
+chrome.tabs.onUpdated.addListener((id, { status }) => id === tab.id && status === 'complete' && render(true));
 chrome.storage.local.onChanged.addListener(ch => ch.schildUpdate && updates());

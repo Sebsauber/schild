@@ -6,7 +6,10 @@ export const DEF = {
   trusted: ['microsoft.com', 'windowsupdate.com', 'google.com', 'github.com', 'githubusercontent.com', 'mozilla.org', 'python.org', 'nodejs.org', 'videolan.org', 'apple.com', 'steampowered.com', 'nvidia.com', 'amd.com', 'intel.com'],
   notif: false,
   dns: '',
+  dnsLater: false,
   feed: true,
+  toast: true,
+  fake: true,
 };
 
 export const newer = (a, b) => {
@@ -27,6 +30,8 @@ export const DNS = [
 ];
 
 export const HOST = 'de.schild.dns';
+export const ask = msg => chrome.runtime.sendNativeMessage(HOST, msg).catch(() => null);
+export const windows = () => chrome.runtime.getPlatformInfo().then(p => p.os === 'win');
 export const RISKY = /\.(exe|msi|msix|appx|bat|cmd|com|scr|pif|ps1|vbs|vbe|js|jse|wsf|hta|lnk|jar|dll|reg|iso|img|vhdx?)$/i;
 export const TWIN = /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|mp[34]|mkv|avi|mov|txt|zip|rar)\.\w+$/i;
 export const conf = async () => ({ ...DEF, ...(await chrome.storage.local.get('schild')).schild });

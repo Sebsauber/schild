@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const UBOL = '2026.1127.1828';
+const UBOL = '2026.1204.2038';
 const EXTRA = ['annoyances-cookies', 'annoyances-notifications', 'adguard-spyware-url'];
 
 const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
@@ -21,6 +21,7 @@ rmSync(dist, { recursive: true, force: true });
 cpSync(engine, dist, { recursive: true });
 for (const f of ['_metadata', 'README.md']) rmSync(`${dist}/${f}`, { recursive: true, force: true });
 cpSync(at('src'), dist, { recursive: true, filter: f => !/[\\/]\.[^\\/]*$/.test(f) });
+cpSync(at('helper/dns.ps1'), `${dist}/app/dns.ps1`);
 
 const base = read(`${engine}/manifest.json`), own = read(at('src/manifest.json'));
 const rules = base.declarative_net_request.rule_resources;
@@ -36,6 +37,11 @@ for (const { id, path } of rules) {
 const { author, short_name, ...rest } = base;
 writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...rest, ...own, permissions: [...new Set([...base.permissions, ...own.permissions])] }, null, 1));
 writeFileSync(`${dist}/rulesets/ruleset-details.json`, JSON.stringify(details));
+// Cookie banners are hidden, never answered: drop the cookie list's scriptlets, which click "accept" or "reject"
+// and plant consent cookies on some sites. Its CSS hiding and network rules stay.
+const scriptlets = read(`${dist}/rulesets/scriptlet-details.json`).filter(([id]) => id !== 'annoyances-cookies');
+writeFileSync(`${dist}/rulesets/scriptlet-details.json`, JSON.stringify(scriptlets));
+for (const world of ['main', 'isolated']) rmSync(`${dist}/rulesets/scripting/scriptlet/${world}/annoyances-cookies.js`, { force: true });
 writeFileSync(`${dist}/app/skip.json`, JSON.stringify(skip));
 
 for (const f of readdirSync(at('i18n'))) {
