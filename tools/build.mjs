@@ -59,6 +59,14 @@ if (process.argv.includes('--zip')) {
   rmSync(at(`schild-store-${own.version}.zip`), { force: true });
   tar('-a', '-cf', at(`schild-store-${own.version}.zip`), '-C', dist, ...readdirSync(dist));
   writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, key }, null, 1));
+  const entries = tar('-tf', at(`schild-store-${own.version}.zip`)).toString().split(/\r?\n/);
+  if (!entries.includes('manifest.json')) throw new Error('store zip: manifest.json is not at the root');
+  const need = [...JSON.stringify(store).matchAll(/__MSG_(\w+)__/g)].map(m => m[1].toLowerCase());
+  for (const l of readdirSync(`${dist}/_locales`)) {
+    const has = new Set(Object.keys(read(`${dist}/_locales/${l}/messages.json`)).map(k => k.toLowerCase()));
+    const gap = need.filter(k => !has.has(k));
+    if (gap.length) throw new Error(`store zip: locale ${l} lacks ${gap.join(', ')}`);
+  }
   rmSync(at('schild-dns.zip'), { force: true });
   tar('-a', '-cf', at('schild-dns.zip'), '-C', at('helper'), ...readdirSync(at('helper')));
   console.log(zip);
