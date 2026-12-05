@@ -20,7 +20,7 @@ if (!existsSync(engine)) {
 rmSync(dist, { recursive: true, force: true });
 cpSync(engine, dist, { recursive: true });
 for (const f of ['_metadata', 'README.md']) rmSync(`${dist}/${f}`, { recursive: true, force: true });
-cpSync(at('src'), dist, { recursive: true });
+cpSync(at('src'), dist, { recursive: true, filter: f => !/[\\/]\.[^\\/]*$/.test(f) });
 
 const base = read(`${engine}/manifest.json`), own = read(at('src/manifest.json'));
 const rules = base.declarative_net_request.rule_resources;
@@ -48,13 +48,13 @@ for (const f of readdirSync(at('i18n'))) {
 if (process.argv.includes('--zip')) {
   const zip = at(`schild-${own.version}.zip`);
   rmSync(zip, { force: true });
-  tar('-a', '-cf', zip, '-C', dist, '.');
+  tar('-a', '-cf', zip, '-C', dist, ...readdirSync(dist));
   const { key, ...store } = read(`${dist}/manifest.json`);
   writeFileSync(`${dist}/manifest.json`, JSON.stringify(store, null, 1));
   rmSync(at(`schild-store-${own.version}.zip`), { force: true });
-  tar('-a', '-cf', at(`schild-store-${own.version}.zip`), '-C', dist, '.');
+  tar('-a', '-cf', at(`schild-store-${own.version}.zip`), '-C', dist, ...readdirSync(dist));
   writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, key }, null, 1));
   rmSync(at('schild-dns.zip'), { force: true });
-  tar('-a', '-cf', at('schild-dns.zip'), '-C', at('helper'), '.');
+  tar('-a', '-cf', at('schild-dns.zip'), '-C', at('helper'), ...readdirSync(at('helper')));
   console.log(zip);
 }
