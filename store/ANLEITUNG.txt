@@ -1,0 +1,58 @@
+SHIELD / SCHILD IM CHROME WEB STORE: WAS WOHIN GEHÖRT
+
+Oben auf der Seite "Store-Eintrag" steht ein Sprachmenü. Die Hauptsprache ist Englisch.
+Zuerst alles für Englisch ausfüllen, dann im Sprachmenü "Deutsch" wählen und die deutschen
+Felder ausfüllen.
+
+-------------------------------------------------------------------
+TEIL 1: SPRACHE ENGLISCH (Hauptsprache)
+-------------------------------------------------------------------
+Beschreibung ........... Inhalt von englisch\beschreibung.txt einfügen
+Kategorie .............. Datenschutz und Sicherheit (Privacy & Security)
+Sprache ................ Englisch
+
+Grafische Elemente
+  Händlersymbol ................ symbol-128.png
+  Lokalisiertes Werbevideo ..... leer lassen
+  Lokalisierte Screenshots ..... englisch\screenshot-1.png bis -5.png (Reihenfolge 1 bis 5)
+  Globales Werbevideo .......... leer lassen
+  Globale Screenshots .......... nochmal englisch\screenshot-1.png bis -5.png
+                                 (die sehen alle Sprachen ohne eigene Bilder)
+  Kleine Werbekachel ........... werbekachel-klein-440x280.png
+  Große Werbekachel ............ werbekachel-gross-1400x560.png
+
+Weitere Felder
+  Offizielle URL ............... leer lassen (geht nur mit Google Search Console)
+  URL der Startseite ........... https://sebsauber.github.io/schild/
+  Support-URL .................. https://github.com/Sebsauber/schild/issues
+  Nicht jugendfreie Inhalte .... aus lassen
+
+-------------------------------------------------------------------
+TEIL 2: SPRACHE DEUTSCH (im Sprachmenü hinzufügen)
+-------------------------------------------------------------------
+Beschreibung ................... Inhalt von deutsch\beschreibung.txt einfügen
+Lokalisierte Screenshots ....... deutsch\screenshot-1.png bis -5.png
+
+Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in jeder Sprache.
+
+-------------------------------------------------------------------
+TEIL 3: SEITE "DATENSCHUTZ"
+-------------------------------------------------------------------
+Einziger Zweck (Single purpose):
+Schild protects the user while browsing: it blocks ads, trackers, deceptive pop-ups and known malicious sites, and pauses risky downloads until the user confirms them.
+
+Begründungen für die Berechtigungen: aus der Tabelle in store\LISTING.md (Abschnitt
+"Tab Datenschutz") je Zeile in das passende Feld kopieren.
+
+Remote-Code ............ Nein
+Datennutzung ........... nichts ankreuzen, dann die drei Bestätigungen selbst ankreuzen
+Datenschutzerklärung ... https://sebsauber.github.io/schild/datenschutz.html
+
+-------------------------------------------------------------------
+TEIL 4: SEITE "VERTRIEB"
+-------------------------------------------------------------------
+Sichtbarkeit: Öffentlich. Regionen: alle.
+Händlerstatus (Trader/Non-Trader): deine Entscheidung, Hinweise in store\LISTING.md.
+
+DANACH: Die Adresse im Browser enthält die ID der Erweiterung (32 Buchstaben).
+Im Ordner C:\Claude\schild ausführen:   npm run store -- <ID>

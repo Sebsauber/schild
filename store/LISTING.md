@@ -2,6 +2,8 @@
 
 Dauer: etwa 15 Minuten. Alles, was du brauchst, liegt in diesem Ordner.
 
+Alles für das Formular sammelt `python tools/upload.py` im Ordner `hochladen` (mit ANLEITUNG.txt).
+
 1. https://chrome.google.com/webstore/devconsole öffnen, **Neues Element**, `schild-store-1.0.0.zip` aus dem Projektordner hochladen.
 2. Die Adresse im Browser enthält jetzt die ID (32 Buchstaben). Im Projektordner ausführen:
    `npm run store -- <ID>`
@@ -14,7 +16,7 @@ Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in allen Sprac
 
 - **Kategorie:** Datenschutz und Sicherheit (Privacy & Security)
 - **Sprache:** Englisch ist die Standardsprache. Unter „Sprache hinzufügen“ Deutsch anlegen und dort die deutsche Beschreibung und die Bilder aus `store/de` verwenden.
-- **Symbol:** `dist/img/icon_128.png`
+- **Symbol:** `store/icon-128.png` (96 px Bild mit 16 px Rand, wie Google es verlangt)
 - **Screenshots (1280 × 800):** `store/en/screenshot-1.png` bis `-5.png`, für Deutsch `store/de/…`
 - **Kleine Werbekachel (440 × 280):** `store/en/promo-small.png` bzw. `store/de/promo-small.png`
 - **Marquee (1400 × 560, freiwillig):** `store/en/promo-marquee.png` bzw. `store/de/promo-marquee.png`
