@@ -1,0 +1,3 @@
+# Looks like a fake, is real: domains checked by hand (user reports, false alarms).
+# One domain per line, then why. tools/brands.mjs adds the certificate-proven ones on its own.
+# Example: hoteis.com   Hotels.com Brazil, same company (checked 2026-12-05)

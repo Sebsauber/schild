@@ -1,0 +1,42 @@
+# Tracking parameters that the AdGuard list misses, stripped from every link Schild opens.
+# One parameter per line; domains after it limit it to those sites. Only pure tracking, never something a page needs.
+# Checked against adguard-spyware-url on 2026-12-05 (the build warns when AdGuard covers one of these by now).
+li_fat_id
+igshid
+igsh
+epik
+mibextid
+_ke
+_kx
+pk_kwd
+pk_content
+piwik_campaign
+piwik_kwd
+__twitter_impression
+ss_email_id
+_bta_tid
+_bta_c
+dm_i
+elqTrack
+trk_contact
+trk_msg
+trk_module
+trk_sid
+gdfms
+gdftrk
+gdffi
+ef_id
+s_kwcid
+nb_klid
+vgo_ee
+ck_subscriber_id
+utm_creative_format
+utm_marketing_tactic
+_hsfp
+ScCid
+sc_cid
+wt_zmc
+trk linkedin.com
+lipi linkedin.com
+trackingId linkedin.com
+refId linkedin.com

@@ -1,19 +1,29 @@
 import { t } from './lib.js';
-import { twin, unicodeHost } from './twin.js';
+import { ready, twin, unicodeHost } from './twin.js';
 
 const $ = id => document.getElementById(id);
 addEventListener('hashchange', () => location.reload());
 const url = decodeURIComponent(location.hash.slice(1));
 let host = '';
 try { host = new URL(url).hostname; } catch {}
-const hit = twin(host) ?? { name: '?', home: '', why: 'look' };
+const [{ schildFakeWhy: seen = {} }] = await Promise.all([chrome.storage.session.get('schildFakeWhy'), ready()]);
+// a verdict on the page content (what the page asked for, whom it dressed up as) wins over the address check
+const hit = seen[host] ?? twin(host) ?? { name: '?', home: '', why: 'look' };
 const shown = unicodeHost(host);
 
-$('head').textContent = t('fakeHead', hit.name);
-$('text').textContent = t('fakeText', hit.name, hit.home);
+$('head').textContent = hit.why === 'seed' ? t('fakeHeadSeed') : t('fakeHead', hit.name);
+$('text').textContent = hit.why === 'seed' ? t('fakeTextSeed') : hit.why === 'page' ? t('fakeTextPage', hit.name, hit.home) : t('fakeText', hit.name, hit.home);
 $('addr').append(...shown.split('').map(ch => /[^\x00-\x7f]/.test(ch) ? Object.assign(document.createElement('b'), { textContent: ch, className: 'odd' }) : ch));
 if (shown !== host) $('addr').append(document.createElement('br'), host);
-$('reason').textContent = t(`fakeWhy_${hit.why}`, hit.name);
+if (hit.signs) {
+  const sign = s => {
+    const [k, v = ''] = s.split(/:(.*)/);
+    return k === 'ask' ? t(`fakeAsk_${v}`) : ['free', 'tld', 'post'].includes(k) ? t(`fakeSign_${k}`, v) : t(`fakeSign_${k}`, hit.name);
+  };
+  $('reason').replaceChildren(t('fakeWhyHead'), Object.assign(document.createElement('ul'), {}));
+  $('reason').lastChild.append(...hit.signs.map(s => Object.assign(document.createElement('li'), { textContent: sign(s) })));
+} else $('reason').textContent = t(`fakeWhy_${hit.why}`, hit.name);
+$('real').hidden = !hit.home;
 $('real').textContent = t('fakeReal', hit.home);
 $('real').href = `https://www.${hit.home}/`;
 $('back').onclick = () => history.length > 1 ? history.back() : chrome.tabs.getCurrent().then(tab => chrome.tabs.remove(tab.id));

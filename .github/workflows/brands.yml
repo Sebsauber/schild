@@ -1,0 +1,72 @@
+name: Fake-site data
+
+# Every morning: fresh phishing feeds and top list, brands mined again, certificates of lookalikes checked,
+# then tools/brands-check.mjs measures the result. Mondays (or by hand) the data goes into main for the next release.
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: brands
+
+jobs:
+  data:
+    # Windows, because the Tranco zip is unpacked with the bsdtar that ships there
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # certificates are kept a week and the seen phishing hosts a day, so the run only checks what is new
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/brands/certs.json
+            .cache/brands/seen-phish.json
+          key: brands-${{ github.run_id }}
+          restore-keys: brands-
+
+      - run: node tools/brands.mjs | tee brands.log
+
+      - id: check
+        run: |
+          node tools/brands-check.mjs | tee check.log
+          { echo '```'; cat check.log; echo '```'; echo; echo 'Unbestätigte Treffer in der Top-Liste:'; echo '```'; head -100 .cache/brands/review.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brands-review
+          path: |
+            brands.log
+            check.log
+            .cache/brands/review.txt
+
+      - if: github.event_name == 'workflow_dispatch' || github.event.schedule && startsWith(github.event.schedule, '41 4') && steps.check.outcome == 'success'
+        run: |
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$(date -u +%u)" = 1 ] || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git add src/app/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Update fake-site data ($(date -u +%Y-%m-%d))"
+          git push
+
+      - if: failure()
+        run: |
+          title='Prüfung der Fake-Seiten-Daten fehlgeschlagen'
+          [ -n "$(gh issue list --state open --search "in:title $title" --json number --jq '.[].number')" ] && exit 0
+          { echo "Der tägliche Lauf ist gescheitert: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo '```'; cat check.log 2>/dev/null | tail -40; echo '```'; } > body.md
+          gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body-file body.md

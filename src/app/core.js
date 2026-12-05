@@ -1,10 +1,10 @@
 import { un } from './fix.js';
 import { DNS, RISKY, TWIN, conf, host, newer, save, site, t } from './lib.js';
-import { twin } from './twin.js';
+import { pageVerdict, ready, twin } from './twin.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
 const COOKIE = /^annoyances-cookies$/;
-const TRACK = /^adguard-spyware-url$/;
+const TRACK = /^(adguard-spyware-url|schild-links)$/;
 const hints = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -225,7 +225,7 @@ chrome.webNavigation.onBeforeNavigate.addListener(async ({ tabId, frameId, timeS
   if (frameId !== 0 || tabId < 0) return;
   if (/^https?:/.test(url)) {
     const h = host(url), [c, { schildFakeOk: ok = [] }] = await Promise.all([conf(), chrome.storage.session.get('schildFakeOk')]);
-    if (c.fake && !ok.includes(h) && !c.allow.includes(site(h)) && twin(h)) {
+    if (c.fake && !ok.includes(h) && !c.allow.includes(site(h)) && (await ready(), twin(h))) {
       count(tabId, 'risk');
       return chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(url)}`) }).catch(() => {});
     }
@@ -251,6 +251,19 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
   return true;
 });
 
+// The page asked for a secret: decide with the brand data whether it is dressed up as someone else.
+const judge = async (tab, ev) => {
+  if (!tab || !/^https?:/.test(tab.url)) return;
+  const h = host(tab.url), [c, { schildFakeOk: ok = [], schildFakeWhy: why = {} }] = await Promise.all([conf(), chrome.storage.session.get(['schildFakeOk', 'schildFakeWhy'])]);
+  if (!c.fake || ok.includes(h) || c.allow.includes(site(h))) return;
+  await ready();
+  const verdict = pageVerdict(h, ev);
+  if (!verdict) return;
+  await chrome.storage.session.set({ schildFakeWhy: { ...why, [h]: verdict } });
+  count(tab.id, 'risk');
+  chrome.tabs.update(tab.id, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(tab.url)}`) }).catch(() => {});
+};
+
 chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
   switch (m.what) {
     case 'schild:hint': hint(tab.id, m.url); break;
@@ -262,6 +275,8 @@ chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
     case 'schild:allow':
       conf().then(c => save({ allow: [...new Set([...c.allow, site(host(tab.url))])] }));
       break;
+    case 'schild:page': judge(tab, m); break;
+    case 'schild:link': count(tab.id, 'links'); break;
     case 'schild:fakeOk':
       chrome.storage.session.get('schildFakeOk').then(({ schildFakeOk: ok = [] }) => chrome.storage.session.set({ schildFakeOk: [...ok, m.host] })).then(() => reply(true));
       return true;

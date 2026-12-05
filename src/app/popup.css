@@ -1,5 +1,5 @@
 body { width: 340px; padding: 4px 12px 12px }
-header { display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 4px }
+header { display: flex; align-items: center; gap: 12px; height: 48px; padding-left: 4px }
 header img { width: 28px }
 header .icon { color: var(--on-surface-variant) }
 header .tip { margin-right: -8px; color: light-dark(#c2185b, #ff8fb1) }
@@ -18,16 +18,21 @@ header .tip { margin-right: -8px; color: light-dark(#c2185b, #ff8fb1) }
   background: var(--error-container); color: var(--on-error-container); font-weight: 500; text-align: start; transition: scale .16s var(--out);
 }
 .alert:active { scale: .98 }
+/* the answer replaces the red line, so both never stack */
+#alert:has(+ #note:not([hidden])) { display: none }
 #note { margin: 4px 0 8px; padding: 10px 16px; border-radius: 16px; background: var(--surface-container-high); color: var(--on-surface-variant) }
 h1 { flex: 1; font-size: 20px; font-weight: 600 }
 
-.hero { display: grid; justify-items: center; text-align: center }
+/* everything fits the 600 px Chrome allows a popup, so nothing hides below a scroll */
+.hero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 4px 4px 0 }
+.hero h2 { align-self: end }
+#state { align-self: start }
 #power {
-  display: grid; place-items: center; width: 112px; height: 112px; margin-bottom: 8px;
+  grid-row: span 2; display: grid; place-items: center; width: 68px; height: 68px;
   background: var(--primary-container); color: var(--on-primary-container); clip-path: var(--shape);
   transition: clip-path .8s var(--spring), rotate .8s var(--spring), background .3s, color .3s, scale .16s var(--out);
 }
-#power .i { width: 48px; height: 48px; transition: rotate .8s var(--spring) }
+#power .i { width: 30px; height: 30px; transition: rotate .8s var(--spring) }
 #power:active { scale: .96 }
 @media (hover: hover) { body:not(.off) #power:hover { rotate: 40deg } body:not(.off) #power:hover .i { rotate: -40deg } }
 #power:disabled { cursor: default }
@@ -36,23 +41,50 @@ h1 { flex: 1; font-size: 20px; font-weight: 600 }
 h2 { font-size: 22px; line-height: 28px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 #state { color: var(--on-surface-variant) }
 
-h3 { display: flex; justify-content: space-between; align-items: baseline; padding-top: 16px }
+h3 { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px }
 h3 small { font-variation-settings: normal }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px }
 .stats p {
-  display: grid; align-content: start; gap: 2px; padding: 12px; min-height: 96px; border-radius: 4px;
+  display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; column-gap: 8px; padding: 10px 12px; border-radius: 4px;
   background: var(--surface-container-high); font-size: 12px; line-height: 16px; color: var(--on-surface-variant);
 }
+.stats span { grid-column: 1 / -1 }
 .stats p:first-child { border-radius: 20px 4px 4px 20px }
 .stats p:last-child { border-radius: 4px 20px 20px 4px }
-.stats .i { width: 20px; height: 20px; margin-bottom: 4px; color: var(--primary) }
-.num { font-size: 28px; line-height: 34px; font-weight: 500; color: var(--on-surface); font-variant-numeric: tabular-nums }
+.stats .i { width: 20px; height: 20px; color: var(--primary) }
+.num { font-size: 26px; line-height: 32px; font-weight: 500; color: var(--on-surface); font-variant-numeric: tabular-nums }
 .extra { margin-top: 2px; padding: 10px 16px; border-radius: 4px 4px 20px 20px; background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 12px; line-height: 16px }
 .extra b { color: var(--on-surface); font-weight: 600 }
 .stats:has(+ .extra:not([hidden])) p:first-child { border-bottom-left-radius: 4px }
 .stats:has(+ .extra:not([hidden])) p:last-child { border-bottom-right-radius: 4px }
 .list { margin-top: 12px }
-.list > * { min-height: 52px }
+.list > * { min-height: 44px; padding-block: 5px }
+/* when a rare extra line would push past 600 px, everything moves a little closer */
+.tight #power { width: 52px; height: 52px }
+.tight #power .i { width: 24px; height: 24px }
+.tight .stats p { padding-block: 6px }
+.tight .list > * { min-height: 40px; padding-block: 2px }
+/* the DNS choice takes the place of the overview, so the window stays the same size */
+.dnsview :is(.hero, h3, .stats, .extra, .list > label) { display: none }
+.dnsview .list { margin-top: 4px }
+.dnsview #dnsrow { border-radius: 20px 20px 4px 4px }
+/* switching views: the DNS row glides to its new place, the rest fades through */
+header { view-transition-name: head }
+#dnsrow { view-transition-name: dnsrow }
+#dnspanel { view-transition-name: dnspanel }
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: var(--out) }
+::view-transition-old(root) { animation: .14s var(--out) both vt-out }
+::view-transition-new(root) { animation: .24s var(--out) .06s both vt-in }
+::view-transition-new(dnspanel) { animation: .26s var(--out) .08s both vt-drop }
+::view-transition-old(dnspanel) { animation: .12s var(--out) both vt-out }
+/* closing mirrors opening: the panel folds up and away, the overview settles back in */
+.closing::view-transition-old(dnspanel) { animation: .2s var(--out) both vt-lift }
+.closing::view-transition-old(root) { animation: .16s var(--out) both vt-out }
+.closing::view-transition-new(root) { animation: .3s var(--out) .08s both vt-in }
+@keyframes vt-lift { to { opacity: 0; translate: 0 -10px } }
+@keyframes vt-out { to { opacity: 0; scale: .985 } }
+@keyframes vt-in { from { opacity: 0; scale: .985 } }
+@keyframes vt-drop { from { opacity: 0; translate: 0 -8px } }
 .list > button { text-align: start }
 .chev { transition: rotate .3s var(--spring) }
 #dnsrow[aria-expanded=true] .chev { rotate: 90deg }

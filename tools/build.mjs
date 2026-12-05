@@ -26,6 +26,20 @@ cpSync(at('helper/dns.ps1'), `${dist}/app/dns.ps1`);
 const base = read(`${engine}/manifest.json`), own = read(at('src/manifest.json'));
 const rules = base.declarative_net_request.rule_resources;
 const details = read(`${dist}/rulesets/ruleset-details.json`);
+
+// Schild's own link list (tools/links.txt): tracking parameters the AdGuard list misses, in the same form as AdGuard's rules
+const lines = readFileSync(at('tools/links.txt'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => l.split(/\s+/));
+const adguard = new Set(read(`${dist}/rulesets/main/adguard-spyware-url.json`).filter(r => !r.condition.requestDomains && !r.condition.initiatorDomains)
+  .flatMap(r => r.action.redirect?.transform?.queryTransform?.removeParams ?? []));
+for (const [p, ...d] of lines) if (!d.length && adguard.has(p)) console.warn(`tools/links.txt: AdGuard strips ${p} by now, the line can go`);
+writeFileSync(`${dist}/rulesets/main/schild-links.json`, JSON.stringify(lines.map(([p, ...d], i) => ({
+  id: i + 1,
+  action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: [p] } } } },
+  condition: { urlFilter: `^${p}=`, resourceTypes: ['image', 'main_frame', 'sub_frame', 'xmlhttprequest'], ...d.length && { requestDomains: d } },
+}))));
+rules.push({ id: 'schild-links', enabled: true, path: '/rulesets/main/schild-links.json' });
+details.push({ id: 'schild-links', name: 'Schild – Link-Tracker', group: 'privacy', enabled: true, homeURL: 'https://github.com/Sebsauber/schild',
+  filters: { total: lines.length, accepted: lines.length, rejected: 0 }, rules: { total: lines.length, plain: lines.length, regex: 0, rejected: 0 }, css: { generic: 0, specific: 0 } });
 for (const r of [...rules, ...details]) r.enabled ||= EXTRA.includes(r.id);
 
 const skip = {};

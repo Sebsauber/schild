@@ -29,6 +29,36 @@ button:hover{background:#ffffff1c}button:focus-visible{outline:2px solid #83d5c3
   };
   const note = e => { const a = link(e); if (a && !trap(a)) send('hint', a.href); };
 
+  // Link wrappers log every click before they pass it on (l.facebook.com/l.php?u=..., google.com/url?q=...).
+  // At the click the link gets its real target back. Only on clicks: a wrapper opened from outside keeps its own notice page.
+  const WRAP = [
+    [/^(l|lm)\.facebook\.com$|^l\.messenger\.com$/, /^\/l\.php$/, ['u']],
+    [/^l\.instagram\.com$|^l\.threads\.(net|com)$/, /^\/$/, ['u']],
+    [/^(www\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/, /^\/url$/, ['q', 'url']],
+    [/^(www\.)?youtube\.com$/, /^\/redirect$/, ['q']],
+    [/^out\.reddit\.com$/, /^\//, ['url']],
+    [/^steamcommunity\.com$/, /^\/linkfilter\/?$/, ['u', 'url']],
+    [/^(www\.)?linkedin\.com$/, /^\/(redir\/redirect|safety\/go)\/?$/, ['url']],
+    [/^(m\.)?vk\.com$/, /^\/away\.php$/, ['to']],
+    [/^slack-redir\.net$/, /^\/link$/, ['url']],
+  ];
+  const unwrap = href => {
+    try {
+      const u = new URL(href), w = WRAP.find(([h, p]) => h.test(u.hostname) && p.test(u.pathname));
+      const to = w && w[2].map(k => u.searchParams.get(k)).find(Boolean);
+      return to && /^https?:$/.test(new URL(to).protocol) ? new URL(to).href : '';
+    } catch { return ''; }
+  };
+  const straight = e => {
+    const a = link(e), to = a && !paused && unwrap(a.href);
+    if (!to) return;
+    a.href = to;
+    send('link');
+  };
+  let paused = false;
+  chrome.storage.local.get('schild').then(({ schild: c = {} }) => { paused = !!c.allow?.includes(home); });
+  for (const type of ['click', 'auxclick', 'contextmenu']) addEventListener(type, straight, true);
+
   addEventListener('pointerdown', note, true);
   addEventListener('contextmenu', note, true);
   addEventListener('keydown', e => e.key === 'Enter' && note(e), true);
@@ -103,6 +133,48 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
     });
     return present && !agreed && !cover ? 1 : 0;
   };
+
+  // Fake check on the page itself: does it ask for a secret, and whom does it pretend to be? Only the signs go to the
+  // background, which knows the brands; nothing leaves the computer. Phishing kits often draw their form late, so watch a while.
+  if (window === top && /^https?:$/.test(location.protocol)) {
+    const SEED = /(seed|recovery|secret|mnemonic|backup)[\s-]*(phrase|words?)|wiederherstellungs(phrase|satz|wörter)|geheime[nr]?\s*(phrase|satz)|(12|24)[\s-]*(words?|wörter)|private\s*key/i;
+    const asked = () => {
+      const a = [];
+      if (document.querySelector('input[type=password]')) a.push('password');
+      if (document.querySelector('input[autocomplete^="cc-"],input[name*=cardnum i],input[name*=card_num i],input[id*=cardnum i],input[name*=cvv i],input[name*=cvc i],input[placeholder*=cvv i],input[placeholder*=cvc i]')) a.push('card');
+      if (document.querySelector('input[name*=iban i],input[id*=iban i],input[placeholder*=iban i]')) a.push('bank');
+      const inputs = document.querySelectorAll('textarea,input:not([type]),input[type=text]').length;
+      if ((document.querySelector('textarea') || inputs >= 12) && SEED.test(document.body?.innerText.slice(0, 6000) ?? '')) a.push('seed');
+      return a;
+    };
+    const hostOf = u => { try { return new URL(u, location.href).hostname; } catch { return ''; } };
+    // "Sign in with Google" or "Mit PayPal bezahlen" is a button, not a disguise
+    const strip = s => s.replace(/\b(sign|log)\s?(in|up|on)\s+(with|via|using)\s+[\w.+&-]+/gi, '').replace(/\b(continue|pay|checkout)\s+with\s+[\w.+&-]+/gi, '')
+      .replace(/\b(mit|über)\s+[\w.+&-]+\s+(anmelden|einloggen|registrieren|fortfahren|weiter|bezahlen)/gi, '');
+    let sent = '';
+    const look = () => {
+      const asks = asked();
+      if (!asks.length || asks.join() === sent) return;
+      sent = asks.join();
+      const field = document.querySelector('input[type=password],input[autocomplete^="cc-"],textarea,input[name*=iban i]');
+      const limit = field ? field.getBoundingClientRect().bottom + scrollY + 40 : Infinity;
+      const logos = [...document.images].filter(i => Math.max(i.width, i.naturalWidth) >= 32 && i.getBoundingClientRect().top + scrollY < limit).slice(0, 20);
+      const text = sel => [...document.querySelectorAll(sel)].slice(0, 40).map(e => (e.textContent || e.value || '').trim()).filter(Boolean).join(' | ');
+      chrome.runtime.sendMessage({
+        what: 'schild:page', asks,
+        title: strip(document.title).slice(0, 300),
+        site: document.querySelector('meta[property="og:site_name"],meta[name="application-name"]')?.content?.slice(0, 200) ?? '',
+        heads: strip(text('h1,h2,h3,legend,label,button,input[type=submit],[role=heading]')).slice(0, 2000),
+        alts: logos.map(i => i.alt).filter(Boolean).join(' | ').slice(0, 500),
+        icons: [...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(l => hostOf(l.href)),
+        logos: logos.map(i => hostOf(i.currentSrc || i.src)),
+        posts: [...document.forms].map(f => hostOf(f.getAttribute('action') ?? '')).filter(Boolean),
+      }).catch(() => {});
+    };
+    const watch = new MutationObserver(() => { clearTimeout(watch.t); watch.t = setTimeout(look, 400); });
+    addEventListener('DOMContentLoaded', () => { look(); watch.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => watch.disconnect(), 20000); });
+    addEventListener('load', look);
+  }
 
   chrome.runtime.onMessage.addListener((m, _, reply) => {
     if (m.what === 'schild:cmp' && window === top) return reply(cmpStopped(m.net));

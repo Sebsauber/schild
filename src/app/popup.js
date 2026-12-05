@@ -76,10 +76,19 @@ const icon = name => {
   return s;
 };
 const panel = $('dnspanel'), row = $('dnsrow');
-const open = show => {
-  panel.hidden = !show;
-  row.ariaExpanded = show;
-  if (show) requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+const open = (show, animate) => {
+  const swap = () => {
+    panel.hidden = !show;
+    row.ariaExpanded = show;
+    document.body.classList.toggle('dnsview', show);
+    // release the held height only once the overview is back, or the window shrinks for a frame and jumps
+    if (!show) document.body.style.minHeight = '';
+  };
+  if (!animate || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+  // keep the window its size, so Chrome does not jump the frame while the views swap
+  if (show) document.body.style.minHeight = `${document.body.offsetHeight}px`;
+  document.documentElement.classList.toggle('closing', !show);
+  document.startViewTransition(swap);
 };
 const label = () => $('dns').textContent = c.dns ? DNS.find(d => d.url === c.dns)?.name ?? host(c.dns) : t('off');
 let helper = null, waiting = 0;
@@ -119,7 +128,7 @@ const dnsPanel = fresh => {
             watch();
           },
         }, icon('download'), t('dnsSetupBtn')),
-        h('button', { className: 'btn flat', textContent: t('dnsLater'), onclick: () => (save({ dnsLater: true }), open(false)) }),
+        h('button', { className: 'btn flat', textContent: t('dnsLater'), onclick: () => (save({ dnsLater: true }), open(false, true)) }),
       ),
     );
   }
@@ -135,10 +144,10 @@ const dnsPanel = fresh => {
 };
 
 label();
-row.onclick = () => open(panel.hidden);
+row.onclick = () => open(panel.hidden, true);
 (async () => {
 if (!await windows()) {
-  row.onclick = () => (panel.replaceChildren(h('p', { textContent: t('dnsNoWin') })), open(panel.hidden));
+  row.onclick = () => (panel.replaceChildren(h('p', { textContent: t('dnsNoWin') })), open(panel.hidden, true));
 } else {
   helper = await ask({});
   if (helper && (helper.url ?? '') !== c.dns) save({ dns: c.dns = helper.url ?? '' }).then(label);
@@ -146,6 +155,12 @@ if (!await windows()) {
   if (!helper && !c.dnsLater) open(true);
 }
 })();
+
+const fit = () => {
+  document.body.classList.remove('tight');
+  document.body.classList.toggle('tight', document.body.getBoundingClientRect().bottom > 600);
+};
+new ResizeObserver(fit).observe(document.body);
 
 paint();
 render(true);

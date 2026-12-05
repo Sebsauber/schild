@@ -1,6 +1,6 @@
 {
   "name": "schild",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -9,7 +9,8 @@
     "zip": "node tools/build.mjs --zip",
     "test": "node tools/test.mjs",
     "shots": "node tools/shots.mjs",
-    "store": "node tools/store.mjs"
+    "store": "node tools/store.mjs",
+    "brands": "node tools/brands.mjs"
   },
   "devDependencies": {
     "@material/material-color-utilities": "^0.4.0",

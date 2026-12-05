@@ -1,6 +1,10 @@
-// Lookalike check: does a hostname pretend to be a well known brand?
+// Lookalike check: does a hostname pretend to be a brand it does not belong to?
+// The data (tools/brands.mjs, refreshed daily) holds the brands phishers really target, the famous names an
+// address may imitate letter for letter, the long established domains that are never flagged, and the
+// Public Suffix List. The rules below explain every hit with a reason.
 
-const BRANDS = [
+// Hand-checked core brands; tools/brands.mjs adds every brand that keeps turning up in phishing feeds.
+export const CURATED = [
   ['PayPal', 'paypal.com', 'paypal.de paypal.me paypalobjects.com paypal-community.com'],
   ['Amazon', 'amazon.de', 'amazon.com amazon-adsystem.com amazonaws.com media-amazon.com ssl-images-amazon.com'],
   ['Sparkasse', 'sparkasse.de', ''],
@@ -63,15 +67,18 @@ const BRANDS = [
   ['Adobe', 'adobe.com', ''],
   ['Dropbox', 'dropbox.com', ''],
   ['TikTok', 'tiktok.com', ''],
-].map(([name, home, also]) => ({ name, home, label: home.split('.')[0], own: new Set([home, ...also.split(' ').filter(Boolean)]) }));
+];
 
-const LURE = new Set(('login log signin sign secure security sicherheit sicher verify verification verifizierung verifikation bestaetigung bestaetigen '
+export const LURE = new Set(('login log signin sign secure security sicherheit sicher verify verification verifizierung verifikation bestaetigung bestaetigen '
   + 'konto account accounts update aktualisierung aktualisieren support service kundenservice kunden auth billing payment zahlung '
   + 'help hilfe center centre unlock entsperren recovery wallet refund rueckerstattung erstattung paket sendung zustellung '
-  + 'tracking gewinn prize bonus gift geschenk id identity webscr portal check pruefung freischaltung banking online-banking').split(' '));
+  + 'tracking gewinn prize bonus gift geschenk id identity webscr portal check pruefung freischaltung banking online-banking '
+  + 'claim reward rewards airdrop connect validate validation restore suspended locked confirm').split(' '));
+// Lure words long enough to spot inside glued names like "walletsupport".
+const LURE_LONG = [...LURE].filter(w => w.length >= 5);
 // Short brand names that are distinctive enough to count as a token next to a lure word.
 const SHORT = new Set(['dhl', 'dpd', 'ups', 'gls', 'n26', 'dkb', 'gmx']);
-// Brand names that are also everyday words: only exact lookalikes count, never the name inside another address.
+// Curated brand names that are also everyday words: only exact lookalikes or the name as its own word count.
 const GENERIC = new Set(['booking', 'outlook', 'visa', 'apple', 'otto', 'steampowered']);
 const RISKY_TLD = new Set('xyz top icu buzz cyou rest monster sbs cfd quest lol click link live online site shop store support help vip work info biz cc ws tk ml ga cf gq pw app page'.split(' '));
 
@@ -81,9 +88,11 @@ const CONFUSE = {
   ԁ: 'd', ѕ: 's', ԛ: 'q', ԝ: 'w', һ: 'h', ӏ: 'l', ɡ: 'g', α: 'a', ο: 'o', ρ: 'p', ν: 'v', κ: 'k', ι: 'i', τ: 't', χ: 'x', υ: 'u',
   ε: 'e', ı: 'i', ł: 'l', ɑ: 'a', ɩ: 'i', ß: 'ss', æ: 'ae', ø: 'o', œ: 'oe',
 };
-const skeleton = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+// strong: only real disguises (other alphabets, 0 for o, 1 for l, rn for m); weak also folds i/l, 3 and 5, for typo rules
+export const strong = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/./gu, ch => CONFUSE[ch] ?? ch)
-  .replace(/0/g, 'o').replace(/3/g, 'e').replace(/5/g, 's').replace(/rn/g, 'm').replace(/vv/g, 'w').replace(/[il1|!]/g, 'l');
+  .replace(/0/g, 'o').replace(/rn/g, 'm').replace(/vv/g, 'w').replace(/[1|!]/g, 'l');
+export const skeleton = s => strong(s).replace(/3/g, 'e').replace(/5/g, 's').replace(/i/g, 'l');
 
 // RFC 3492 decoder for xn-- labels.
 const decodeLabel = label => {
@@ -113,8 +122,64 @@ const decodeLabel = label => {
   }
   return out.join('');
 };
+export const unicodeHost = host => host.split('.').map(decodeLabel).join('.');
 
-const registrable = h => h.split('.').slice(/\.(com?|org|net|gov|edu|ac|ne|or)\.[a-z]{2}$/.test(h) ? -3 : -2).join('.');
+// FNV-1a: established domains travel as 32 bit hashes, 400 KB instead of a 100 000 line list.
+export const fnv = s => {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h;
+};
+
+// The site part of a hostname by the Public Suffix List: shop.example.co.uk -> example.co.uk, x.pages.dev -> x.pages.dev.
+export const makeRegistrable = psl => {
+  const rules = new Set(), wild = new Set(), except = new Set();
+  for (const r of [...psl.icann, ...psl.priv]) r.startsWith('!') ? except.add(r.slice(1)) : r.startsWith('*.') ? wild.add(r.slice(2)) : rules.add(r);
+  return host => {
+    const l = host.split('.');
+    for (let i = 0; i < l.length; i++) {
+      const rest = l.slice(i).join('.');
+      if (except.has(rest)) return rest;
+      if (rules.has(rest) || (i + 1 < l.length && wild.has(l.slice(i + 1).join('.')))) return i > 0 ? l.slice(i - 1).join('.') : null;
+    }
+    return l.length >= 2 ? l.slice(-2).join('.') : null;
+  };
+};
+
+let D = null;
+export const setData = d => {
+  const targets = d.targets.map(([name, home, also, generic]) => {
+    const label = home.split('.')[0];
+    return { name, home, label, bs: skeleton(label), ss: strong(label), own: new Set([home, ...also.split(' ').filter(Boolean)]), generic: !!generic || GENERIC.has(label), short: label.replace(/-/g, '').length < 4 };
+  });
+  const named = new Map(targets.map(b => [b.home, b.name]));
+  const lookSk = new Map();
+  for (const reg of d.look) {
+    const label = reg.split('.')[0], sk = strong(label);
+    if (!lookSk.has(sk)) lookSk.set(sk, { label, home: reg, name: named.get(reg) ?? label[0].toUpperCase() + label.slice(1) });
+  }
+  D = { registrable: makeRegistrable(d.psl), free: new Set(d.psl.priv), known: d.known, targets, lookSk, common: new Set(d.common ?? []), real: new Set(d.real ?? []) };
+  return D;
+};
+
+// Browser side: load the data once.
+let loading;
+export const ready = () => loading ??= Promise.all([
+  fetch(chrome.runtime.getURL('app/data/brands.json')).then(r => r.json()),
+  fetch(chrome.runtime.getURL('app/data/known.bin')).then(r => r.arrayBuffer()),
+]).then(([d, k]) => setData({ ...d, known: new Uint32Array(k) }));
+
+export const isKnown = reg => {
+  const k = D.known, h = fnv(reg);
+  let lo = 0, hi = k.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (k[mid] === h) return true;
+    k[mid] < h ? lo = mid + 1 : hi = mid - 1;
+  }
+  return false;
+};
+export const registrableOf = host => D?.registrable(unicodeHost(host.toLowerCase().replace(/^www\./, ''))) ?? null;
 
 const near = (a, b) => {
   if (Math.abs(a.length - b.length) > 1 || a === b) return false;
@@ -127,31 +192,116 @@ const near = (a, b) => {
   return false;
 };
 
-export const unicodeHost = host => host.split('.').map(decodeLabel).join('.');
+// A brand glued to bait or digits ("coinbasewalletsupport", "kucoin24"), but not hidden in a normal word
+// ("rbstsystems"; "clientportal" is client + portal, not clien + tportal): the rest has to split into bait words and digits.
+// Two letter bait ("id") is too short to tell: "cryptoid" is no Crypto.com.
+export const restOk = r => {
+  const ok = [true];
+  for (let i = 1; i <= r.length; i++) ok[i] = [...Array(i).keys()].some(j => ok[j] && (/^\d+$/.test(r.slice(j, i)) || i - j >= 3 && LURE.has(r.slice(j, i))));
+  return ok[r.length];
+};
+// "bcloud", "z-cloud": a word with one letter stuck on is no typo of iCloud
+const wordy = t => D.common.has(t) || D.common.has(t.slice(1)) || D.common.has(t.slice(0, -1));
+const glued = (label, brand) => label.split('-').some(t => {
+  const i = t.indexOf(brand);
+  return i >= 0 && t !== brand && restOk(t.slice(0, i)) && restOk(t.slice(i + brand.length));
+});
 
 // Returns { name, home, why } when the host looks like a brand it does not belong to, else null.
-export function twin(rawHost) {
-  const host = unicodeHost(rawHost.toLowerCase().replace(/^www\./, ''));
-  const reg = registrable(host), label = reg.split('.')[0], tld = reg.slice(label.length + 1);
+// why: script (letters from another alphabet), look (letter for letter imitation), typo, name (brand name plus bait), sub (brand in front of another address)
+export function twin(rawHost, { ignoreKnown = false } = {}) {
+  if (!D) return null;
+  const host = unicodeHost(rawHost.toLowerCase().replace(/\.$/, '').replace(/^www\./, ''));
+  if (/^[\d.]+$/.test(host) || host.includes(':') || !host.includes('.')) return null;
+  const reg = D.registrable(host);
+  if (!reg || D.real.has(reg) || (!ignoreKnown && isKnown(reg))) return null;
+  const label = reg.split('.')[0], suffix = reg.slice(label.length + 1);
   const sub = host.slice(0, -reg.length).replace(/\.$/, '');
-  const exotic = /[^\x00-\x7f]/.test(host);
+  const exotic = /[^\x00-\x7f]/.test(host), free = D.free.has(suffix);
   const tokens = label.split('-'), subTokens = sub ? sub.split(/[.-]/) : [];
-  const lure = [...tokens, ...subTokens].some(t => LURE.has(t)) || RISKY_TLD.has(tld.split('.').pop());
-  const sk = skeleton(label);
-  for (const b of BRANDS) {
-    if (b.own.has(reg) || label === b.label) continue;
-    const bs = skeleton(b.label), short = b.label.replace(/-/g, '').length < 4;
-    if (sk === bs) return { name: b.name, home: b.home, why: exotic ? 'script' : 'look' };
-    if (GENERIC.has(b.label) && !(b.label === 'apple' && subTokens.length && lure)) continue;
-    if (short) {
-      if (SHORT.has(b.label) && lure && tokens.length > 1 && tokens.includes(b.label)) return { name: b.name, home: b.home, why: 'name' };
+  const bait = [...tokens, ...subTokens].some(t => LURE.has(t) || LURE_LONG.some(w => t.length > w.length + 2 && t.includes(w)));
+  const lure = bait || free || RISKY_TLD.has(suffix.split('.').pop());
+  const sk = skeleton(label), hit = (b, why) => ({ name: b.name, home: b.home, why });
+  if (D.targets.some(b => b.label === label && b.own.has(reg))) return null;   // the brand's own domain in another country
+
+  // a famous name, copied letter for letter
+  const famous = D.lookSk.get(strong(label));
+  if (famous && famous.label !== label && (exotic || label.length >= 6)) return hit(famous, exotic ? 'script' : 'look');
+
+  for (const b of D.targets) {
+    if (b.own.has(reg)) continue;
+    if (label === b.label) { if (lure && !b.generic && !b.short && !free) return hit(b, 'name'); continue; }
+    if (strong(label) === b.ss) return hit(b, exotic ? 'script' : 'look');
+    if (sk === b.bs && lure) return hit(b, 'typo');
+    if (b.generic) {
+      if (lure && [...tokens, ...subTokens].includes(b.label) && tokens.length + subTokens.length > 1) return hit(b, tokens.includes(b.label) ? 'name' : 'sub');
       continue;
     }
-    if (b.label.length >= 6 && lure && tokens.length > 1 && tokens.some(t => near(skeleton(t), bs))) return { name: b.name, home: b.home, why: 'typo' };
-    if (lure && `-${skeleton(tokens.join('-'))}-`.includes(`-${bs}-`)) return { name: b.name, home: b.home, why: 'name' };
-    if (subTokens.length && subTokens.map(skeleton).join('-').includes(bs) && (lure || new RegExp(`(^|\\.)${b.label}\\.(com|de|net|org)(\\.|$)`).test(sub)))
-      return { name: b.name, home: b.home, why: 'sub' };
-    if (b.label.length >= 6 && near(sk, bs) && (lure || exotic)) return { name: b.name, home: b.home, why: 'typo' };
+    if (b.short) {
+      if (SHORT.has(b.label) && lure && tokens.length > 1 && tokens.includes(b.label)) return hit(b, 'name');
+      continue;
+    }
+    // an everyday word one letter away from a brand ("online" and E! Online) is a word, not a typo
+    if (b.label.length >= 6 && lure && tokens.length > 1 && tokens.some(t => !wordy(t) && near(skeleton(t), b.bs))) return hit(b, 'typo');
+    if (lure && `-${skeleton(tokens.join('-'))}-`.includes(`-${b.bs}-`)) return hit(b, 'name');
+    if (lure && glued(label, b.label)) return hit(b, 'name');
+    if (subTokens.length && subTokens.some(t => skeleton(t) === b.bs || glued(t, b.label)) && (lure || new RegExp(`(^|\\.)${b.label}\\.(com|de|net|org)(\\.|$)`).test(sub)))
+      return hit(b, 'sub');
+    if (b.label.length >= 6 && !wordy(label) && near(sk, b.bs) && (lure || exotic)) return hit(b, 'typo');
   }
+  return null;
+}
+
+// --- the page itself -------------------------------------------------------------------------------------
+// A page that nobody knows, that asks for a secret and dresses up as a brand, is a fake no matter its address.
+// ev comes from page.js: asks (password, card, bank, seed), title, site (og:site_name), heads (headings, labels,
+// buttons), alts (alt text of the images above the form), icons and logos (hosts they load from), posts (form targets).
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nameRe = b => {
+  if (b.re) return b.re;
+  const names = new Set([b.name]);
+  if (!b.generic && !b.short) names.add(b.label);
+  // labels glued from several words ("bankofamerica") also match "Bank of America"
+  const loose = n => n.length >= 8 && !/\s/.test(n) ? [...n].map(escapeRe).join('[\\s.-]?') : escapeRe(n);
+  const body = [...names].map(loose).join('|');
+  return b.re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}])`, b.generic || b.short ? 'u' : 'iu');
+};
+const ownerOf = h => {
+  const r = h && D.registrable(unicodeHost(h.toLowerCase().replace(/^www\./, '')));
+  return r ? D.targets.find(b => b.home === r || b.own.has(r)) : null;
+};
+const WEIGHT = { icon: 3, title: 3, logo: 2, text: 1 };
+
+export function pageVerdict(rawHost, ev) {
+  if (!D || !ev?.asks?.length) return null;
+  const host = unicodeHost(rawHost.toLowerCase().replace(/\.$/, '').replace(/^www\./, ''));
+  const reg = /^[\d.]+$/.test(host) ? host : D.registrable(host);
+  if (!reg || D.real.has(reg) || isKnown(reg)) return null;
+  const suffix = reg.slice(reg.indexOf('.') + 1), free = D.free.has(suffix), risky = RISKY_TLD.has(suffix.split('.').pop());
+
+  const signs = new Map();
+  const add = (b, s) => { if (b && b.home !== reg && !b.own.has(reg)) signs.set(b, new Set([...signs.get(b) ?? [], s])); };
+  for (const h of ev.icons ?? []) add(ownerOf(h), 'icon');
+  for (const h of ev.logos ?? []) add(ownerOf(h), 'logo');
+  for (const b of D.targets) {
+    const re = nameRe(b);
+    if (re.test(ev.title ?? '') || re.test(ev.site ?? '')) add(b, 'title');
+    else if (re.test(ev.alts ?? '')) add(b, 'logo');
+    else if (re.test(ev.heads ?? '')) add(b, 'text');
+  }
+  const posts = (ev.posts ?? []).map(h => h && D.registrable(unicodeHost(h))).filter(r => r && r !== reg && !isKnown(r));
+  const where = [free ? `free:${suffix}` : risky ? `tld:${suffix}` : 'unknown', ...posts.slice(0, 1).map(p => `post:${p}`)];
+
+  // a page with a title of its own that shows a brand's logo is a shop or a "sign in with" page, unless more points to a fake
+  const ownTitle = !!(ev.title ?? '').trim();
+  let best = null, score = 0;
+  for (const [b, s] of signs) {
+    const v = [...s].reduce((a, k) => a + (k === 'logo' && ownTitle && !s.has('title') ? 1 : WEIGHT[k]), 0);
+    if (v > score) [best, score] = [b, v];
+  }
+  // dressed up as a brand: its icon, its title or its logo; a name in the text alone only counts on a throwaway address
+  if (best && (score >= 2 || free || risky || posts.length)) return { name: best.name, home: best.home, why: 'page', signs: [...ev.asks.map(a => `ask:${a}`), ...signs.get(best), ...where] };
+  // no brand needed: a wallet's recovery phrase is never asked for by a web page
+  if (ev.asks.includes('seed')) return { name: '', home: '', why: 'seed', signs: ['ask:seed', ...where] };
   return null;
 }

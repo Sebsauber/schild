@@ -44,7 +44,7 @@ Cookie banners out of the way
 Shield hides cookie banners without clicking anything for you: it neither accepts nor rejects, so sites that refuse visitors who decline keep working. Tracking parameters such as utm_source or fbclid are removed from links.
 
 Warning about fake sites
-Addresses like paypa1.com, sparkasse-login.xyz or a PayPal address written with Cyrillic letters only look like the real thing. Shield compares the address with about 60 well-known banks, shops, parcel services and accounts and shows a warning page with a link to the real site. The check runs entirely on your device.
+Addresses like paypa1.com, sparkasse-login.xyz or a PayPal address written with Cyrillic letters only look like the real thing. Shield compares the address with more than 300 brands that are being imitated right now and shows a warning page with a link to the real site. An unknown page that asks for a password, card or wallet words while dressing up as a brand gets a warning too, with the reasons. The check runs entirely on your device.
 
 See what was stopped
 After a page loads, a small note at the top right shows for three seconds what Shield stopped there, only when something was actually blocked. You can turn it off.
@@ -93,7 +93,7 @@ Cookie-Banner aus dem Weg
 Schild blendet Cookie-Banner aus, ohne für dich zu klicken: Es stimmt weder zu noch lehnt es ab. So bleiben auch Seiten offen, die Besucher nach einem Nein aussperren. Tracking-Anhänge wie utm_source oder fbclid verschwinden aus Links.
 
 Warnung vor nachgemachten Seiten
-Adressen wie paypa1.com, sparkasse-login.xyz oder eine PayPal-Adresse mit kyrillischen Buchstaben sehen nur echt aus. Schild vergleicht die Adresse mit rund 60 bekannten Banken, Shops, Paketdiensten und Konten und zeigt eine Warnseite mit Link zur echten Seite. Geprüft wird nur auf deinem Gerät.
+Adressen wie paypa1.com, sparkasse-login.xyz oder eine PayPal-Adresse mit kyrillischen Buchstaben sehen nur echt aus. Schild vergleicht die Adresse mit über 300 Marken, die gerade nachgemacht werden, und zeigt eine Warnseite mit Link zur echten Seite. Fragt eine unbekannte Seite nach Passwort, Karte oder Wallet-Wörtern und gibt sich als Marke aus, warnt Schild ebenfalls und nennt die Gründe. Geprüft wird nur auf deinem Gerät.
 
 Sehen, was gestoppt wurde
 Nach dem Laden einer Seite zeigt eine kleine Meldung oben rechts drei Sekunden lang, was Schild dort gestoppt hat, aber nur, wenn wirklich etwas blockiert wurde. Lässt sich abschalten.
