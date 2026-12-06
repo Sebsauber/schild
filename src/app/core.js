@@ -272,20 +272,26 @@ chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId:
   blocked(from, url);
 });
 
+// A reported or look-alike address: show the warning instead. Runs before the page loads, and once more when it commits,
+// because a short link or a redirect (bit.ly -> phishing page) only shows its real target then.
+async function stop(tabId, url) {
+  if (!/^https?:/.test(url)) return false;
+  const h = host(url), [c, { schildFakeOk: ok = [] }] = await Promise.all([conf(), chrome.storage.session.get('schildFakeOk')]);
+  if (!c.fake || ok.includes(h) || c.allow.includes(site(h))) return false;
+  const why = await listed(url);
+  if (why) {
+    const { schildFakeWhy: seen = {} } = await chrome.storage.session.get('schildFakeWhy');
+    await chrome.storage.session.set({ schildFakeWhy: { ...seen, [h]: { name: '', home: '', why } } });
+  }
+  if (!why && (await ready(), !twin(h))) return false;
+  count(tabId, 'risk');
+  chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(url)}`) }).catch(() => {});
+  return true;
+}
+
 chrome.webNavigation.onBeforeNavigate.addListener(async ({ tabId, frameId, timeStamp, url }) => {
   if (frameId !== 0 || tabId < 0) return;
-  if (/^https?:/.test(url)) {
-    const h = host(url), [c, { schildFakeOk: ok = [] }] = await Promise.all([conf(), chrome.storage.session.get('schildFakeOk')]);
-    const why = c.fake && !ok.includes(h) && !c.allow.includes(site(h)) ? await listed(url) : null;
-    if (why) {
-      const { schildFakeWhy: seen = {} } = await chrome.storage.session.get('schildFakeWhy');
-      await chrome.storage.session.set({ schildFakeWhy: { ...seen, [h]: { name: '', home: '', why } } });
-    }
-    if (why || c.fake && !ok.includes(h) && !c.allow.includes(site(h)) && (await ready(), twin(h))) {
-      count(tabId, 'risk');
-      return chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(url)}`) }).catch(() => {});
-    }
-  }
+  if (await stop(tabId, url)) return;
   const s = await state();
   s.tabs[tabId] = { since: Math.floor(timeStamp) };
   persist(s);
@@ -293,8 +299,9 @@ chrome.webNavigation.onBeforeNavigate.addListener(async ({ tabId, frameId, timeS
 // Sourcepoint, the consent tool of most large German publishers: hide its window and undo the scroll lock, without answering it.
 const CONSENT_CSS = '[id^="sp_message_container_"]{display:none!important}'
   + 'html.sp-message-open,html.sp-message-open body{overflow:auto!important;height:auto!important;position:static!important}';
-chrome.webNavigation.onCommitted.addListener(async ({ tabId, frameId, url }) => {
+chrome.webNavigation.onCommitted.addListener(async ({ tabId, frameId, url, transitionQualifiers: q = [] }) => {
   if (frameId !== 0 || !/^https?:/.test(url)) return;
+  if (q.includes('server_redirect') || q.includes('client_redirect')) if (await stop(tabId, url)) return;
   const c = await conf();
   if (!c.allow.includes(site(host(url)))) chrome.scripting.insertCSS({ target: { tabId, frameIds: [0] }, css: CONSENT_CSS, origin: 'USER' }).catch(() => {});
 });
