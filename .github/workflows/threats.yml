@@ -1,0 +1,44 @@
+name: threats
+
+# Every hour: fresh phishing and malware lists for the extension, as hash files on the orphan branch "threats".
+# The branch holds one commit only (force-pushed), so it never grows.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: threats
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Previous lists
+        run: |
+          mkdir -p out
+          if git ls-remote --exit-code origin refs/heads/threats > /dev/null; then
+            git fetch --depth=1 origin threats
+            git archive FETCH_HEAD | tar -x -C out
+          fi
+      - run: node tools/threats.mjs out
+      - name: Publish
+        working-directory: out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b threats
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Threat lists $(date -u +%FT%TZ)"
+          git push -fq "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:threats

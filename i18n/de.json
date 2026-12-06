@@ -119,7 +119,7 @@
  "sumSet": "Kurz zeigen, was gestoppt wurde",
  "sumInfo": "Nach dem Laden einer Seite erscheint oben rechts für drei Sekunden eine kleine Meldung, aber nur, wenn wirklich etwas blockiert wurde.",
  "fakeSet": "Vor nachgemachten Seiten warnen",
- "fakeInfo": "Warnt, wenn eine Adresse oder eine Seite nur so tut, als wäre sie eine bekannte Bank, ein Shop oder ein Dienst, etwa paypa1.com oder eine Gratis-Seite mit PayPal-Logo, die nach dem Passwort fragt.",
+ "fakeInfo": "Warnt, wenn eine Adresse oder eine Seite nur so tut, als wäre sie eine bekannte Bank, ein Shop oder ein Dienst, etwa paypa1.com oder eine Gratis-Seite mit PayPal-Logo, die nach dem Passwort fragt. Dafür lädt Schild außerdem stündlich eine Liste gemeldeter Betrugs- und Schadsoftware-Adressen von GitHub. Geprüft wird auf deinem Rechner, die Seiten, die du besuchst, gehen nirgendwohin.",
  "fakeHead": "Das ist wahrscheinlich nicht $1",
  "fakeText": "Diese Adresse sieht aus wie $1, gehört aber nicht zu $2. Solche Seiten wollen meist Passwörter, Kontodaten oder Geld. Gib hier nichts ein.",
  "fakeWhy_script": "Grund: In der Adresse stecken Buchstaben aus einem anderen Alphabet (markiert), die wie normale Buchstaben aussehen.",
@@ -144,5 +144,16 @@
  "fakeSign_free": "Sie liegt auf $1, einem Gratis-Webspace, auf dem jeder in Minuten eine Seite anlegen kann.",
  "fakeSign_tld": "Ihre Adresse endet auf .$1, eine Endung, die bei Betrügern beliebt ist.",
  "fakeSign_unknown": "Die Adresse gehört zu keiner bekannten, etablierten Website.",
- "fakeSign_post": "Was du eingibst, geht an eine andere Adresse: $1."
+ "fakeSign_post": "Was du eingibst, geht an eine andere Adresse: $1.",
+ "fakeAsk_login": "Sie fragt nach E-Mail, Telefonnummer oder Benutzername. Das Passwort kommt bei solchen Seiten oft erst einen Schritt später.",
+ "fakeAsk_wallet": "Sie will deine Krypto-Wallet verbinden, freischalten oder prüfen.",
+ "fakeAsk_data": "Sie fragt nach Name, Adresse oder Telefonnummer. So beginnen gefälschte Paket- und Mautseiten, die Karte kommt danach.",
+ "fakeHeadList": "Bekannte Betrugsseite",
+ "fakeTextList": "Diese Adresse steht auf einer aktuellen Liste gemeldeter Phishing-Seiten. Solche Seiten wollen Passwörter, Kontodaten oder Geld. Gib hier nichts ein.",
+ "fakeWhy_list": "Grund: Sicherheitsforscher haben diese Adresse in den letzten Tagen als Phishing gemeldet. Schild lädt die Liste stündlich und prüft nur auf deinem Rechner.",
+ "fakeHeadMalware": "Bekannte Schadsoftware-Adresse",
+ "fakeTextMalware": "Von dieser Adresse wird Schadsoftware verteilt. Schild hat das Öffnen gestoppt.",
+ "badTitle": "Gefährlicher Download angehalten",
+ "badWhy": "Die Adresse, von der diese Datei kommt, steht auf einer aktuellen Liste von Schadsoftware- oder Betrugsadressen. Lösche sie, wenn du nicht ganz sicher bist.",
+ "fakeWhy_malware": "Grund: Die Adresse steht auf der Liste von URLhaus (abuse.ch) mit Adressen, die gerade Schadsoftware ausliefern."
 }

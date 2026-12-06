@@ -138,6 +138,10 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
   // background, which knows the brands; nothing leaves the computer. Phishing kits often draw their form late, so watch a while.
   if (window === top && /^https?:$/.test(location.protocol)) {
     const SEED = /(seed|recovery|secret|mnemonic|backup)[\s-]*(phrase|words?)|wiederherstellungs(phrase|satz|wörter)|geheime[nr]?\s*(phrase|satz)|(12|24)[\s-]*(words?|wörter)|private\s*key/i;
+    const LOGINF = /user|e-?mail|login|phone|mobile|handy|telefon|account|konto|kunden|customer|member|otp|passcode|\bpin\b|\bssn\b|apple\s?id/i;
+    const NEWS = /newsletter|subscribe|abonn|inscri|suscri|iscriviti|nieuwsbrief/i;
+    const PERSONAL = /name|address|adress|street|stra(ss|ß)e|zip|postal|postcode|\bplz\b|city|stadt|\bort\b|phone|telefon|mobile|handy|birth|geburt|\bdob\b/i;
+    const WALLET = /connect\s*(your\s*)?wallet|wallet\s*connect|claim\s*(now|reward|airdrop|tokens?)|airdrop|(restore|import|sync|validate|verify|unlock|migrate|rectify)\s*(your\s*)?wallet/i;
     const asked = () => {
       const a = [];
       if (document.querySelector('input[type=password]')) a.push('password');
@@ -145,14 +149,30 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
       if (document.querySelector('input[name*=iban i],input[id*=iban i],input[placeholder*=iban i]')) a.push('bank');
       const inputs = document.querySelectorAll('textarea,input:not([type]),input[type=text]').length;
       if ((document.querySelector('textarea') || inputs >= 12) && SEED.test(document.body?.innerText.slice(0, 6000) ?? '')) a.push('seed');
+      // a short form that wants an e-mail, phone or user name: step one of most login kits; not a search box, newsletter or contact form
+      const seen = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+      const fields = [...document.querySelectorAll('input')].filter(i => !/^(hidden|search|submit|button|checkbox|radio|image|reset|range|color|file|date)$/i.test(i.type)
+        && !i.closest('[role=search]') && seen(i));
+      const who = fields.find(i => /^(email|tel)$/i.test(i.type) || /username|email|tel|one-time-code/.test(i.autocomplete)
+        || LOGINF.test(`${i.name} ${i.id} ${i.placeholder} ${i.getAttribute('aria-label') ?? ''}`));
+      const box = who && (who.closest('form') ?? who.parentElement?.parentElement?.parentElement);
+      if (who && fields.length <= 6 && !box?.querySelector('textarea') && !NEWS.test(box?.innerText?.slice(0, 1500) ?? '')) a.push('login');
+      // name, address, phone: what parcel and toll scams collect before they ask for the card
+      if (fields.filter(i => PERSONAL.test(`${i.name} ${i.id} ${i.placeholder} ${i.autocomplete} ${i.getAttribute('aria-label') ?? ''}`)).length >= 3) a.push('data');
+      if ([...document.querySelectorAll('button,a,[role=button]')].slice(0, 300).some(b => WALLET.test(b.textContent ?? ''))) a.push('wallet');
       return a;
     };
     const hostOf = u => { try { return new URL(u, location.href).hostname; } catch { return ''; } };
-    // "Sign in with Google" or "Mit PayPal bezahlen" is a button, not a disguise
+    // "Sign in with Google", "Mit PayPal bezahlen" or a "Google Play" badge is a button, not a disguise
     const strip = s => s.replace(/\b(sign|log)\s?(in|up|on)\s+(with|via|using)\s+[\w.+&-]+/gi, '').replace(/\b(continue|pay|checkout)\s+with\s+[\w.+&-]+/gi, '')
-      .replace(/\b(mit|über)\s+[\w.+&-]+\s+(anmelden|einloggen|registrieren|fortfahren|weiter|bezahlen)/gi, '');
+      .replace(/\b(mit|über)\s+[\w.+&-]+\s+(anmelden|einloggen|registrieren|fortfahren|weiter|bezahlen)/gi, '')
+      .replace(/\b(google\s?play|play\s?store|app\s?store|microsoft\s?store|appgallery|galaxy\s?store)\b/gi, '');
     let sent = '';
     const look = () => {
+      // the site's own WordPress admin login ("Log In ‹ Spotify Japan ‹ WordPress") names the site, not a disguise
+      if (/\/wp-login\.php$/.test(location.pathname) && document.querySelector('form#loginform')) return;
+      // so does a firm's own Exchange server (Outlook on the web), when the form goes back to that server
+      if (/^\/owa\/auth\/logon\.aspx$/i.test(location.pathname) && [...document.forms].some(f => new URL(f.action, location.href).host === location.host && /\/owa\/auth\.owa$/i.test(new URL(f.action, location.href).pathname))) return;
       const asks = asked();
       if (!asks.length || asks.join() === sent) return;
       sent = asks.join();

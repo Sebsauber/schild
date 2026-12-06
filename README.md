@@ -19,6 +19,7 @@ Alle Blocker, eine Erweiterung: Schild sperrt Werbung, Tracker, Cookie-Banner, h
 - **DNS mit Filter:** AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder ein eigener Server, umgestellt im Popup (Windows, einmalig eine kleine Datei starten).
 
 - **Updates:** kommen automatisch über den Chrome Web Store. Ein oranger Punkt am Update-Knopf zeigt ein bereites Update, ein roter Punkt eine bekannte Sicherheitslücke in der installierten Version (dazu fragt Schild einmal am Tag `docs/update.json` ab, abschaltbar).
+- **Gemeldete Betrugs- und Schadsoftware-Adressen:** Die GitHub Action `threats` baut jede Stunde aus OpenPhish, Phishing.Database und URLhaus zwei Listen aus Prüfsummen (Branch `threats`). Schild lädt sie stündlich und prüft Seitenaufrufe und Downloads damit auf dem eigenen Rechner; es geht keine besuchte Adresse hinaus.
 
 Schild spricht über 20 Sprachen und richtet sich nach der Sprache von Chrome; außerhalb des deutschen Sprachraums heißt es Shield. Es ist kein Virenscanner, sammelt keine Daten und schickt nichts an uns.
 

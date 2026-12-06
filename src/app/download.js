@@ -1,7 +1,7 @@
 import { TWIN, conf, host, save, site, t } from './lib.js';
 
 const $ = id => document.getElementById(id);
-const id = +location.hash.slice(1);
+const [id, bad] = [parseInt(location.hash.slice(1), 10), location.hash.endsWith(':bad')];
 const [item] = await chrome.downloads.search({ id });
 const name = item.filename.split(/[\\/]/).pop(), from = site(host(item.finalUrl || item.url));
 const twin = TWIN.test(name);
@@ -10,10 +10,10 @@ $('name').textContent = name;
 $('from').textContent = `${from}${item.totalBytes > 0 ? ` · ${(item.totalBytes / 1048576).toLocaleString(undefined, { maximumFractionDigits: 1 })} MB` : ''}`;
 const [pre, post] = t('dlTrust', '\u0001').split('\u0001');
 $('trustText').append(pre, Object.assign(document.createElement('b'), { textContent: from }), post);
-if (twin) {
+if (twin || bad) {
   $('title').removeAttribute('data-t');
-  $('title').textContent = t('twinTitle');
-  $('why').textContent = t('twinWhy', name.split('.').pop());
+  $('title').textContent = bad ? t('badTitle') : t('twinTitle');
+  $('why').textContent = bad ? t('badWhy') : t('twinWhy', name.split('.').pop());
   $('why').removeAttribute('data-t');
   $('trust').parentElement.hidden = true;
 }

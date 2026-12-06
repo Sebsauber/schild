@@ -81,6 +81,19 @@ const SHORT = new Set(['dhl', 'dpd', 'ups', 'gls', 'n26', 'dkb', 'gmx']);
 // Curated brand names that are also everyday words: only exact lookalikes or the name as its own word count.
 const GENERIC = new Set(['booking', 'outlook', 'visa', 'apple', 'otto', 'steampowered']);
 const RISKY_TLD = new Set('xyz top icu buzz cyou rest monster sbs cfd quest lol click link live online site shop store support help vip work info biz cc ws tk ml ga cf gq pw app page'.split(' '));
+// Site builders missing from the Public Suffix List: every subdomain is someone's own site, as under a public suffix.
+export const HOSTING = new Set(('weebly.com weeblysite.com godaddysites.com wordpress.com jimdosite.com canva.site mystrikingly.com strikingly.com '
+  + 'webnode.page site123.me tilda.ws glitch.me edgeone.app codeanyapp.com').split(' '));
+// Builders for ordinary people (shops, clubs, blogs). Developer hosts (github.io, vercel.app) are left out: brands run real pages there.
+const BUILDER = new Set([...HOSTING, ...('blogspot.com square.site wixsite.com framer.website framer.app framer.ai gitbook.io webflow.io typedream.app '
+  + 'carrd.co yolasite.com notion.site').split(' ')]);
+// Hosts where anyone publishes under one address, told apart only by the path.
+export const SHARED = new Set('sites.google.com docs.google.com drive.google.com storage.googleapis.com firebasestorage.googleapis.com ipfs.io dweb.link'.split(' '));
+// The site part of a host, with the builders above counted like public suffixes.
+export const siteOf = host => {
+  for (const s of HOSTING) if (host.endsWith(`.${s}`)) return `${host.slice(0, -s.length - 1).split('.').pop()}.${s}`;
+  return D.registrable(host);
+};
 
 // Letters from other scripts that look like latin ones.
 const CONFUSE = {
@@ -202,6 +215,8 @@ export const restOk = r => {
 };
 // "bcloud", "z-cloud": a word with one letter stuck on is no typo of iCloud
 const wordy = t => D.common.has(t) || D.common.has(t.slice(1)) || D.common.has(t.slice(0, -1));
+// "purchase" holds "chase": a brand inside a longer everyday word is that word
+const inWord = (t, b) => (b.words ??= [...D.common].filter(w => w.length > b.label.length && w.includes(b.label))).some(w => t.includes(w));
 const glued = (label, brand) => label.split('-').some(t => {
   const i = t.indexOf(brand);
   return i >= 0 && t !== brand && restOk(t.slice(0, i)) && restOk(t.slice(i + brand.length));
@@ -213,11 +228,11 @@ export function twin(rawHost, { ignoreKnown = false } = {}) {
   if (!D) return null;
   const host = unicodeHost(rawHost.toLowerCase().replace(/\.$/, '').replace(/^www\./, ''));
   if (/^[\d.]+$/.test(host) || host.includes(':') || !host.includes('.')) return null;
-  const reg = D.registrable(host);
+  const reg = siteOf(host);
   if (!reg || D.real.has(reg) || (!ignoreKnown && isKnown(reg))) return null;
   const label = reg.split('.')[0], suffix = reg.slice(label.length + 1);
   const sub = host.slice(0, -reg.length).replace(/\.$/, '');
-  const exotic = /[^\x00-\x7f]/.test(host), free = D.free.has(suffix);
+  const exotic = /[^\x00-\x7f]/.test(host), free = D.free.has(suffix) || HOSTING.has(suffix), builder = BUILDER.has(suffix);
   const tokens = label.split('-'), subTokens = sub ? sub.split(/[.-]/) : [];
   const bait = [...tokens, ...subTokens].some(t => LURE.has(t) || LURE_LONG.some(w => t.length > w.length + 2 && t.includes(w)));
   const lure = bait || free || RISKY_TLD.has(suffix.split('.').pop());
@@ -230,7 +245,16 @@ export function twin(rawHost, { ignoreKnown = false } = {}) {
 
   for (const b of D.targets) {
     if (b.own.has(reg)) continue;
-    if (label === b.label) { if (lure && !b.generic && !b.short && !free) return hit(b, 'name'); continue; }
+    if (label === b.label) {
+      if (b.generic || b.short) continue;
+      // the brand's exact name under a cheap ending or with a lure word ("netflix.shop", "login.paypal.co.zm"). Without one it stays
+      // quiet: 512 such domains in the top million were unproven but mostly real country sites (mercadolibre.com.uy)
+      if (!free && lure) return hit(b, 'name');
+      if (builder) return hit(b, 'name');
+      continue;
+    }
+    // on a homepage builder no brand runs its login: the brand's name anywhere in the site name is enough ("coinbaseupdate.weebly.com")
+    if (builder && !b.generic && !b.short && b.label.length >= 5 && tokens.some(t => t.includes(b.label) && !inWord(t, b))) return hit(b, 'name');
     if (strong(label) === b.ss) return hit(b, exotic ? 'script' : 'look');
     if (sk === b.bs && lure) return hit(b, 'typo');
     if (b.generic) {
@@ -271,16 +295,21 @@ const ownerOf = h => {
   return r ? D.targets.find(b => b.home === r || b.own.has(r)) : null;
 };
 const WEIGHT = { icon: 3, title: 3, logo: 2, text: 1 };
+const SOFTWARE = new Set('moodle.org wordpress.org wordpress.com zimbra.com magento.com roundcube.net nextcloud.com owncloud.com cpanel.net plesk.com'.split(' '));
+const LOGIN_TITLE = /\b(log\s?in|sign\s?in|sign\s?on|logon|anmeld\w*|einlogg\w*|account|konto|verif\w*|secur\w*|support|wallet|update|bestätig\w*|confirm\w*|authenti\w*|portal|access|zugang|webmail|mail|connexion|acceso|accesso|iniciar|entrar)\b/i;
 
 export function pageVerdict(rawHost, ev) {
   if (!D || !ev?.asks?.length) return null;
   const host = unicodeHost(rawHost.toLowerCase().replace(/\.$/, '').replace(/^www\./, ''));
-  const reg = /^[\d.]+$/.test(host) ? host : D.registrable(host);
-  if (!reg || D.real.has(reg) || isKnown(reg)) return null;
-  const suffix = reg.slice(reg.indexOf('.') + 1), free = D.free.has(suffix), risky = RISKY_TLD.has(suffix.split('.').pop());
+  // sites.google.com and the like belong to a big name, but anyone can put a page there
+  const shared = SHARED.has(host);
+  const reg = shared ? host : /^[\d.]+$/.test(host) ? host : siteOf(host);
+  if (!reg || D.real.has(reg) || (!shared && isKnown(reg))) return null;
+  const suffix = shared ? host : reg.slice(reg.indexOf('.') + 1);
+  const free = shared || D.free.has(suffix) || HOSTING.has(suffix), risky = RISKY_TLD.has(suffix.split('.').pop());
 
   const signs = new Map();
-  const add = (b, s) => { if (b && b.home !== reg && !b.own.has(reg)) signs.set(b, new Set([...signs.get(b) ?? [], s])); };
+  const add = (b, s) => { if (b && b.home !== reg && !b.own.has(reg) && !(shared && b.own.has(D.registrable(host)))) signs.set(b, new Set([...signs.get(b) ?? [], s])); };
   for (const h of ev.icons ?? []) add(ownerOf(h), 'icon');
   for (const h of ev.logos ?? []) add(ownerOf(h), 'logo');
   for (const b of D.targets) {
@@ -299,8 +328,21 @@ export function pageVerdict(rawHost, ev) {
     const v = [...s].reduce((a, k) => a + (k === 'logo' && ownTitle && !s.has('title') ? 1 : WEIGHT[k]), 0);
     if (v > score) [best, score] = [b, v];
   }
+  const result = () => ({ name: best.name, home: best.home, why: 'page', signs: [...ev.asks.map(a => `ask:${a}`), ...signs.get(best), ...where] });
+  // software that thousands of schools and firms run on their own domain shows its own name on every login page
+  if (best && SOFTWARE.has(best.home) && !(free || risky || posts.length)) best = null;
+  // only an e-mail, phone or user field, or a "connect wallet" button: many kits ask for the password one page later.
+  // Shops, news and newsletters name brands too, so here the page has to wear the brand (title or icon) and either sit on
+  // a throwaway address or carry the brand as the whole point of its title ("PayPal", "Coinbase Login").
+  // A form for name and address alone (parcel scams) needs the throwaway address: shops with a brand in the title have one too.
+  if (!ev.asks.some(a => a !== 'login' && a !== 'wallet' && a !== 'data')) {
+    const worn = best && (signs.get(best).has('title') || signs.get(best).has('icon'));
+    const title = (ev.title ?? '').trim(), words = title.split(/[\s|·•–—:,-]+/).filter(Boolean).length;
+    const about = best && worn && ev.asks.some(a => a !== 'data') && (words <= 4 || LOGIN_TITLE.test(title));
+    return worn && (free || risky || posts.length || about) ? result() : null;
+  }
   // dressed up as a brand: its icon, its title or its logo; a name in the text alone only counts on a throwaway address
-  if (best && (score >= 2 || free || risky || posts.length)) return { name: best.name, home: best.home, why: 'page', signs: [...ev.asks.map(a => `ask:${a}`), ...signs.get(best), ...where] };
+  if (best && (score >= 2 || free || risky || posts.length)) return result();
   // no brand needed: a wallet's recovery phrase is never asked for by a web page
   if (ev.asks.includes('seed')) return { name: '', home: '', why: 'seed', signs: ['ask:seed', ...where] };
   return null;

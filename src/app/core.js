@@ -1,5 +1,6 @@
 import { un } from './fix.js';
 import { DNS, RISKY, TWIN, conf, host, newer, save, site, t } from './lib.js';
+import { has, lookupKeys } from './threats.js';
 import { pageVerdict, ready, twin } from './twin.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
@@ -109,11 +110,58 @@ async function blocked(tab, url) {
   if (c.hint) chrome.tabs.sendMessage(tab, { what: 'schild:toast', url }, { frameId: 0 }).catch(() => {});
 }
 
-async function inspect({ id, filename, url, finalUrl, byExtensionId }) {
-  if (!RISKY.test(filename)) return;
-  const [c] = await Promise.all([conf(), chrome.downloads.pause(id).catch(() => {})]), h = host(finalUrl || url);
-  if (!c.downloads || !TWIN.test(filename) && c.trusted.some(t => h === t || h.endsWith('.' + t))) return chrome.downloads.resume(id).catch(() => {});
-  chrome.windows.create({ url: `app/download.html#${id}`, type: 'popup', width: 420, height: 440 });
+// Hourly lists of reported phishing and malware addresses (tools/threats.mjs builds them on the branch "threats").
+// Only hashes come down; the check runs here and sends nothing about the pages you visit.
+const THREATS = 'https://raw.githubusercontent.com/Sebsauber/schild/threats/';
+const LISTS = { 'phish.bin': { why: 'list', every: 50 * 6e4 }, 'malware.bin': { why: 'malware', every: 5 * 36e5 } };
+const lists = {};
+
+async function load(name) {
+  if (!lists[name]) {
+    const r = await (await caches.open('schild-threats')).match(THREATS + name).catch(() => null);
+    lists[name] = r ? new Uint32Array(await r.arrayBuffer()) : new Uint32Array(0);
+  }
+  return lists[name];
+}
+
+async function threats() {
+  const c = await conf();
+  if (!c.fake && !c.downloads) return;
+  const [cache, { schildThreats: m = {} }] = await Promise.all([caches.open('schild-threats'), chrome.storage.local.get('schildThreats')]);
+  for (const [name, { every }] of Object.entries(LISTS)) {
+    if (Date.now() - (m[name] ?? 0) < every) continue;
+    try {
+      // no-cache: the browser asks with the ETag and gets "304 not modified" when nothing changed
+      const r = await fetch(THREATS + name, { cache: 'no-cache', credentials: 'omit' });
+      if (!r.ok) continue;
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength % 8) continue;
+      await cache.put(THREATS + name, new Response(buf));
+      lists[name] = new Uint32Array(buf);
+      m[name] = Date.now();
+    } catch {}
+  }
+  await chrome.storage.local.set({ schildThreats: m });
+}
+
+async function listed(url) {
+  if (!/^https?:/.test(url ?? '')) return null;
+  const keys = lookupKeys(url);
+  for (const [name, { why }] of Object.entries(LISTS)) {
+    const l = await load(name);
+    if (l.length && keys.some(k => has(l, k))) return why;
+  }
+  return null;
+}
+
+async function inspect({ id, filename, url, finalUrl }) {
+  const c = await conf();
+  const bad = c.downloads && (await listed(finalUrl || url) ?? (finalUrl && finalUrl !== url ? await listed(url) : null));
+  if (!bad && !RISKY.test(filename)) return;
+  await chrome.downloads.pause(id).catch(() => {});
+  const h = host(finalUrl || url);
+  if (!bad && (!c.downloads || !TWIN.test(filename) && c.trusted.some(t => h === t || h.endsWith('.' + t)))) return chrome.downloads.resume(id).catch(() => {});
+  chrome.windows.create({ url: `app/download.html#${id}${bad ? ':bad' : ''}`, type: 'popup', width: 420, height: 440 });
 }
 
 const IDS = ['gjocngjlfbmaiimpedidpboeaeojikgm', 'oigohghjldnnlelljdmkbgfomccfclka'];
@@ -189,7 +237,9 @@ async function feed(force) {
 
 async function daily() {
   if (!await chrome.alarms.get('schild:feed')) chrome.alarms.create('schild:feed', { periodInMinutes: 360 });
+  if (!await chrome.alarms.get('schild:threats')) chrome.alarms.create('schild:threats', { periodInMinutes: 60 });
   feed();
+  threats();
 }
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -199,7 +249,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   daily();
 });
 chrome.runtime.onStartup.addListener(() => { sync(); daily(); });
-chrome.alarms.onAlarm.addListener(({ name }) => name === 'schild:feed' ? feed() : name === ALARM && tally());
+chrome.alarms.onAlarm.addListener(({ name }) => name === 'schild:feed' ? feed() : name === 'schild:threats' ? threats() : name === ALARM && tally());
 chrome.runtime.onUpdateAvailable.addListener(async ({ version }) => {
   const u = await mark({ available: version });
   if (want || newer(u.critical, VERSION)) chrome.runtime.reload();
@@ -208,6 +258,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== 'local' || !ch.schild) return;
   sync();
   if (ch.schild.newValue?.feed !== ch.schild.oldValue?.feed) feed(true);
+  if (ch.schild.newValue?.fake && !ch.schild.oldValue?.fake) threats();
 });
 
 chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId: from, tabId, url }) => {
@@ -225,7 +276,12 @@ chrome.webNavigation.onBeforeNavigate.addListener(async ({ tabId, frameId, timeS
   if (frameId !== 0 || tabId < 0) return;
   if (/^https?:/.test(url)) {
     const h = host(url), [c, { schildFakeOk: ok = [] }] = await Promise.all([conf(), chrome.storage.session.get('schildFakeOk')]);
-    if (c.fake && !ok.includes(h) && !c.allow.includes(site(h)) && (await ready(), twin(h))) {
+    const why = c.fake && !ok.includes(h) && !c.allow.includes(site(h)) ? await listed(url) : null;
+    if (why) {
+      const { schildFakeWhy: seen = {} } = await chrome.storage.session.get('schildFakeWhy');
+      await chrome.storage.session.set({ schildFakeWhy: { ...seen, [h]: { name: '', home: '', why } } });
+    }
+    if (why || c.fake && !ok.includes(h) && !c.allow.includes(site(h)) && (await ready(), twin(h))) {
       count(tabId, 'risk');
       return chrome.tabs.update(tabId, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(url)}`) }).catch(() => {});
     }

@@ -63,7 +63,7 @@ On request, websites can no longer ask to send you notifications.
 
 YOUR PRIVACY
 
-Shield collects no data and sends nothing to us. Counters and settings stay in your browser. There is no account and no tracking. Once a day Shield fetches a small file of security alerts from its website, so it can warn you with a red dot if your version has a known flaw. You can turn this off in the settings. The source code is public on GitHub.
+Shield collects no data and sends nothing to us. Counters and settings stay in your browser. There is no account and no tracking. Once a day Shield fetches a small file of security alerts from its website, so it can warn you with a red dot if your version has a known flaw. You can turn this off in the settings. Every hour it also loads lists of reported scam and malware addresses (as checksums only) and checks pages and downloads against them on your computer; the pages you visit are never sent anywhere. The source code is public on GitHub.
 
 Developed in Germany. Available in more than 20 languages, and it follows the language of your browser.
 
@@ -112,7 +112,7 @@ Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Mitteilungen schicken
 
 DEINE PRIVATSPHÄRE
 
-Schild sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Schild von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Der Quellcode ist öffentlich auf GitHub.
+Schild sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Schild von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Stündlich lädt es außerdem Listen gemeldeter Betrugs- und Schadsoftware-Adressen (nur als Prüfsummen) und prüft Seiten und Downloads damit auf deinem Rechner; welche Seiten du besuchst, geht nirgendwohin. Der Quellcode ist öffentlich auf GitHub.
 
 Entwickelt in Deutschland. In über 20 Sprachen verfügbar, Schild richtet sich nach der Sprache deines Browsers.
 
@@ -154,9 +154,9 @@ Schild protects the user while browsing: it blocks ads, trackers, cookie banners
 | management (optional) | Requested only when the user clicks "Turn off other blockers": lists other active ad blockers and turns off the ones the user selects. |
 | Host permissions (<all_urls>) | Blocking ads, trackers, pop-ups and malicious sites has to work on every website the user visits. |
 
-**Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket.)
+**Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket. Die stündlichen Listen `phish.bin` und `malware.bin` sind reine Daten, Prüfsummen von Adressen, kein ausführbarer Code.)
 
-**Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` schickt nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
+**Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` und der stündliche Abruf der Adresslisten schicken nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen. Der Abgleich mit besuchten Seiten passiert nur lokal.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
 
 **Datenschutzerklärung:** https://sebsauber.github.io/schild/datenschutz.html
 

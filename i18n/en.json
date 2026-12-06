@@ -119,7 +119,7 @@
  "sumSet": "Briefly show what was stopped",
  "sumInfo": "After a page loads, a small note appears at the top right for three seconds, but only if something was actually blocked.",
  "fakeSet": "Warn about fake look-alike sites",
- "fakeInfo": "Warns when an address or a page only pretends to be a well known bank, shop or service, such as paypa1.com or a free page with a PayPal logo asking for your password.",
+ "fakeInfo": "Warns when an address or a page only pretends to be a well known bank, shop or service, such as paypa1.com or a free page with a PayPal logo asking for your password. For this Shield also loads a list of reported scam and malware addresses from GitHub every hour. The check runs on your computer, the pages you visit are not sent anywhere.",
  "fakeHead": "This is probably not $1",
  "fakeText": "This address looks like $1 but does not belong to $2. Sites like this usually want passwords, bank details or money. Do not enter anything here.",
  "fakeWhy_script": "Reason: the address contains letters from another alphabet (marked) that look like normal letters.",
@@ -144,5 +144,16 @@
  "fakeSign_free": "It sits on $1, free web space where anyone can set up a page in minutes.",
  "fakeSign_tld": "Its address ends in .$1, an ending popular with scammers.",
  "fakeSign_unknown": "The address belongs to no known, established website.",
- "fakeSign_post": "What you type goes to another address: $1."
+ "fakeSign_post": "What you type goes to another address: $1.",
+ "fakeAsk_login": "It asks for an e-mail, phone number or user name. Pages like this often ask for the password one step later.",
+ "fakeAsk_wallet": "It wants to connect, unlock or check your crypto wallet.",
+ "fakeAsk_data": "It asks for your name, address or phone number. Fake parcel and toll pages start like this and ask for your card next.",
+ "fakeHeadList": "Known scam page",
+ "fakeTextList": "This address is on a current list of reported phishing pages. Pages like this want passwords, account details or money. Do not enter anything here.",
+ "fakeWhy_list": "Reason: security researchers reported this address as phishing in the last few days. Shield loads the list every hour and checks only on your computer.",
+ "fakeHeadMalware": "Known malware address",
+ "fakeTextMalware": "This address hands out malware. Shield stopped it from opening.",
+ "badTitle": "Dangerous download held",
+ "badWhy": "The address this file comes from is on a current list of malware or scam addresses. Delete it unless you are completely sure.",
+ "fakeWhy_malware": "Reason: the address is on the URLhaus (abuse.ch) list of addresses that are serving malware right now."
 }
