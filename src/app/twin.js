@@ -89,10 +89,12 @@ const BUILDER = new Set([...HOSTING, ...('blogspot.com square.site wixsite.com f
   + 'carrd.co yolasite.com notion.site').split(' ')]);
 // Hosts where anyone publishes under one address, told apart only by the path.
 export const SHARED = new Set('sites.google.com docs.google.com drive.google.com storage.googleapis.com firebasestorage.googleapis.com ipfs.io dweb.link'.split(' '));
-// The site part of a host, with the builders above counted like public suffixes.
+// Builders above, and established domains that hand out subdomains to anyone (D.hosts, found daily in the phishing feeds).
+export const hosted = s => HOSTING.has(s) || !!D?.hosts.has(s);
+// The site part of a host, with those hosters counted like public suffixes.
 export const siteOf = host => {
-  for (const s of HOSTING) if (host.endsWith(`.${s}`)) return `${host.slice(0, -s.length - 1).split('.').pop()}.${s}`;
-  return D.registrable(host);
+  const reg = D.registrable(host);
+  return reg && reg !== host && hosted(reg) ? `${host.slice(0, -reg.length - 1).split('.').pop()}.${reg}` : reg;
 };
 
 // Letters from other scripts that look like latin ones.
@@ -171,7 +173,7 @@ export const setData = d => {
     const label = reg.split('.')[0], sk = strong(label);
     if (!lookSk.has(sk)) lookSk.set(sk, { label, home: reg, name: named.get(reg) ?? label[0].toUpperCase() + label.slice(1) });
   }
-  D = { registrable: makeRegistrable(d.psl), free: new Set(d.psl.priv), known: d.known, targets, lookSk, common: new Set(d.common ?? []), real: new Set(d.real ?? []) };
+  D = { registrable: makeRegistrable(d.psl), free: new Set(d.psl.priv), known: d.known, targets, lookSk, common: new Set(d.common ?? []), real: new Set(d.real ?? []), hosts: new Set(d.hosts ?? []) };
   return D;
 };
 
@@ -232,7 +234,7 @@ export function twin(rawHost, { ignoreKnown = false } = {}) {
   if (!reg || D.real.has(reg) || (!ignoreKnown && isKnown(reg))) return null;
   const label = reg.split('.')[0], suffix = reg.slice(label.length + 1);
   const sub = host.slice(0, -reg.length).replace(/\.$/, '');
-  const exotic = /[^\x00-\x7f]/.test(host), free = D.free.has(suffix) || HOSTING.has(suffix), builder = BUILDER.has(suffix);
+  const exotic = /[^\x00-\x7f]/.test(host), free = D.free.has(suffix) || hosted(suffix), builder = BUILDER.has(suffix);
   const tokens = label.split('-'), subTokens = sub ? sub.split(/[.-]/) : [];
   const bait = [...tokens, ...subTokens].some(t => LURE.has(t) || LURE_LONG.some(w => t.length > w.length + 2 && t.includes(w)));
   const lure = bait || free || RISKY_TLD.has(suffix.split('.').pop());
@@ -306,7 +308,7 @@ export function pageVerdict(rawHost, ev) {
   const reg = shared ? host : /^[\d.]+$/.test(host) ? host : siteOf(host);
   if (!reg || D.real.has(reg) || (!shared && isKnown(reg))) return null;
   const suffix = shared ? host : reg.slice(reg.indexOf('.') + 1);
-  const free = shared || D.free.has(suffix) || HOSTING.has(suffix), risky = RISKY_TLD.has(suffix.split('.').pop());
+  const free = shared || D.free.has(suffix) || hosted(suffix), risky = RISKY_TLD.has(suffix.split('.').pop());
 
   const signs = new Map();
   const add = (b, s) => { if (b && b.home !== reg && !b.own.has(reg) && !(shared && b.own.has(D.registrable(host)))) signs.set(b, new Set([...signs.get(b) ?? [], s])); };
@@ -318,7 +320,7 @@ export function pageVerdict(rawHost, ev) {
     else if (re.test(ev.alts ?? '')) add(b, 'logo');
     else if (re.test(ev.heads ?? '')) add(b, 'text');
   }
-  const posts = (ev.posts ?? []).map(h => h && D.registrable(unicodeHost(h))).filter(r => r && r !== reg && !isKnown(r));
+  const posts = (ev.posts ?? []).map(h => h && siteOf(unicodeHost(h.toLowerCase()))).filter(r => r && r !== reg && !isKnown(r));
   const where = [free ? `free:${suffix}` : risky ? `tld:${suffix}` : 'unknown', ...posts.slice(0, 1).map(p => `post:${p}`)];
 
   // a page with a title of its own that shows a brand's logo is a shop or a "sign in with" page, unless more points to a fake
@@ -346,4 +348,18 @@ export function pageVerdict(rawHost, ev) {
   // no brand needed: a wallet's recovery phrase is never asked for by a web page
   if (ev.asks.includes('seed')) return { name: '', home: '', why: 'seed', signs: ['ask:seed', ...where] };
   return null;
+}
+
+// A page that asks for a password, a card or a recovery phrase and sends it straight to a chat bot (Telegram, Discord),
+// or that already knows the visitor's e-mail address from the link: the build of a phishing kit, whatever it looks like.
+// Measured 07.12.2026: on 16 of 33 phishing pages with a password field, on none of 2 300 real sites. A real site that
+// does it anyway (the daily crawl, tools/exempt.mjs, finds them) is exempt: exempt(sign, site) says so.
+export const KIT_SIGNS = ['exfil', 'mail'];
+export function kitVerdict(rawHost, ev, exempt = () => false) {
+  if (!D || !ev?.asks?.some(a => /^(password|card|bank|seed)$/.test(a))) return null;
+  const host = unicodeHost(rawHost.toLowerCase().replace(/\.$/, '').replace(/^www\./, ''));
+  const shared = SHARED.has(host), reg = shared ? host : /^[\d.]+$/.test(host) ? host : siteOf(host);
+  if (!reg || D.real.has(reg) || (!shared && isKnown(reg))) return null;
+  const hit = KIT_SIGNS.filter(s => ev.kit?.signs?.includes(s) && !exempt(s, reg));
+  return hit.length ? { name: '', home: '', why: 'kit', signs: [...ev.asks.map(a => `ask:${a}`), ...hit.map(s => `kit:${s}`)] } : null;
 }

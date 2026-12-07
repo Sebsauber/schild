@@ -1,7 +1,7 @@
 import { un } from './fix.js';
 import { DNS, RISKY, TWIN, conf, host, newer, save, site, t } from './lib.js';
 import { has, lookupKeys } from './threats.js';
-import { pageVerdict, ready, twin } from './twin.js';
+import { kitVerdict, pageVerdict, ready, twin } from './twin.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
 const COOKIE = /^annoyances-cookies$/;
@@ -112,13 +112,17 @@ async function blocked(tab, url) {
 
 // Hourly lists of reported phishing and malware addresses (tools/threats.mjs builds them on the branch "threats").
 // Only hashes come down; the check runs here and sends nothing about the pages you visit.
+// exempt.bin (branch "exempt", tools/exempt.mjs, daily) names the real sites that show a phishing kit sign for honest reasons.
 const THREATS = 'https://raw.githubusercontent.com/Sebsauber/schild/threats/';
-const LISTS = { 'phish.bin': { why: 'list', every: 50 * 6e4 }, 'malware.bin': { why: 'malware', every: 5 * 36e5 } };
-const lists = {};
+const LISTS = {
+  'phish.bin': { why: 'list', every: 50 * 6e4 }, 'malware.bin': { why: 'malware', every: 5 * 36e5 },
+  'exempt.bin': { base: 'https://raw.githubusercontent.com/Sebsauber/schild/exempt/', every: 20 * 36e5 },
+};
+const lists = {}, src = name => (LISTS[name].base ?? THREATS) + name;
 
 async function load(name) {
   if (!lists[name]) {
-    const r = await (await caches.open('schild-threats')).match(THREATS + name).catch(() => null);
+    const r = await (await caches.open('schild-threats')).match(src(name)).catch(() => null);
     lists[name] = r ? new Uint32Array(await r.arrayBuffer()) : new Uint32Array(0);
   }
   return lists[name];
@@ -132,11 +136,11 @@ async function threats() {
     if (Date.now() - (m[name] ?? 0) < every) continue;
     try {
       // no-cache: the browser asks with the ETag and gets "304 not modified" when nothing changed
-      const r = await fetch(THREATS + name, { cache: 'no-cache', credentials: 'omit' });
+      const r = await fetch(src(name), { cache: 'no-cache', credentials: 'omit' });
       if (!r.ok) continue;
       const buf = await r.arrayBuffer();
       if (buf.byteLength % 8) continue;
-      await cache.put(THREATS + name, new Response(buf));
+      await cache.put(src(name), new Response(buf));
       lists[name] = new Uint32Array(buf);
       m[name] = Date.now();
     } catch {}
@@ -147,7 +151,7 @@ async function threats() {
 async function listed(url) {
   if (!/^https?:/.test(url ?? '')) return null;
   const keys = lookupKeys(url);
-  for (const [name, { why }] of Object.entries(LISTS)) {
+  for (const [name, { why }] of Object.entries(LISTS).filter(([, l]) => l.why)) {
     const l = await load(name);
     if (l.length && keys.some(k => has(l, k))) return why;
   }
@@ -320,7 +324,8 @@ const judge = async (tab, ev) => {
   const h = host(tab.url), [c, { schildFakeOk: ok = [], schildFakeWhy: why = {} }] = await Promise.all([conf(), chrome.storage.session.get(['schildFakeOk', 'schildFakeWhy'])]);
   if (!c.fake || ok.includes(h) || c.allow.includes(site(h))) return;
   await ready();
-  const verdict = pageVerdict(h, ev);
+  const exempt = await load('exempt.bin');
+  const verdict = pageVerdict(h, ev) ?? kitVerdict(h, ev, (s, reg) => has(exempt, `${s}:${reg}`));
   if (!verdict) return;
   await chrome.storage.session.set({ schildFakeWhy: { ...why, [h]: verdict } });
   count(tab.id, 'risk');

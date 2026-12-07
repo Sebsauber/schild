@@ -189,6 +189,7 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
         icons: [...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(l => hostOf(l.href)),
         logos: logos.map(i => hostOf(i.currentSrc || i.src)),
         posts: [...document.forms].map(f => hostOf(f.getAttribute('action') ?? '')).filter(Boolean),
+        kit: globalThis.schildKit?.dom() ?? null,
       }).catch(() => {});
     };
     const watch = new MutationObserver(() => { clearTimeout(watch.t); watch.t = setTimeout(look, 400); });

@@ -1,0 +1,50 @@
+name: exempt
+
+# Every night: the next slice of real sites, checked for the phishing kit signs they show for honest reasons.
+# The lists only grow; they live on the orphan branch "exempt" (one commit, force-pushed).
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: Sites in this run
+        default: '12000'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: exempt
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Previous lists
+        run: |
+          mkdir -p out
+          if git ls-remote --exit-code origin refs/heads/exempt > /dev/null; then
+            git fetch --depth=1 origin exempt
+            git archive FETCH_HEAD | tar -x -C out
+          fi
+      - run: node tools/exempt.mjs out "${{ inputs.sites || '12000' }}" 12
+      - name: Publish
+        working-directory: out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b exempt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Exception lists $(date -u +%FT%TZ)"
+          git push -fq "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:exempt

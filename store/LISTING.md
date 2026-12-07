@@ -154,7 +154,7 @@ Schild protects the user while browsing: it blocks ads, trackers, cookie banners
 | management (optional) | Requested only when the user clicks "Turn off other blockers": lists other active ad blockers and turns off the ones the user selects. |
 | Host permissions (<all_urls>) | Blocking ads, trackers, pop-ups and malicious sites has to work on every website the user visits. |
 
-**Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket. Die stündlichen Listen `phish.bin` und `malware.bin` sind reine Daten, Prüfsummen von Adressen, kein ausführbarer Code.)
+**Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket. Die stündlichen Listen `phish.bin` und `malware.bin` und die tägliche Ausnahmeliste `exempt.bin` sind reine Daten, Prüfsummen von Adressen, kein ausführbarer Code.)
 
 **Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` und der stündliche Abruf der Adresslisten schicken nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen. Der Abgleich mit besuchten Seiten passiert nur lokal.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
 

@@ -1,0 +1,121 @@
+// Daily crawl of real sites for the exception lists (branch "exempt"): which long established sites show a phishing
+// kit sign (src/app/signals.js) for honest reasons. On such a site that sign never counts.
+//   exempt.json - per sign the sites that showed it, with the day first seen; grows with every run
+//   exempt.bin  - "sign:site" as sorted hash pairs, minus every site that turned up on a phishing list
+//   meta.json   - counts and where the crawl stands
+// Each run takes the next slice of the Tranco list past the top 100 000 (those count as known as a whole already),
+// opens each home page and its login page, and reads the page and its script files. Shared hosts never get in:
+// anyone can open a page on github.io or weebly.
+// Run: node tools/exempt.mjs [out dir] [sites] [parallel]
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { SHARED, hosted, setData } from '../src/app/twin.js';
+import { pack } from '../src/app/threats.js';
+import '../src/app/signals.js';
+
+const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
+const [out = at('.cache/exempt'), count = '12000', parallel = '10'] = process.argv.slice(2);
+const cache = at('.cache/exempt-src');
+for (const d of [out, cache]) mkdirSync(d, { recursive: true });
+const KIT = readFileSync(at('src/app/signals.js'), 'utf8'), { scan } = globalThis.schildKit;
+const PAST = 100000, day = Math.floor(Date.now() / 864e5);
+
+const d = JSON.parse(readFileSync(at('src/app/data/brands.json'), 'utf8'));
+const k = readFileSync(at('src/app/data/known.bin'));
+const D = setData({ ...d, known: new Uint32Array(k.buffer, k.byteOffset, k.length / 4) });
+
+const fetchTo = async (url, file) => {
+  const r = await fetch(url, { headers: { 'user-agent': 'schild-exempt (+https://github.com/Sebsauber/schild)' } });
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  writeFileSync(`${cache}/${file}`, Buffer.from(await r.arrayBuffer()));
+  return `${cache}/${file}`;
+};
+const lines = t => t.split('\n').map(s => s.trim()).filter(s => s && !/^[!#]/.test(s));
+const hostOf = u => { try { return new URL(/^[a-z]+:\/\//i.test(u) ? u : `http://${u}`).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
+const regOf = h => h && !/^[\d.]+$/.test(h) ? D.registrable(h) : null;
+// a site where anyone can put a page, or not a site at all
+const open = reg => !reg || SHARED.has(reg) || hosted(reg) || D.free.has(reg.slice(reg.indexOf('.') + 1)) || hosted(reg.slice(reg.indexOf('.') + 1));
+
+// Tranco, unpacked by unzip (Linux) or the bsdtar in Windows
+const zip = await fetchTo('https://tranco-list.eu/top-1m.csv.zip', 'tranco.zip');
+if (process.platform === 'win32') execFileSync(`${process.env.SystemRoot}/System32/tar.exe`, ['-xf', zip, '-C', cache]);
+else execFileSync('unzip', ['-oq', zip, '-d', cache]);
+const tranco = readFileSync(`${cache}/top-1m.csv`, 'utf8').split('\n').map(l => l.split(',')[1]?.trim().toLowerCase()).filter(Boolean).slice(PAST);
+
+// phishing lists: a site on one never gets an exception, whatever it showed
+const phish = new Set();
+for (const url of ['https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt', 'https://openphish.com/feed.txt',
+  'https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt']) {
+  try { for (const l of lines(readFileSync(await fetchTo(url, 'phish.txt'), 'utf8'))) { const r = regOf(hostOf(l)); if (r) phish.add(r); } } catch (e) { console.log(e.message); }
+}
+
+const statePath = `${out}/exempt.json`;
+const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : { cursor: 0, checked: 0, signs: {} };
+const start = state.cursor % tranco.length, slice = [];
+for (let i = 0; i < +count; i++) slice.push(tranco[(start + i) % tranco.length]);
+
+const LOGIN = /\b(log\s?in|sign\s?in|anmelden|einloggen|login|my\s?account|mein\s?konto|connexion|se connecter|iniciar sesi[oó]n|accedi|inloggen|zaloguj|entrar|giriş|войти|ログイン|登录|로그인)\b/i;
+const browser = await chromium.launch();
+const visit = async (ctx, url) => {
+  const p = await ctx.newPage(), bodies = [], signs = new Set();
+  p.on('response', r => { if (r.request().resourceType() === 'script' && bodies.length < 30) bodies.push(r.text().then(t => t.slice(0, 3e6), () => '')); });
+  let ok = true;
+  try { await p.goto(url, { waitUntil: 'load', timeout: 20000 }); } catch { ok = !p.url().startsWith('chrome-error:') && p.url() !== 'about:blank'; }
+  let r = null;
+  if (ok) {
+    await p.waitForTimeout(1500);
+    await p.evaluate(KIT).catch(() => {});
+    r = await p.evaluate(re => {
+      const k = globalThis.schildKit?.dom();
+      const a = [...document.links].find(l => new RegExp(re, 'i').test(`${l.textContent} ${l.getAttribute('aria-label') ?? ''}`) && /^https?:$/.test(l.protocol));
+      return k && { ...k, login: a?.href ?? '' };
+    }, LOGIN.source).catch(() => null);
+  }
+  for (const s of r?.signs ?? []) signs.add(s);
+  for (const t of await Promise.all(bodies)) for (const s of scan(t)) signs.add(s);
+  const final = p.url();
+  await p.close().catch(() => {});
+  return { ok: !!r, signs, login: r?.login ?? '', final };
+};
+
+let done = 0, reached = 0, found = 0;
+const queue = [...slice];
+await Promise.all(Array.from({ length: +parallel }, async () => {
+  for (let site; (site = queue.shift());) {
+    const reg = regOf(site);
+    if (open(reg) || phish.has(reg)) { done++; continue; }
+    const ctx = await browser.newContext({ acceptDownloads: false, ignoreHTTPSErrors: false });
+    ctx.setDefaultTimeout(20000);
+    try {
+      let v = await visit(ctx, `https://${site}/`);
+      if (!v.ok) v = await visit(ctx, `http://${site}/`);
+      // only what the site itself serves: a redirect elsewhere (a parked or sold domain) proves nothing for it
+      if (v.ok && regOf(hostOf(v.final)) === reg) {
+        reached++;
+        const signs = new Set(v.signs);
+        if (v.login && regOf(hostOf(v.login)) === reg && v.login !== v.final) {
+          const w = await visit(ctx, v.login);
+          if (w.ok && regOf(hostOf(w.final)) === reg) for (const s of w.signs) signs.add(s);
+        }
+        for (const s of signs) { (state.signs[s] ??= {})[reg] ??= day; found++; }
+      }
+    } catch {}
+    await ctx.close().catch(() => {});
+    if (++done % 500 === 0) console.log(done, 'von', slice.length, 'erreicht', reached, 'Merkmale', found);
+  }
+}));
+await browser.close();
+
+state.cursor = (start + slice.length) % tranco.length;
+state.checked += reached;
+// once on a phishing list, out for good
+for (const sites of Object.values(state.signs)) for (const r of Object.keys(sites)) if (phish.has(r)) delete sites[r];
+writeFileSync(statePath, JSON.stringify(state));
+const keys = Object.entries(state.signs).flatMap(([s, sites]) => Object.keys(sites).map(r => `${s}:${r}`));
+writeFileSync(`${out}/exempt.bin`, pack(keys));
+const meta = { built: new Date().toISOString(), cursor: state.cursor, checked: state.checked, run: { sites: slice.length, reached },
+  signs: Object.fromEntries(Object.entries(state.signs).map(([s, sites]) => [s, Object.keys(sites).length])) };
+writeFileSync(`${out}/meta.json`, JSON.stringify(meta, null, 1));
+console.log(JSON.stringify(meta));

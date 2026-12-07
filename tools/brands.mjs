@@ -168,11 +168,23 @@ const known = ranked.filter(reg => {
 });
 const hashes = Uint32Array.from(new Set(known.map(fnv))).sort();
 
+// hosters: established domains that hand out subdomains to anyone (000webhostapp.com, tw1.ru, mybluehost.me ...), found by
+// the feeds themselves: three or more different phishing subdomains under one established domain. Their subdomains count
+// as sites of their own, so the parent being established says nothing about them. Brands' own domains stay out.
+// The list only grows: a domain that once handed out subdomains to crooks does not become careful by itself.
+const knownSet = new Set(known), ownDomains = new Set(setData(data).targets.flatMap(b => [...b.own])), subs = new Map();
+for (const h of phishHosts) {
+  const reg = registrable(h);
+  if (reg && reg !== h && knownSet.has(reg) && !ownDomains.has(reg) && !real.has(reg)) (subs.get(reg) ?? subs.set(reg, new Set()).get(reg)).add(h);
+}
+const before = existsSync(at('src/app/data/brands.json')) ? JSON.parse(readFileSync(at('src/app/data/brands.json'), 'utf8')).hosts ?? [] : [];
+const hosts = [...new Set([...before, ...[...subs].filter(([, s]) => s.size >= 3).map(([r]) => r)])].filter(r => !ownDomains.has(r) && !real.has(r)).sort();
+
 mkdirSync(at('src/app/data'), { recursive: true });
-writeFileSync(at('src/app/data/brands.json'), JSON.stringify({ updated: new Date().toISOString().slice(0, 10), psl, targets, look, common: commonWords, real: data.real }));
+writeFileSync(at('src/app/data/brands.json'), JSON.stringify({ updated: new Date().toISOString().slice(0, 10), psl, targets, look, common: commonWords, real: data.real, hosts }));
 writeFileSync(`${cache}/review.txt`, unproven.join('\n') + '\n');
 writeFileSync(at('src/app/data/known.bin'), Buffer.from(hashes.buffer));
-console.log(`targets ${targets.length} (curated ${CURATED.length}, from phishing feeds ${auto.length}), lookalike names ${look.length}, known ${hashes.length}, dropped ${dropped.length}`);
+console.log(`targets ${targets.length} (curated ${CURATED.length}, from phishing feeds ${auto.length}), lookalike names ${look.length}, known ${hashes.length}, dropped ${dropped.length}, hosters ${hosts.length}`);
 console.log('top new targets:', auto.slice(0, 40).map(([l, n]) => `${l}:${n}`).join(' '));
 console.log('dropped:', dropped.slice(0, 40).join(', '));
 console.log(`looks fake, is real: ${real.size} (${manual.length} by hand, ${real.size - manual.length} proven by certificate), unproven ${unproven.length}`);

@@ -155,5 +155,9 @@
  "fakeTextMalware": "This address hands out malware. Shield stopped it from opening.",
  "badTitle": "Dangerous download held",
  "badWhy": "The address this file comes from is on a current list of malware or scam addresses. Delete it unless you are completely sure.",
- "fakeWhy_malware": "Reason: the address is on the URLhaus (abuse.ch) list of addresses that are serving malware right now."
+ "fakeWhy_malware": "Reason: the address is on the URLhaus (abuse.ch) list of addresses that are serving malware right now.",
+ "fakeHeadKit": "This page is a phishing kit",
+ "fakeTextKit": "The page asks for secret data and is built the way only scam pages are. Do not enter anything here.",
+ "fakeKit_exfil": "It sends what you type straight to a chat bot (Telegram or Discord). Real sign-in pages do not do that.",
+ "fakeKit_mail": "It already knows your e-mail address from the link you came by. Scammers tailor pages to their victim this way."
 }

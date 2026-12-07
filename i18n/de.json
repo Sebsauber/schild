@@ -155,5 +155,9 @@
  "fakeTextMalware": "Von dieser Adresse wird Schadsoftware verteilt. Schild hat das Öffnen gestoppt.",
  "badTitle": "Gefährlicher Download angehalten",
  "badWhy": "Die Adresse, von der diese Datei kommt, steht auf einer aktuellen Liste von Schadsoftware- oder Betrugsadressen. Lösche sie, wenn du nicht ganz sicher bist.",
- "fakeWhy_malware": "Grund: Die Adresse steht auf der Liste von URLhaus (abuse.ch) mit Adressen, die gerade Schadsoftware ausliefern."
+ "fakeWhy_malware": "Grund: Die Adresse steht auf der Liste von URLhaus (abuse.ch) mit Adressen, die gerade Schadsoftware ausliefern.",
+ "fakeHeadKit": "Diese Seite ist ein Phishing-Baukasten",
+ "fakeTextKit": "Die Seite fragt nach geheimen Daten und ist so gebaut, wie es nur Betrugsseiten tun. Gib hier nichts ein.",
+ "fakeKit_exfil": "Was du eingibst, schickt sie direkt an einen Chat-Bot (Telegram oder Discord). Echte Anmeldeseiten tun das nicht.",
+ "fakeKit_mail": "Sie kennt deine E-Mail-Adresse schon aus dem Link, mit dem du gekommen bist. So passen Betrüger die Seite an ihr Opfer an."
 }

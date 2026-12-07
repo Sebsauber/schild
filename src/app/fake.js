@@ -11,7 +11,7 @@ const [{ schildFakeWhy: seen = {} }] = await Promise.all([chrome.storage.session
 const hit = seen[host] ?? twin(host) ?? { name: '?', home: '', why: 'look' };
 const shown = unicodeHost(host);
 
-const own = { seed: 'Seed', list: 'List', malware: 'Malware' }[hit.why];
+const own = { seed: 'Seed', list: 'List', malware: 'Malware', kit: 'Kit' }[hit.why];
 $('head').textContent = own ? t(`fakeHead${own}`) : t('fakeHead', hit.name);
 $('text').textContent = own ? t(`fakeText${own}`) : hit.why === 'page' ? t('fakeTextPage', hit.name, hit.home) : t('fakeText', hit.name, hit.home);
 $('addr').append(...shown.split('').map(ch => /[^\x00-\x7f]/.test(ch) ? Object.assign(document.createElement('b'), { textContent: ch, className: 'odd' }) : ch));
@@ -19,7 +19,7 @@ if (shown !== host) $('addr').append(document.createElement('br'), host);
 if (hit.signs) {
   const sign = s => {
     const [k, v = ''] = s.split(/:(.*)/);
-    return k === 'ask' ? t(`fakeAsk_${v}`) : ['free', 'tld', 'post'].includes(k) ? t(`fakeSign_${k}`, v) : t(`fakeSign_${k}`, hit.name);
+    return k === 'ask' ? t(`fakeAsk_${v}`) : k === 'kit' ? t(`fakeKit_${v}`) : ['free', 'tld', 'post'].includes(k) ? t(`fakeSign_${k}`, v) : t(`fakeSign_${k}`, hit.name);
   };
   $('reason').replaceChildren(t('fakeWhyHead'), Object.assign(document.createElement('ul'), {}));
   $('reason').lastChild.append(...hit.signs.map(s => Object.assign(document.createElement('li'), { textContent: sign(s) })));
