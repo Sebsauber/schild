@@ -1,4 +1,4 @@
-// Fresh lists of known phishing and malware addresses, built every hour from public feeds (tools/threats.mjs).
+// Fresh lists of known phishing and malware addresses, built from public feeds (tools/threats.mjs).
 // They travel as sorted pairs of 32 bit FNV hashes, so the check runs on this computer and no address leaves it.
 import { fnv } from './twin.js';
 
@@ -15,8 +15,8 @@ export function entryKey(raw, byPath) {
   const host = clean(u.hostname);
   if (!host) return null;
   if (!byPath) return isIp(host) && u.port ? `${host}:${u.port}` : host;
-  const s = segments(u.pathname);
-  return s.length ? `${host}/${s.join('/')}${query(u)}` : null;
+  const s = segments(u.pathname), q = query(u);
+  return s.length || q ? `${host}/${s.join('/')}${q}` : null;
 }
 
 // Keys a visited address matches: host with and without port, the parent domains, host plus each leading part
@@ -28,7 +28,7 @@ export function lookupKeys(url) {
   else { const l = host.split('.'); for (let i = 0; i < l.length - 1; i++) keys.push(l.slice(i).join('.')); }
   const s = segments(u.pathname);
   for (let i = 1; i <= s.length; i++) keys.push(`${host}/${s.slice(0, i).join('/')}`);
-  if (s.length && query(u)) keys.push(`${host}/${s.join('/')}${query(u)}`);
+  if (query(u)) keys.push(`${host}/${s.join('/')}${query(u)}`);
   return keys;
 }
 

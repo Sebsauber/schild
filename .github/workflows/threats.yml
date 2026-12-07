@@ -1,10 +1,10 @@
 name: threats
 
-# Every hour: fresh phishing and malware lists for the extension, as hash files on the orphan branch "threats".
+# Every 15 minutes: fresh phishing and malware lists for the extension, as hash files on the orphan branch "threats".
 # The branch holds one commit only (force-pushed), so it never grows.
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '2,17,32,47 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # the Tranco list (established sites, reported only by path) is fetched once a day
+      - uses: actions/cache@v4
+        with:
+          path: .cache/tranco/top-1m.csv
+          key: tranco-${{ steps.day.outputs.d }}
       - name: Previous lists
         run: |
           mkdir -p out

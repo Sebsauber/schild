@@ -38,10 +38,11 @@ for (const raw of readFileSync(await get('https://publicsuffix.org/list/public_s
 }
 const registrable = makeRegistrable(psl);
 
-// phishing feeds: Phishing.Database (active domains) and OpenPhish (current URLs)
+// phishing feeds: Phishing.Database (active domains), the CERT Polska warning list and OpenPhish (current URLs)
 const lines = p => readFileSync(p, 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
 const phishHosts = new Set([
   ...lines(await get('https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt', 'pdb.txt')),
+  ...lines(await get('https://hole.cert.pl/domains/v2/domains.txt', 'certpl.txt')),
   ...lines(await get('https://openphish.com/feed.txt', 'openphish.txt')).map(u => { try { return new URL(u).hostname; } catch { return ''; } }),
 ].filter(Boolean).map(h => unicodeHost(h.toLowerCase().replace(/^www\./, ''))));
 

@@ -110,12 +110,14 @@ async function blocked(tab, url) {
   if (c.hint) chrome.tabs.sendMessage(tab, { what: 'schild:toast', url }, { frameId: 0 }).catch(() => {});
 }
 
-// Hourly lists of reported phishing and malware addresses (tools/threats.mjs builds them on the branch "threats").
+// Lists of reported phishing and malware addresses (tools/threats.mjs builds them on the branch "threats"): the large
+// phishing list twice a day, the small fresh list with what turned up since every 15 minutes, malware every six hours.
 // Only hashes come down; the check runs here and sends nothing about the pages you visit.
 // exempt.bin (branch "exempt", tools/exempt.mjs, daily) names the real sites that show a phishing kit sign for honest reasons.
 const THREATS = 'https://raw.githubusercontent.com/Sebsauber/schild/threats/';
 const LISTS = {
-  'phish.bin': { why: 'list', every: 50 * 6e4 }, 'malware.bin': { why: 'malware', every: 5 * 36e5 },
+  'phish.bin': { why: 'list', every: 10 * 36e5 }, 'fresh.bin': { why: 'list', every: 14 * 6e4 },
+  'malware.bin': { why: 'malware', every: 5 * 36e5 },
   'exempt.bin': { base: 'https://raw.githubusercontent.com/Sebsauber/schild/exempt/', every: 20 * 36e5 },
 };
 const lists = {}, src = name => (LISTS[name].base ?? THREATS) + name;
@@ -241,7 +243,8 @@ async function feed(force) {
 
 async function daily() {
   if (!await chrome.alarms.get('schild:feed')) chrome.alarms.create('schild:feed', { periodInMinutes: 360 });
-  if (!await chrome.alarms.get('schild:threats')) chrome.alarms.create('schild:threats', { periodInMinutes: 60 });
+  // create() replaces an alarm of the same name, so installs from before 1.5.0 move from hourly to 15 minutes
+  if ((await chrome.alarms.get('schild:threats'))?.periodInMinutes !== 15) chrome.alarms.create('schild:threats', { periodInMinutes: 15 });
   feed();
   threats();
 }
