@@ -2,7 +2,10 @@
   const site = h => h.replace(/^www\./, '').split('.').slice(/\.(com?|org|net|gov|edu|ac|ne|or)\.[a-z]{2}$/.test(h) ? -3 : -2).join('.');
   const anc = location.ancestorOrigins ?? [];
   const home = site(new URL(anc[anc.length - 1] ?? location.href).hostname);
-  const send = (what, url) => chrome.runtime.sendMessage({ what: `schild:${what}`, url }).catch(() => {});
+  // After Schild is updated or reloaded, this copy keeps running in tabs that were open, but can no longer reach the
+  // extension: chrome.runtime.id is gone and sendMessage throws at once ("Extension context invalidated"). It goes quiet then.
+  const post = m => { if (!chrome.runtime?.id) return; try { chrome.runtime.sendMessage(m).catch(() => {}); } catch {} };
+  const send = (what, url) => post({ what: `schild:${what}`, url });
   const make = (tag, textContent = '', props) => Object.assign(document.createElement(tag), { textContent }, props);
   const CSS = `div{display:flex;align-items:center;gap:2px;min-height:48px;box-sizing:border-box;padding:4px 6px 4px 16px;border-radius:14px;
 background:#2d3130;color:#eef1ef;font:500 14px/20px system-ui,sans-serif;box-shadow:0 4px 14px #0005;
@@ -169,6 +172,7 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
       .replace(/\b(google\s?play|play\s?store|app\s?store|microsoft\s?store|appgallery|galaxy\s?store)\b/gi, '');
     let sent = '';
     const look = () => {
+      if (!chrome.runtime?.id) return watch.disconnect();
       // the site's own WordPress admin login ("Log In ‹ Spotify Japan ‹ WordPress") names the site, not a disguise
       if (/\/wp-login\.php$/.test(location.pathname) && document.querySelector('form#loginform')) return;
       // so does a firm's own Exchange server (Outlook on the web), when the form goes back to that server
@@ -180,7 +184,7 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
       const limit = field ? field.getBoundingClientRect().bottom + scrollY + 40 : Infinity;
       const logos = [...document.images].filter(i => Math.max(i.width, i.naturalWidth) >= 32 && i.getBoundingClientRect().top + scrollY < limit).slice(0, 20);
       const text = sel => [...document.querySelectorAll(sel)].slice(0, 40).map(e => (e.textContent || e.value || '').trim()).filter(Boolean).join(' | ');
-      chrome.runtime.sendMessage({
+      post({
         what: 'schild:page', asks,
         title: strip(document.title).slice(0, 300),
         site: document.querySelector('meta[property="og:site_name"],meta[name="application-name"]')?.content?.slice(0, 200) ?? '',
@@ -190,7 +194,7 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
         logos: logos.map(i => hostOf(i.currentSrc || i.src)),
         posts: [...document.forms].map(f => hostOf(f.getAttribute('action') ?? '')).filter(Boolean),
         kit: globalThis.schildKit?.dom() ?? null,
-      }).catch(() => {});
+      });
     };
     const watch = new MutationObserver(() => { clearTimeout(watch.t); watch.t = setTimeout(look, 400); });
     addEventListener('DOMContentLoaded', () => { look(); watch.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => watch.disconnect(), 20000); });
