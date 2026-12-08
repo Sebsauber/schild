@@ -19,9 +19,12 @@ const paint = () => {
   $('state').textContent = t(!web ? 'nothing' : off ? 'paused' : 'protected');
 };
 
+let counts = {};
 const render = async fresh => {
   const matched = fresh === true && web ? await chrome.declarativeNetRequest.getMatchedRules({}).then(r => r.rulesMatchedInfo, () => null) : null;
   const { tab: now, days } = await chrome.runtime.sendMessage({ what: 'schild:stats', tab: tab.id, matched });
+  counts = Object.fromEntries(['ads', 'pop', 'risk', 'cookies', 'links'].map(k => [k, now[k] ?? 0]));
+  preview();
   for (const k of ['ads', 'pop', 'risk']) $(k).textContent = fmt(now[k]);
   const extra = [['cookies', 'cookies'], ['links', 'links']].filter(([k]) => now[k] > 0);
   $('extra').hidden = !extra.length;
@@ -76,11 +79,15 @@ const icon = name => {
   return s;
 };
 const panel = $('dnspanel'), row = $('dnsrow');
-const open = (show, animate) => {
+const VIEWS = { dns: [panel, row], report: [$('reportpanel'), $('reportrow')] };
+const open = (view, show, animate) => {
   const swap = () => {
-    panel.hidden = !show;
-    row.ariaExpanded = show;
-    document.body.classList.toggle('dnsview', show);
+    for (const [name, [p, r]] of Object.entries(VIEWS)) {
+      const on = show && name === view;
+      p.hidden = !on;
+      r.ariaExpanded = on;
+      document.body.classList.toggle(`${name}view`, on);
+    }
     // release the held height only once the overview is back, or the window shrinks for a frame and jumps
     if (!show) document.body.style.minHeight = '';
   };
@@ -128,7 +135,7 @@ const dnsPanel = fresh => {
             watch();
           },
         }, icon('download'), t('dnsSetupBtn')),
-        h('button', { className: 'btn flat', textContent: t('dnsLater'), onclick: () => (save({ dnsLater: true }), open(false, true)) }),
+        h('button', { className: 'btn flat', textContent: t('dnsLater'), onclick: () => (save({ dnsLater: true }), open('dns', false, true)) }),
       ),
     );
   }
@@ -144,17 +151,105 @@ const dnsPanel = fresh => {
 };
 
 label();
-row.onclick = () => open(panel.hidden, true);
+row.onclick = () => open('dns', panel.hidden, true);
+// the warning page asks for the report form directly when its "warning wrong?" link was used
+const { schildReportOpen: wanted } = await chrome.storage.session.get('schildReportOpen');
 (async () => {
 if (!await windows()) {
-  row.onclick = () => (panel.replaceChildren(h('p', { textContent: t('dnsNoWin') })), open(panel.hidden, true));
+  row.onclick = () => (panel.replaceChildren(h('p', { textContent: t('dnsNoWin') })), open('dns', panel.hidden, true));
 } else {
   helper = await ask({});
   if (helper && (helper.url ?? '') !== c.dns) save({ dns: c.dns = helper.url ?? '' }).then(label);
   dnsPanel();
-  if (!helper && !c.dnsLater) open(true);
+  if (!helper && !c.dnsLater && !wanted) open('dns', true);
 }
 })();
+
+// problem reports: nothing leaves the browser until the user presses send, and only the lines they ticked
+const INBOX = 'https://shield-report.pages.dev/api/report';
+const form = $('reportpanel');
+const warnPage = chrome.runtime.getURL('app/fake.html');
+const warned = tab.url?.startsWith(warnPage) ? (() => { try { return new URL(decodeURIComponent(tab.url.slice(tab.url.indexOf('#') + 1))); } catch { return null; } })() : null;
+const page = warned ?? (web ? new URL(tab.url) : null);
+const where = page ? page.hostname : '';
+const whereFull = page ? page.origin + page.pathname : '';
+const { schildFakeWhy: seen = {} } = warned ? await chrome.storage.session.get('schildFakeWhy') : {};
+const verdict = seen[where.replace(/^www\./, '')] ?? seen[where];
+const platform = await chrome.runtime.getPlatformInfo().catch(() => ({}));
+
+$('rhostlabel').append(t('reportHost'), ' ', h('b', { textContent: where.replace(/^www\./, '') }));
+// the German policy is the binding one; everyone else gets the English version of the same text
+if (!chrome.i18n.getUILanguage().startsWith('de')) $('rprivacy').href = 'https://sebsauber.github.io/schild/privacy.html#reports';
+if (!where) {
+  $('rhost').checked = $('rurl').checked = false;
+  $('rhostrow').hidden = $('rurlrow').hidden = true;
+}
+const payload = async () => {
+  const now = await conf(), p = { text: $('rtext').value.trim(), lang: chrome.i18n.getUILanguage() };
+  if ($('rhost').checked && where) p.host = where;
+  if ($('rurl').checked && p.host) p.url = whereFull;
+  if ($('rstats').checked) p.stats = { ...counts, ...(warned ? { warning: true, why: verdict?.why ?? 'address', ...(verdict?.signs ? { signs: verdict.signs.join(',') } : {}) } : {}) };
+  if ($('rtech').checked) p.tech = { shield: VERSION, chrome: navigator.userAgentData?.brands.find(b => /Chrom/.test(b.brand))?.version ?? '', os: platform.os ?? '' };
+  // switches only: the allow and trust lists name sites the user visits, so they never go along
+  if ($('rset').checked) p.settings = {
+    guard: now.guard, downloads: now.downloads, toast: now.toast, fake: now.fake, shop: now.shop, feed: now.feed, notif: now.notif,
+    dns: now.dns ? DNS.find(d => d.url === now.dns)?.name ?? 'own' : 'off', paused: !!where && now.allow.includes(site(host(`https://${where}`))),
+  };
+  const mail = $('rmail').value.trim();
+  if (mail) p.contact = mail;
+  // a separate, unticked consent: without it the AI-assisted daily review never sees the report
+  if ($('rai').checked) p.ai = true;
+  return p;
+};
+const say = (text, bad) => Object.assign($('rstatus'), { hidden: !text, textContent: text, className: bad ? 'bad' : '' });
+// the preview shows exactly the bytes the send button would post
+const preview = async () => $('rpreview').textContent = JSON.stringify(await payload(), null, 2);
+const sync = async () => {
+  $('rurl').disabled = !$('rhost').checked;
+  if (!$('rhost').checked) $('rurl').checked = false;
+  await preview();
+  const ticks = Object.fromEntries(['rhost', 'rurl', 'rstats', 'rtech', 'rset', 'rai'].map(id => [id, $(id).checked]));
+  chrome.storage.session.set({ schildReportDraft: { where, text: $('rtext').value, mail: $('rmail').value, ticks } });
+};
+const { schildReportDraft: draft } = await chrome.storage.session.get('schildReportDraft');
+if (draft?.where === where) {
+  $('rtext').value = draft.text;
+  $('rmail').value = draft.mail;
+  for (const [id, on] of Object.entries(draft.ticks)) if (where || !['rhost', 'rurl'].includes(id)) $(id).checked = on;
+}
+form.oninput = form.onchange = () => sync();
+form.onsubmit = async e => {
+  e.preventDefault();
+  const p = await payload();
+  if (p.text.length < 3) return (say(t('reportShort'), true), $('rtext').focus());
+  if (p.contact && !$('rmail').checkValidity()) return (say(t('reportMailBad'), true), $('rmail').focus());
+  $('rsend').disabled = true;
+  say(t('reportSending'));
+  try {
+    const r = await fetch(INBOX, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(r.status === 429 ? 'reportBusy' : 'reportFail');
+    $('rtext').value = $('rmail').value = '';
+    await chrome.storage.session.remove('schildReportDraft');
+    await preview();
+    say(t('reportThanks', j.id));
+  } catch (err) {
+    say(t(err.message === 'reportBusy' ? 'reportBusy' : 'reportFail'), true);
+  }
+  $('rsend').disabled = false;
+};
+$('reportrow').onclick = () => {
+  say('');
+  open('report', form.hidden, true);
+  if (!form.hidden) $('rtext').focus();
+};
+if (wanted) chrome.storage.session.remove('schildReportOpen');
+if (wanted && warned) {
+  if (!$('rtext').value) $('rtext').value = t('reportFakeText');
+  open('report', true);
+  $('rtext').focus();
+}
+sync();
 
 const fit = () => {
   document.body.classList.remove('tight');
@@ -165,6 +260,7 @@ new ResizeObserver(fit).observe(document.body);
 paint();
 render(true);
 updates();
-chrome.storage.session.onChanged.addListener(() => render());
+// the report draft lives in session storage too, so typing must not count as new blocking numbers
+chrome.storage.session.onChanged.addListener(ch => Object.keys(ch).some(k => !k.startsWith('schildReport')) && render());
 chrome.tabs.onUpdated.addListener((id, { status }) => id === tab.id && status === 'complete' && render(true));
 chrome.storage.local.onChanged.addListener(ch => ch.schildUpdate && updates());

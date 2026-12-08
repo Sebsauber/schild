@@ -34,5 +34,26 @@
   <label><svg class="i"><use href="icons.svg#download"/></svg><span data-t="downloads"></span><input type="checkbox" class="switch" data-key="downloads"></label>
   <label><svg class="i"><use href="icons.svg#shield"/></svg><span data-t="sumSet"></span><input type="checkbox" class="switch" data-key="toast"></label>
   <button id="dnsrow" aria-expanded="false" aria-controls="dnspanel"><svg class="i"><use href="icons.svg#dns"/></svg><span>DNS<small id="dns"></small></span><svg class="i chev"><use href="icons.svg#chevron_right"/></svg></button>
+  <button id="reportrow" aria-expanded="false" aria-controls="reportpanel"><svg class="i"><use href="icons.svg#feedback"/></svg><span data-t="report"><small data-t="reportSub"></small></span><svg class="i chev"><use href="icons.svg#chevron_right"/></svg></button>
 </div>
 <div id="dnspanel" hidden></div>
+<form id="reportpanel" hidden novalidate>
+  <textarea id="rtext" rows="3" maxlength="2000" data-ph="reportPlaceholder"></textarea>
+  <small data-t="reportPrivate"></small>
+  <fieldset>
+    <legend data-t="reportWith"></legend>
+    <label id="rhostrow"><input type="checkbox" id="rhost" checked><span id="rhostlabel"></span></label>
+    <label id="rurlrow"><input type="checkbox" id="rurl"><span data-t="reportUrl"></span></label>
+    <label><input type="checkbox" id="rstats" checked><span data-t="reportStats"></span></label>
+    <label><input type="checkbox" id="rtech" checked><span data-t="reportTech"></span></label>
+    <label><input type="checkbox" id="rset" checked><span data-t="reportSettings"></span></label>
+  </fieldset>
+  <input type="email" id="rmail" maxlength="254" autocomplete="email" data-ph="reportMail">
+  <label class="consent"><input type="checkbox" id="rai"><span data-t="reportAi"></span></label>
+  <details><summary data-t="reportPreview"></summary><pre id="rpreview"></pre></details>
+  <div class="row">
+    <button class="btn" id="rsend"><svg class="i"><use href="icons.svg#send"/></svg><span data-t="reportSend"></span></button>
+    <a class="btn flat" id="rprivacy" href="https://sebsauber.github.io/schild/datenschutz.html#berichte" target="_blank" data-t="reportPrivacy"></a>
+  </div>
+  <p id="rstatus" role="status" hidden></p>
+</form>

@@ -66,7 +66,7 @@ On request, websites can no longer ask to send you notifications.
 
 YOUR PRIVACY
 
-Shield collects no data and sends nothing to us. Counters and settings stay in your browser. There is no account and no tracking. Once a day Shield fetches a small file of security alerts from its website, so it can warn you with a red dot if your version has a known flaw. You can turn this off in the settings. Every 15 minutes it also loads newly reported scam and malware addresses (as checksums only) and checks pages and downloads against them on your computer; the pages you visit are never sent anywhere. The source code is public on GitHub.
+Shield collects no data and sends nothing to us on its own. Only if you send a report yourself with “Report a problem” does it reach us, with exactly the details you tick. Counters and settings stay in your browser. There is no account and no tracking. Once a day Shield fetches a small file of security alerts from its website, so it can warn you with a red dot if your version has a known flaw. You can turn this off in the settings. Every 15 minutes it also loads newly reported scam and malware addresses (as checksums only) and checks pages and downloads against them on your computer; the pages you visit are never sent anywhere. The source code is public on GitHub.
 
 Developed in Germany. Available in more than 20 languages, and it follows the language of your browser.
 
@@ -118,7 +118,7 @@ Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Mitteilungen schicken
 
 DEINE PRIVATSPHÄRE
 
-Shield sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Shield von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Alle 15 Minuten lädt es außerdem neu gemeldete Betrugs- und Schadsoftware-Adressen (nur als Prüfsummen) und prüft Seiten und Downloads damit auf deinem Rechner; welche Seiten du besuchst, geht nirgendwohin. Der Quellcode ist öffentlich auf GitHub.
+Shield sammelt keine Daten und schickt von sich aus nichts an uns. Nur wenn du selbst über „Problem melden“ eine Meldung abschickst, kommt sie bei uns an, mit genau den Angaben, die du ankreuzt. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Shield von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Alle 15 Minuten lädt es außerdem neu gemeldete Betrugs- und Schadsoftware-Adressen (nur als Prüfsummen) und prüft Seiten und Downloads damit auf deinem Rechner; welche Seiten du besuchst, geht nirgendwohin. Der Quellcode ist öffentlich auf GitHub.
 
 Entwickelt in Deutschland. In über 20 Sprachen verfügbar, Shield richtet sich nach der Sprache deines Browsers.
 
@@ -162,7 +162,7 @@ Shield protects the user while browsing: it blocks ads, trackers, cookie banners
 
 **Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket. Die Adresslisten `phish.bin`, `fresh.bin` (alle 15 Minuten) und `malware.bin` und die tägliche Ausnahmeliste `exempt.bin` sind reine Daten, Prüfsummen von Adressen, kein ausführbarer Code.)
 
-**Datennutzung:** Nichts ankreuzen, Shield erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` und der Abruf der Adresslisten alle 15 Minuten schicken nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen. Der Abgleich mit besuchten Seiten passiert nur lokal.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
+**Datennutzung (seit 1.7.0 neu):** Diese drei ankreuzen, weil „Problem melden“ sie überträgt, wenn der Nutzer selbst sendet und es ankreuzt: **Personenbezogene Daten** (freiwillige E-Mail-Adresse), **Persönliche Kommunikation** (der Text der Meldung), **Webprotokoll** (Name und Pfad der gemeldeten Seite). Alles andere bleibt leer. Die drei Bestätigungen stimmen weiter: kein Verkauf, nur für den einzigen Zweck (Fehler beheben), keine Kreditwürdigkeit. (Die tägliche Abfrage der `update.json` und der Abruf der Adresslisten alle 15 Minuten schicken nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen. Der Abgleich mit besuchten Seiten passiert nur lokal.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
 
 **Datenschutzerklärung:** https://sebsauber.github.io/schild/datenschutz.html
 

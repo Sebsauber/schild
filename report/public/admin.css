@@ -1,0 +1,29 @@
+:root { color-scheme: light dark; --bg: light-dark(#f4fbfa, #0e1514); --card: light-dark(#fff, #1a2120); --line: light-dark(#dae5e3, #2b3432); --muted: light-dark(#3f4948, #bec9c7); --accent: light-dark(#1b6969, #84d4d2); --warn: light-dark(#ba1a1a, #ffb4ab) }
+* { box-sizing: border-box }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: light-dark(#161d1c, #dde4e2) }
+header { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line) }
+h1 { margin: 0 auto 0 0; font-size: 18px }
+nav, #actions { display: flex; gap: 6px }
+button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: inherit; cursor: pointer }
+button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--bg) }
+button.danger { color: var(--warn) }
+main { max-width: 860px; margin: 0 auto; padding: 16px 24px 48px }
+#login { display: grid; gap: 12px; max-width: 420px; margin: 48px auto }
+#login input { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit }
+.error { color: var(--warn) }
+#summary { color: var(--muted) }
+#reports { display: grid; gap: 12px; padding: 0; list-style: none }
+.card { padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card) }
+.card[data-status=fixed], .card[data-status=spam] { opacity: .7 }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; color: var(--muted); font-size: 13px }
+.rid { color: inherit; font-family: ui-monospace, monospace; font-size: 14px }
+.chip { padding: 0 10px; border-radius: 999px; background: var(--line) }
+.card[data-status=new] .chip { background: var(--accent); color: var(--bg) }
+.where { margin: 8px 0 0; font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere }
+.text { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 8px 0; font-size: 13px; color: var(--muted) }
+.facts dd { margin: 0; color: light-dark(#161d1c, #dde4e2) }
+.facts a { color: var(--accent) }
+.note { margin: 0; font-size: 13px; color: var(--muted) }
+.note:empty { display: none }
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px }

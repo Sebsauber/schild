@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shield · Berichte</title>
+<link rel="stylesheet" href="admin.css">
+<script type="module" src="admin.js"></script>
+<body>
+<header>
+  <h1>Shield · Berichte</h1>
+  <nav id="filters" hidden>
+    <button data-f="open" aria-pressed="true">Offen</button>
+    <button data-f="fixed">Erledigt</button>
+    <button data-f="spam">Spam</button>
+    <button data-f="all">Alle</button>
+  </nav>
+  <span id="actions" hidden>
+    <button id="export">Als JSON sichern</button>
+    <button id="logout">Abmelden</button>
+  </span>
+</header>
+<main>
+  <form id="login" hidden>
+    <p>Diese Seite zeigt die Problemberichte aus der Erweiterung. Sie ist nur mit dem Zugangsschlüssel lesbar.</p>
+    <label>Zugangsschlüssel <input id="key" type="password" autocomplete="off" required></label>
+    <button>Öffnen</button>
+    <p id="loginError" class="error" hidden>Schlüssel stimmt nicht.</p>
+  </form>
+  <p id="summary"></p>
+  <ol id="reports"></ol>
+</main>
+<template id="card">
+  <li class="card">
+    <div class="top"><b class="rid"></b><span class="when"></span><span class="chip"></span><span class="lang"></span></div>
+    <p class="where"></p>
+    <p class="text"></p>
+    <dl class="facts"></dl>
+    <p class="note"></p>
+    <div class="buttons">
+      <button data-s="seen">Gesehen</button>
+      <button data-s="fixed">Erledigt</button>
+      <button data-s="spam">Spam</button>
+      <button data-s="new">Wieder offen</button>
+      <button class="danger" data-del>Löschen</button>
+    </div>
+  </li>
+</template>

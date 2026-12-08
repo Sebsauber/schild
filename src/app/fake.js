@@ -30,6 +30,16 @@ $('real').hidden = !hit.home;
 $('real').textContent = t('fakeReal', hit.home);
 $('real').href = `https://www.${hit.home}/`;
 $('back').onclick = () => history.length > 1 ? history.back() : chrome.tabs.getCurrent().then(tab => chrome.tabs.remove(tab.id));
+$('wrong').onclick = async () => {
+  await chrome.storage.session.set({ schildReportOpen: true });
+  try {
+    await chrome.action.openPopup();
+  } catch {
+    // older Chrome or a window without focus: the user opens the menu by hand, the form is one click away there
+    await chrome.storage.session.remove('schildReportOpen');
+    $('wronghint').hidden = false;
+  }
+};
 $('proceed').onclick = async () => {
   await chrome.runtime.sendMessage({ what: 'schild:fakeOk', host });
   location.replace(url);

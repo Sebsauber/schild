@@ -1,7 +1,7 @@
 {
  "name": "__MSG_s_name__",
  "description": "__MSG_s_desc__",
- "version": "1.6.1",
+ "version": "1.7.0",
  "homepage_url": "https://sebsauber.github.io/schild/",
  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6v4sIPo9FjdnNTzf/LYoXCqHrb6qXuyFb/x8k8BVnyGTtTrfsY52YH+xPATdLXAtaTrqjirXOG6sviV6L5fk0/vbKzYWNLZQNfbhJ/crusJb1BnrJqAVlqaX4pDne2gZxdmfxDeo6iFz+1gvUHqMyl3iM/1lUjxWp2O6RxMZRSVzOfRmkElFn6aXsoxHcVPcoawAjzEeysxvJ4WFXWlGJQUXNyXPbtzVsX/QR7poyOetKvyVFTs4IGAG96LDNyMzN+egakML0vP7G+HeWJkDilg0mdLqkGjv9FV+hjqVFL3v8osoiPATAdtoKxAM62k9TNB1cXjhQDgf1kHCQ1zBowIDAQAB",
  "action": {

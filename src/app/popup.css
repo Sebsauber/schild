@@ -64,21 +64,24 @@ h3 small { font-variation-settings: normal }
 .tight #power .i { width: 24px; height: 24px }
 .tight .stats p { padding-block: 6px }
 .tight .list > * { min-height: 40px; padding-block: 2px }
-/* the DNS choice takes the place of the overview, so the window stays the same size */
-.dnsview :is(.hero, h3, .stats, .extra, .list > label) { display: none }
-.dnsview .list { margin-top: 4px }
-.dnsview #dnsrow { border-radius: 20px 20px 4px 4px }
-/* switching views: the DNS row glides to its new place, the rest fades through */
+/* the DNS choice and the report form take the place of the overview, so the window stays the same size */
+.dnsview :is(.hero, h3, .stats, .extra, .list > label, #reportrow) { display: none }
+.reportview :is(.hero, h3, .stats, .extra, .list > label, #dnsrow) { display: none }
+:is(.dnsview, .reportview) .list { margin-top: 4px }
+.dnsview #dnsrow, .reportview #reportrow { border-radius: 20px 20px 4px 4px }
+/* switching views: the row glides to its new place, the rest fades through */
 header { view-transition-name: head }
 #dnsrow { view-transition-name: dnsrow }
 #dnspanel { view-transition-name: dnspanel }
+#reportrow { view-transition-name: reportrow }
+#reportpanel { view-transition-name: reportpanel }
 ::view-transition-group(*) { animation-duration: .32s; animation-timing-function: var(--out) }
 ::view-transition-old(root) { animation: .14s var(--out) both vt-out }
 ::view-transition-new(root) { animation: .24s var(--out) .06s both vt-in }
-::view-transition-new(dnspanel) { animation: .26s var(--out) .08s both vt-drop }
-::view-transition-old(dnspanel) { animation: .12s var(--out) both vt-out }
+::view-transition-new(dnspanel), ::view-transition-new(reportpanel) { animation: .26s var(--out) .08s both vt-drop }
+::view-transition-old(dnspanel), ::view-transition-old(reportpanel) { animation: .12s var(--out) both vt-out }
 /* closing mirrors opening: the panel folds up and away, the overview settles back in */
-.closing::view-transition-old(dnspanel) { animation: .2s var(--out) both vt-lift }
+.closing::view-transition-old(dnspanel), .closing::view-transition-old(reportpanel) { animation: .2s var(--out) both vt-lift }
 .closing::view-transition-old(root) { animation: .16s var(--out) both vt-out }
 .closing::view-transition-new(root) { animation: .3s var(--out) .08s both vt-in }
 @keyframes vt-lift { to { opacity: 0; translate: 0 -10px } }
@@ -87,7 +90,7 @@ header { view-transition-name: head }
 @keyframes vt-drop { from { opacity: 0; translate: 0 -8px } }
 .list > button { text-align: start }
 .chev { transition: rotate .3s var(--spring) }
-#dnsrow[aria-expanded=true] .chev { rotate: 90deg }
+:is(#dnsrow, #reportrow)[aria-expanded=true] .chev { rotate: 90deg }
 .list:has(+ #dnspanel:not([hidden])) > :last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px }
 
 #dnspanel {
@@ -107,3 +110,41 @@ header { view-transition-name: head }
 }
 .dnsgrid label:active { scale: .98 }
 .steps { display: grid; gap: 6px; padding-inline-start: 20px; margin: 0; opacity: .9 }
+
+/* the report form: what happened, then exactly what goes with it, each line ticked by the user */
+#reportpanel {
+  display: grid; gap: 8px; margin-top: 2px; padding: 12px 14px 14px; border-radius: 4px 4px 20px 20px; background: var(--surface-container);
+  @starting-style { opacity: 0; translate: 0 -6px }
+  transition: opacity .2s var(--out), translate .25s var(--out);
+}
+#reportpanel :is(textarea, [type=email]) {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--outline-variant); border-radius: 12px;
+  background: var(--surface); color: var(--on-surface); font: inherit; resize: none; transition: border-color .2s;
+}
+#reportpanel :is(textarea, [type=email]):focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: transparent }
+#reportpanel ::placeholder { color: var(--on-surface-variant); opacity: .8 }
+#reportpanel fieldset { display: grid; gap: 2px; min-width: 0; padding: 0; border: 0 }
+#reportpanel legend { padding: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--primary) }
+#reportpanel :is(fieldset label, .consent) { display: flex; align-items: center; gap: 10px; min-height: 26px; font-size: 13px; line-height: 16px; cursor: pointer }
+#reportpanel fieldset label:has(:disabled) { opacity: .45; cursor: default }
+#reportpanel [type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0 }
+#rhostlabel b { font-weight: 600; overflow-wrap: anywhere }
+#reportpanel details { font-size: 12px; line-height: 16px; color: var(--on-surface-variant) }
+#reportpanel summary { cursor: pointer; width: fit-content }
+#rpreview {
+  max-height: 96px; overflow: auto; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--surface-container-high);
+  color: var(--on-surface); font: 11px/15px ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#reportpanel .row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+#rstatus {
+  padding: 10px 14px; border-radius: 12px; background: var(--secondary-container); color: var(--on-secondary-container);
+  @starting-style { opacity: 0; translate: 0 4px }
+  transition: opacity .2s var(--out), translate .25s var(--out);
+}
+#rstatus.bad { background: var(--error-container); color: var(--on-error-container) }
+/* the preview is the one optional extra: while it is open the form gives up the hint and some text room, so it still fits */
+#reportpanel:has(details[open]) > small { display: none }
+#reportpanel:has(details[open]) textarea { height: 64px }
+#reportpanel details[open] #rpreview { max-height: 64px }
+.reportview:has(details[open]) #reportrow small { display: none }
+#reportpanel:has(details[open]) { gap: 5px; padding-block: 10px 12px }

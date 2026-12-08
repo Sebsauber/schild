@@ -7,3 +7,5 @@ node_modules/
 hochladen/
 schild-1.0.0/
 schild-store-1.0.0/
+report/.secrets.json
+report/.wrangler/

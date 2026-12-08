@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const at = p => fileURLToPath(new URL(`../src/app/${p}`, import.meta.url));
 const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' };
-const ICONS = 'settings shield block bug_report web_asset_off dns download chevron_right open_in_new pause play_arrow notifications_off palette check add delete close warning arrow_back favorite tune public dark_mode light_mode routine info verified_user filter_list extension code refresh update storefront'.split(' ');
+const ICONS = 'settings shield block bug_report web_asset_off dns download chevron_right open_in_new pause play_arrow notifications_off palette check add delete close warning arrow_back favorite tune public dark_mode light_mode routine info verified_user filter_list extension code refresh update storefront feedback send'.split(' ');
 
 const css = await (await fetch('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,100..1000,0..100&display=swap', { headers: UA })).text();
 mkdirSync(at('fonts'), { recursive: true });

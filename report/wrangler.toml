@@ -1,0 +1,9 @@
+name = "shield-report"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-06-01"
+
+# EU jurisdiction: the reports never leave the European Union at rest
+[[d1_databases]]
+binding = "DB"
+database_name = "shield-reports"
+database_id = "79429911-8310-4537-8163-56a05a29a935"

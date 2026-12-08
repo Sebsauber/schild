@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-seed="meer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Shield</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<link rel="alternate" hreflang="de" href="datenschutz.html">
+<link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="site.css">
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/logo.svg" alt="" width="32" height="32">Shield</a>
+    <nav>
+      <a href="./#funktionen">Features</a>
+      <a href="./#installieren">Install</a>
+      <a href="./#fragen">Questions</a>
+      <a href="./#trinkgeld">Tip</a>
+    </nav>
+    <a class="btn" href="https://chromewebstore.google.com/search/Shield">Add to Chrome</a>
+  </div>
+</header>
+
+<main class="wrap legal">
+    <h1>Privacy</h1>
+    <p class="fine">This is a translation of the German <a href="datenschutz.html">Datenschutzerklärung</a>. If the two ever differ, the German text applies.</p>
+    <h2>Controller</h2>
+    <p>Sebastian Mair, postal address and email in the <a href="impressum.html">Impressum</a> (legal notice).</p>
+
+    <h2>The extension</h2>
+    <p>On its own, Shield sends no data to us. Only a report that you send yourself with “Report a problem” reaches us (<a href="#reports">see below</a>). Settings, exceptions and counters are stored only locally in your browser. If you pick a service such as AdGuard DNS, DNS4EU, Mullvad, Quad9 or Cloudflare in the DNS switch, the addresses of the sites you open go to that service for name resolution, and its privacy policy applies. Without a DNS choice, Chrome uses the DNS of your internet connection as usual.</p>
+    <p>Security alerts: once a day Shield loads the small file <a href="update.json">update.json</a> from this website. It only says whether older versions have a known security hole. If that affects your version, Shield shows a red dot and fetches the update from the Chrome Web Store. Like with every visit to this site, GitHub sees your IP address and your browser when the file is fetched (see below). Shield sends nothing along, not even cookies. The legal basis is our legitimate interest in protecting you from security holes (Art. 6(1)(f) GDPR). You can switch the check off in the settings under “Security alerts”.</p>
+    <p>Lists of dangerous addresses: so that Shield can warn about reported scam sites and malware, it loads files from raw.githubusercontent.com, also a GitHub service: the large list twice a day, every 15 minutes a small one with what was reported since, and every few hours the malware list. They contain no readable addresses, only checksums of addresses that public lists (OpenPhish, Phishing.Database, the warning list of CERT Polska, phishing-filter by malware-filter, URLhaus by abuse.ch) name as dangerous. Whether a page you open or a download is on them, Shield checks on your computer. Which pages you visit does not leave your browser. When the files are fetched, GitHub only sees your IP address and your browser. The legal basis is our legitimate interest in protecting you from fraud and malware (Art. 6(1)(f) GDPR). If you switch off “Warn about fake look-alike sites” and “Check downloads”, nothing is fetched. About once a day a third file comes the same way: checksums of real, established websites that show single traits of scam pages for harmless reasons. For them the trait does not count. Here too, nothing about your visits leaves your browser.</p>
+    <p>Hint on shops without an imprint (only if you switch it on in the settings): if a German-language shop shows no link to its imprint, Shield opens a few of that shop's own pages (such as /impressum, the contact or terms page) and looks there for who runs the shop. The request is the same as clicking those pages and goes only to the shop you are on. Shield remembers the result until you close the browser. Whether a hint appears, Shield decides on your computer.</p>
+    <p>If you install Shield from the Chrome Web Store, the download runs through Google, and the <a href="https://policies.google.com/privacy">Google privacy policy</a> applies. We only see summary numbers there, such as how many people use Shield, but not who.</p>
+
+    <h2 id="reports">Reporting a problem in the extension</h2>
+    <p>In the Shield window, “Report a problem” lets you send us a bug, a false alarm or an idea. On the warning page, “Warning wrong? Report it” opens the same form. Nothing is sent until you press “Send”. Your text and your browser language always go along. You pick everything else with ticks, and “See exactly what is sent” shows you every character beforehand:</p>
+    <ul>
+      <li>the website you are on (only its name, such as example.org),</li>
+      <li>the exact page, but only the path: no search terms and nothing after “?” or “#”,</li>
+      <li>what Shield stopped on that page, as numbers (ads, pop-ups, dangers, cookie banners, link wrappers), and on the warning page, why Shield warned,</li>
+      <li>the versions of Shield, Chrome and your operating system,</li>
+      <li>your Shield switches (on or off, the chosen DNS service). Your lists of exceptions and trusted sites never go along,</li>
+      <li>an email address, if you enter one, so that we can ask back or reply.</li>
+    </ul>
+    <p>We use reports to fix bugs, correct false warnings and improve Shield. The legal basis is our legitimate interest in that, which matches your interest in an extension that works (Art. 6(1)(f) GDPR). For the email address it is your consent (Art. 6(1)(a) GDPR). If you withdraw it, we delete the address.</p>
+    <p>The report lands in our inbox at Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Cloudflare processes it on our behalf under its Data Processing Addendum (Art. 28 GDPR) and is certified under the EU-US Data Privacy Framework. It is stored in a database that is restricted to data centres in the EU. When you send, Cloudflare technically sees your IP address to deliver the request and to protect against abuse. We do not store it in the database, nor any cookies or identifiers of your browser. Only we can read the reports, with a key of our own.</p>
+    <p>AI help, only with your tick: if you tick “Allow AI help with the analysis”, an AI assistant may help us sort and analyse the report, namely Claude by Anthropic PBC, 548 Market Street, PMB 90375, San Francisco, CA 94104, USA. It only gets a shortened report: no email address and no exact page, and in your text, email addresses, links (except the website name) and longer numbers are made unreadable first. It only sees reports from the last seven days, can mark them as seen or fixed and add a short note. We make the decisions. For Anthropic there is neither an EU adequacy decision nor safeguards agreed with us, such as standard contractual clauses. US authorities could access the data without you having the same remedies as in the EU, and Anthropic processes it under its own terms. That is why this only happens with your explicit consent (Art. 6(1)(a) and Art. 49(1)(a) GDPR). The tick starts off. Without it, only a human reads your report.</p>
+    <p>Every report is deleted automatically after 90 days at the latest. After sending, Shield shows you a number such as “K7QF-2M9X”. With it you can ask for access, correction or deletion and withdraw consent (contact in the <a href="impressum.html">Impressum</a>). Without that number we usually cannot link a report to a person, because we store nothing that identifies you.</p>
+
+    <h2>This website</h2>
+    <p>The site is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you open it, GitHub processes technically necessary data such as your IP address, the time, the page and your browser, to deliver the site and protect it from abuse. The legal basis is our legitimate interest in providing it securely (Art. 6(1)(f) GDPR). GitHub is certified under the EU-US Data Privacy Framework. More in the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+    <p>We set no cookies, use no analytics and load fonts and images from this site itself.</p>
+
+    <h2>Tips via PayPal</h2>
+    <p>If you click a tip button, PayPal opens. Only then is data sent to PayPal (Europe) S.à r.l. et Cie, S.C.A., 22-24 Boulevard Royal, L-2449 Luxembourg. What you enter there, PayPal processes under its <a href="https://www.paypal.com/de/legalhub/privacy-full">privacy statement</a>. We receive the amount and the name and email address that PayPal shows us for the payment. The legal basis is Art. 6(1)(b) GDPR. We keep these details as long as tax retention duties require.</p>
+
+    <h2>Reporting bugs on GitHub</h2>
+    <p>Instead of the extension, you can also write bugs and questions in the issues on GitHub. What you write there is public and is processed by GitHub.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask for access to your data as well as correction, deletion, restriction of processing and data portability (Art. 15 to 20 GDPR). You can object to processing based on Art. 6(1)(f) GDPR (Art. 21 GDPR). You can withdraw consent at any time with effect for the future (Art. 7(3) GDPR). You can also complain to a data protection authority, for example the one where you live.</p>
+    <p class="fine">Last updated: December 2026</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/logo.svg" alt="" width="28" height="28">Shield</a>
+    <p>Free software under the GPL-3.0. The filter lists come from uBlock Origin Lite by Raymond Hill.</p>
+    <nav>
+      <a href="https://github.com/Sebsauber/schild">Source code</a>
+      <a href="https://github.com/Sebsauber/schild/issues">Report a bug</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="impressum.html">Impressum</a>
+    </nav>
+  </div>
+</footer>

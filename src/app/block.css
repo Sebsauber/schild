@@ -33,3 +33,7 @@ a.btn { text-decoration: none }
 .check input { width: 18px; height: 18px }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
 .actions .disabled { opacity: .38; pointer-events: none }
+/* a quiet way out for a wrong warning: it opens the report form with this address ready to tick */
+.wrong { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; margin-top: -8px; font-size: 13px; line-height: 20px; color: var(--on-surface-variant) }
+.wrong button { padding: 2px 0; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
+.wrong button:hover { text-decoration-thickness: 2px }
