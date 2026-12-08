@@ -15,6 +15,8 @@
 * { box-sizing: border-box; margin: 0 }
 body { font: inherit }
 [hidden] { display: none !important }
+/* boot.js marks Opera; a few rows lead to its own settings there instead of Chrome's */
+[data-browser=opera] .chrome-only, :root:not([data-browser=opera]) .opera-only { display: none !important }
 h1, h2, h3, .num { font-variation-settings: 'ROND' 100 }
 h3 { font-size: 14px; font-weight: 500; color: var(--primary); padding: 16px 16px 8px }
 small { display: block; font-size: 12px; line-height: 16px; color: var(--on-surface-variant) }

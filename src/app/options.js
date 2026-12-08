@@ -1,4 +1,4 @@
-import { DNS, ask, windows, bind, conf, host, save, site, t } from './lib.js';
+import { DNS, OPERA, ask, windows, bind, conf, host, save, settings, site, t } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString();
@@ -41,19 +41,25 @@ $('total').textContent = fmt(sum());
 $('split').textContent = t('weekSplit', fmt(sum('pop')), fmt(sum('risk')));
 $('bars').append(...week.map(d => h('div', { title: fmt(d.all), style: `--h:${d.all / max}` }, d.day)));
 
-const safe = chrome.privacy.services.safeBrowsingEnabled;
-const paintSafe = async () => {
-  const { value } = await safe.get({});
-  $('safe').hidden = !value;
-  $('safeOn').hidden = value;
-};
-$('safeOn').onclick = () => safe.set({ value: true }).then(paintSafe);
-paintSafe();
+// Opera keeps its own switch for this and does not show the extension pref, so the row opens that page instead
+$('safeOpera').onclick = () => settings('security');
+if (!OPERA) {
+  const safe = chrome.privacy.services.safeBrowsingEnabled;
+  const paintSafe = async () => {
+    const { value } = await safe.get({});
+    $('safe').hidden = !value;
+    $('safeOn').hidden = value;
+  };
+  $('safeOn').onclick = () => safe.set({ value: true }).then(paintSafe);
+  paintSafe();
+}
 
 const now = await ask({});
 if (now && (now.url ?? '') !== c.dns) save({ dns: c.dns = now.url ?? '' });
-$('setup').hidden = !!now;
-if (!now && !await windows()) {
+// in Opera the choice is entered by hand in its settings, so the list works without the helper
+const free = !!now || OPERA;
+$('setup').hidden = free;
+if (!free && !await windows()) {
   $('setuptext').textContent = t('dnsNoWin');
   $('getdns').hidden = true;
 }
@@ -70,18 +76,38 @@ $('getdns').onclick = async () => {
   }, 1500);
 };
 const own = h('input', { type: 'url', placeholder: 'https://dns.example.com/dns-query', value: DNS.some(d => d.url === c.dns) ? '' : c.dns });
-const radio = url => h('input', { type: 'radio', name: 'dns', value: url, checked: url === c.dns, disabled: !now });
+const radio = url => h('input', { type: 'radio', name: 'dns', value: url, checked: url === c.dns, disabled: !free });
 $('dnslist').append(
-  ...[...DNS, { name: t('off'), url: '', info: t('dnsOff') }]
+  ...[...DNS, { name: t('off'), url: '', info: t(OPERA ? 'dnsOffOpera' : 'dnsOff') }]
     .map(d => h('label', {}, radio(d.url), h('span', {}, d.name, h('small', { textContent: d.info })))),
-  h('label', {}, radio(own.value || 'own'), h('form', { onsubmit: e => (e.preventDefault(), use(own.value)) }, own, h('button', { className: 'btn tonal', textContent: t('use'), disabled: !now }))),
+  h('label', {}, radio(own.value || 'own'), h('form', { onsubmit: e => (e.preventDefault(), use(own.value)) }, own, h('button', { className: 'btn tonal', textContent: t('use'), disabled: !free }))),
 );
+const mark = () => {
+  for (const el of document.getElementsByName('dns')) el.checked = el.value === c.dns || el.closest('label').contains(own) && c.dns === own.value;
+};
+// Opera: copy the address and say where it goes; the switch itself is Opera's and takes effect at once
+const operaSteps = async (url, copy) => {
+  const copied = !!url && await copy;
+  $('operahead').textContent = t(url ? 'dnsOperaHead' : 'dnsOperaOffHead');
+  $('operatext').replaceChildren(url
+    ? h('ol', {}, h('li', {}, t(copied ? 'dnsOpera1' : 'dnsOperaAddr'), h('code', { textContent: url })), h('li', { textContent: t('dnsOpera2') }), h('li', { textContent: t('dnsOpera3') }))
+    : t('dnsOperaOff'));
+  $('operadns').hidden = false;
+};
+$('operaopen').onclick = () => settings('system');
 const use = async url => {
   if (url !== '' && !/^https:\/\/[^/]+\/\S*$/.test(url)) return own.focus();
+  if (OPERA) {
+    // copy first, while the click still counts as the user's
+    const copy = url ? navigator.clipboard.writeText(url).then(() => true, () => false) : null;
+    await save({ dns: c.dns = url });
+    mark();
+    return operaSteps(url, copy);
+  }
   const r = await ask({ url });
   if (!r) return location.reload();
   await save({ dns: c.dns = r.url ?? '' });
-  for (const el of document.getElementsByName('dns')) el.checked = el.value === c.dns || el.closest('label').contains(own) && c.dns === own.value;
+  mark();
   $('apply').hidden = false;
 };
 $('dnslist').onchange = e => e.target.name === 'dns' && (e.target.value === 'own' ? own.focus() : use(e.target.value));

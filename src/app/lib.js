@@ -20,7 +20,15 @@ export const newer = (a, b) => {
   return false;
 };
 
+// Opera and Opera GX run this same build. Neither takes Chrome's DNS policy nor links the Safe Browsing pref to its
+// own switch (measured in Opera 141), so those two places lead to Opera's settings pages; everything else is shared.
+const opera = navigator.userAgentData?.brands?.find(b => /^Opera/.test(b.brand));
+export const BROWSER = opera?.brand ?? (/\bOPR\//.test(navigator.userAgent) ? 'Opera' : 'Chrome');
+export const BROWSER_VERSION = opera?.version ?? '';
+export const OPERA = BROWSER !== 'Chrome';
+// texts that name the browser have their own Opera key: grammar differs by language (Korean "Chrome이", "Opera가")
 export const t = (k, ...a) => chrome.i18n.getMessage(`s_${k}`, a.map(String));
+export const settings = page => chrome.tabs.create({ url: `chrome://settings/${page}` });
 
 export const DNS = [
   { name: 'AdGuard DNS', url: 'https://dns.adguard-dns.com/dns-query', info: t('dnsAdguard') },
@@ -32,7 +40,8 @@ export const DNS = [
 ];
 
 export const HOST = 'de.schild.dns';
-export const ask = msg => chrome.runtime.sendNativeMessage(HOST, msg).catch(() => null);
+// the helper writes Chrome's policy, which Opera ignores; the Opera package also leaves out nativeMessaging
+export const ask = msg => OPERA || !chrome.runtime.sendNativeMessage ? Promise.resolve(null) : chrome.runtime.sendNativeMessage(HOST, msg).catch(() => null);
 export const windows = () => chrome.runtime.getPlatformInfo().then(p => p.os === 'win');
 export const RISKY = /\.(exe|msi|msix|appx|bat|cmd|com|scr|pif|ps1|vbs|vbe|js|jse|wsf|hta|lnk|jar|dll|reg|iso|img|vhdx?)$/i;
 export const TWIN = /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|mp[34]|mkv|avi|mov|txt|zip|rar)\.\w+$/i;

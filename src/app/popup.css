@@ -110,6 +110,12 @@ header { view-transition-name: head }
 }
 .dnsgrid label:active { scale: .98 }
 .steps { display: grid; gap: 6px; padding-inline-start: 20px; margin: 0; opacity: .9 }
+/* Opera: the address to paste, then the button to its settings */
+#dnspanel .wait.opera { display: grid; gap: 8px }
+#dnspanel code {
+  display: block; width: fit-content; max-width: 100%; margin-top: 4px; padding: 4px 8px; border-radius: 8px;
+  background: var(--surface-container-high); font: 12px/16px ui-monospace, Consolas, monospace; word-break: break-all;
+}
 
 /* the report form: what happened, then exactly what goes with it, each line ticked by the user */
 #reportpanel {

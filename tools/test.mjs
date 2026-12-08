@@ -19,13 +19,19 @@ const profile = at('../.cache/profile');
 for (const d of [profile, at('../.cache/dl')]) rmSync(d, { recursive: true, force: true });
 mkdirSync(`${profile}/Default`, { recursive: true });
 writeFileSync(`${profile}/Default/Preferences`, JSON.stringify({ download: { default_directory: at('../.cache/dl'), prompt_for_download: false } }));
+// SHIELD_BROWSER: path to another Chromium-based browser (Opera, Opera GX) instead of Playwright's Chromium
+const BROWSER = process.env.SHIELD_BROWSER;
+// SHIELD_EXT: an unpacked package to load instead of dist, such as the extracted Opera zip
+const EXT = process.env.SHIELD_EXT ?? at('../dist');
 const ctx = await chromium.launchPersistentContext(profile, {
-  channel: 'chromium',
+  ...BROWSER ? { executablePath: BROWSER } : { channel: 'chromium' },
   headless: !flag('--show'),
   ignoreDefaultArgs: ['--disable-popup-blocking'],
-  args: flag('--bare') ? [] : [`--disable-extensions-except=${at('../dist')}`, `--load-extension=${at('../dist')}`],
+  args: flag('--bare') ? [] : [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const sw = flag('--bare') ? null : ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker');
+// Opera takes no DNS policy: there the DNS rows check the guide to Opera's own settings instead
+const opera = !!sw && await sw.evaluate(() => !!navigator.userAgentData?.brands?.some(b => /^Opera/.test(b.brand)));
 const errors = [];
 ctx.on('weberror', e => errors.push(e.error().message));
 let created = 0;
@@ -70,6 +76,20 @@ if (sw) for (const file of ['rechnung.pdf.exe', 'setup.exe']) {
   rows.push({ id: file, prompt: !!win, gone, ok: win && gone ? 'ja' : 'NEIN' });
 }
 
+if (opera) {
+  // first popup: the DNS panel opens by itself, a choice shows the address to paste into Opera
+  const pop = await fresh();
+  await pop.goto(`chrome-extension://${new URL(sw.url()).host}/app/popup.html`);
+  await pop.waitForTimeout(2000);
+  const intro = await pop.locator('#dnspanel').isVisible();
+  await pop.screenshot({ path: at('../.cache/opera-popup-first.png') });
+  await pop.locator('#dnspanel label', { hasText: 'Quad9' }).click();
+  await pop.waitForTimeout(1000);
+  const code = await pop.locator('#dnspanel .wait code').textContent().catch(() => '');
+  await pop.screenshot({ path: at('../.cache/opera-popup.png') });
+  rows.push({ id: 'popup-opera', ok: intro && code === 'https://dns.quad9.net/dns-query' ? 'ja' : `NEIN (${intro} | ${code})` });
+}
+
 const opt = sw && await fresh();
 if (sw) {
   await opt.goto(`chrome-extension://${new URL(sw.url()).host}/app/options.html`);
@@ -78,7 +98,7 @@ if (sw) {
   const { setting } = await sw.evaluate(() => chrome.contentSettings.notifications.get({ primaryUrl: 'https://example.com/' }));
   rows.push({ id: 'mitteilungen', ok: setting === 'block' ? 'ja' : `NEIN (${setting})` });
 }
-if (sw) try {
+if (sw && !opera) try {
   register();
   const step = async (id, act, want) => {
     await act();
@@ -87,6 +107,7 @@ if (sw) try {
   };
   await opt.reload();
   await opt.waitForTimeout(1500);
+  rows.push({ id: 'ohne-opera-zeilen', ok: !await opt.locator('#safeOpera').isVisible() && !await opt.locator('.note.opera-only').isVisible() && await opt.locator('.note.chrome-only').isVisible() ? 'ja' : 'NEIN' });
   rows.push({ id: 'dns-helfer', ok: await opt.locator('#setup').isHidden() ? 'ja' : 'NEIN' });
   await step('dns-adguard', () => opt.locator('label', { hasText: 'AdGuard DNS' }).click(), 'https://dns.adguard-dns.com/dns-query');
   rows.push({ id: 'dns-hinweis', ok: await opt.locator('#apply').isVisible() ? 'ja' : 'NEIN' });
@@ -96,6 +117,39 @@ if (sw) try {
   rows.push({ id: 'dns', ok: `übersprungen: ${e.message}` });
 } finally {
   unregister();
+}
+if (opera) try {
+  const ADG = 'https://dns.adguard-dns.com/dns-query';
+  const vis = s => opt.locator(s).first().isVisible();
+  const stored = () => sw.evaluate(async () => (await chrome.storage.local.get('schild')).schild?.dns);
+  // a button that opens one of Opera's settings pages: the right page, with the right row on it
+  const opens = async (act, path, text) => {
+    const next = ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null);
+    await act();
+    const p = await next;
+    await p?.waitForTimeout(2000);
+    const body = p ? await p.evaluate(() => document.body.innerText).catch(() => '') : '';
+    await p?.close();
+    return p?.url().includes(path) && body.includes(text) ? 'ja' : `NEIN (${p?.url() ?? 'kein Tab'})`;
+  };
+  await opt.reload();
+  await opt.waitForTimeout(1500);
+  rows.push({ id: 'opera-ansicht', ok: !await vis('#setup') && await vis('#safeOpera') && !await vis('#safe') && !await vis('#safeOn') && await vis('.note.opera-only') && !await vis('.note.chrome-only') ? 'ja' : 'NEIN' });
+  await opt.locator('label', { hasText: 'AdGuard DNS' }).click();
+  await opt.waitForTimeout(1000);
+  const code = await opt.locator('#operadns code').textContent().catch(() => '');
+  rows.push({ id: 'dns-opera', ok: code === ADG && await stored() === ADG && policy() === '' ? 'ja' : `NEIN (${code} | ${await stored()} | ${policy()})` });
+  await opt.locator('#operadns').scrollIntoViewIfNeeded();
+  await opt.waitForTimeout(500);
+  await opt.screenshot({ path: at('../.cache/opera-options.png') });
+  rows.push({ id: 'dns-opera-seite', ok: await opens(() => opt.click('#operaopen'), 'settings/system', 'DNS-over-HTTPS') });
+  rows.push({ id: 'schutz-opera-seite', ok: await opens(() => opt.click('#safeOpera'), 'settings/security', 'bösartigen Websites') });
+  await opt.locator('label', { hasText: 'DNS deines Internetanschlusses' }).click();
+  await opt.waitForTimeout(1000);
+  const off = await opt.locator('#operahead').textContent();
+  rows.push({ id: 'dns-opera-aus', ok: off === 'In Opera ausschalten' && await stored() === '' ? 'ja' : `NEIN (${off} | ${await stored()})` });
+} catch (e) {
+  rows.push({ id: 'opera', ok: `Fehler: ${e.message.split('\n')[0]}` });
 }
 
 await fresh('ads.html');

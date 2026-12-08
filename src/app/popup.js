@@ -1,4 +1,4 @@
-import { DNS, ask, bind, conf, host, newer, save, site, t, windows } from './lib.js';
+import { BROWSER, BROWSER_VERSION, DNS, OPERA, ask, bind, conf, host, newer, save, settings, site, t, windows } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => (n ?? 0).toLocaleString();
@@ -112,7 +112,29 @@ const open = (view, show, animate) => {
 const label = () => $('dns').textContent = c.dns ? DNS.find(d => d.url === c.dns)?.name ?? host(c.dns) : t('off');
 let helper = null, waiting = 0;
 
+// Opera: the address goes into its own settings by hand; Shield copies it and opens that page
+const operaWait = async (url, copy) => {
+  const copied = !!url && await copy;
+  const box = panel.querySelector('.wait');
+  box.replaceChildren(
+    h('b', { textContent: t(url ? 'dnsOperaHead' : 'dnsOperaOffHead') }),
+    url
+      ? h('ol', { className: 'steps' }, h('li', {}, t(copied ? 'dnsOpera1' : 'dnsOperaAddr'), h('code', { textContent: url })), h('li', { textContent: t('dnsOpera2') }), h('li', { textContent: t('dnsOpera3') }))
+      : h('p', { textContent: t('dnsOperaOff') }),
+    h('div', { className: 'row' }, h('button', { className: 'btn tonal', textContent: t('settings'), onclick: () => settings('system') })),
+  );
+  box.hidden = false;
+};
+
 const choose = async url => {
+  if (OPERA) {
+    // copy first, while the click still counts as the user's
+    const copy = url ? navigator.clipboard.writeText(url).then(() => true, () => false) : null;
+    await save({ dns: c.dns = url });
+    label();
+    dnsPanel();
+    return operaWait(url, copy);
+  }
   const r = await ask({ url });
   if (!r) return (helper = null, dnsPanel());
   await save({ dns: c.dns = r.url ?? '' });
@@ -135,7 +157,7 @@ const watch = () => {
 
 const dnsPanel = fresh => {
   panel.className = '';
-  if (!helper) {
+  if (!helper && !OPERA) {
     panel.className = 'setup';
     return panel.replaceChildren(
       h('div', {}, h('b', { textContent: t('dnsSetupHead') }), h('p', { textContent: t('dnsSetupText') })),
@@ -151,14 +173,20 @@ const dnsPanel = fresh => {
       ),
     );
   }
-  const list = [...DNS, { name: t('off'), url: '', info: t('dnsOff') }];
+  const list = [...DNS, { name: t('off'), url: '', info: t(OPERA ? 'dnsOffOpera' : 'dnsOff') }];
   if (c.dns && !DNS.some(d => d.url === c.dns)) list.splice(-1, 0, { name: host(c.dns), url: c.dns, info: c.dns });
+  const first = OPERA && !c.dns;
   panel.replaceChildren(
+    ...first ? [h('div', {}, h('b', { textContent: t('dnsSetupHead') }), h('p', { textContent: t('dnsSetupOpera') }))] : [],
     h('div', { className: 'dnsgrid', onchange: e => choose(e.target.value) }, ...list.map(d => h('label', { title: d.info },
       h('input', { type: 'radio', name: 'dns', value: d.url, checked: d.url === c.dns }), h('span', { textContent: d.name })))),
-    h('div', { className: 'wait row', hidden: !fresh },
-      h('p', { textContent: t('dnsWait') }),
-      h('button', { className: 'btn tonal', textContent: t('dnsNow'), onclick: () => chrome.tabs.create({ url: 'chrome://policy' }) })),
+    OPERA
+      ? h('div', { className: 'wait opera', hidden: true })
+      : h('div', { className: 'wait row', hidden: !fresh },
+        h('p', { textContent: t('dnsWait') }),
+        h('button', { className: 'btn tonal', textContent: t('dnsNow'), onclick: () => chrome.tabs.create({ url: 'chrome://policy' }) })),
+    ...first && !c.dnsLater ? [h('div', { className: 'row' },
+      h('button', { className: 'btn flat', textContent: t('dnsLater'), onclick: () => (save({ dnsLater: true }), open('dns', false, true)) }))] : [],
   );
 };
 
@@ -167,7 +195,10 @@ row.onclick = () => open('dns', panel.hidden, true);
 // the warning page asks for the report form directly when its "warning wrong?" link was used
 const { schildReportOpen: wanted } = await chrome.storage.session.get('schildReportOpen');
 (async () => {
-if (!await windows()) {
+if (OPERA) {
+  dnsPanel();
+  if (!c.dns && !c.dnsLater && !wanted) open('dns', true);
+} else if (!await windows()) {
   row.onclick = () => (panel.replaceChildren(h('p', { textContent: t('dnsNoWin') })), open('dns', panel.hidden, true));
 } else {
   helper = await ask({});
@@ -201,7 +232,10 @@ const payload = async () => {
   if ($('rhost').checked && where) p.host = where;
   if ($('rurl').checked && p.host) p.url = whereFull;
   if ($('rstats').checked) p.stats = { ...counts, ...(warned ? { warning: true, why: verdict?.why ?? 'address', ...(verdict?.signs ? { signs: verdict.signs.join(',') } : {}) } : {}) };
-  if ($('rtech').checked) p.tech = { shield: VERSION, chrome: navigator.userAgentData?.brands.find(b => /Chrom/.test(b.brand))?.version ?? '', os: platform.os ?? '' };
+  if ($('rtech').checked) p.tech = {
+    shield: VERSION, chrome: navigator.userAgentData?.brands.find(b => /Chrom/.test(b.brand))?.version ?? '', os: platform.os ?? '',
+    ...OPERA ? { browser: `${BROWSER} ${BROWSER_VERSION}`.trim() } : {},
+  };
   // switches only: the allow and trust lists name sites the user visits, so they never go along
   if ($('rset').checked) p.settings = {
     guard: now.guard, downloads: now.downloads, toast: now.toast, fake: now.fake, shop: now.shop, feed: now.feed, notif: now.notif,
@@ -262,11 +296,19 @@ if (wanted && warned) {
 }
 sync();
 
-const fit = () => {
+// tighter spacing once the popup would pass Chrome's 600 px cap. Resizing the observed body inside its own
+// callback is a ResizeObserver loop, which Chrome lists in chrome://extensions as an error; so when the spacing
+// flips, the observer steps aside for this frame and watches again from the next one.
+const fitter = new ResizeObserver(() => {
+  const was = document.body.classList.contains('tight');
   document.body.classList.remove('tight');
-  document.body.classList.toggle('tight', document.body.getBoundingClientRect().bottom > 600);
-};
-new ResizeObserver(fit).observe(document.body);
+  const tight = document.body.getBoundingClientRect().bottom > 600;
+  document.body.classList.toggle('tight', tight);
+  if (tight === was) return;
+  fitter.unobserve(document.body);
+  requestAnimationFrame(() => fitter.observe(document.body));
+});
+fitter.observe(document.body);
 
 paint();
 render(true);

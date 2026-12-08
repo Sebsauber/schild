@@ -136,9 +136,20 @@ if (process.argv.includes('--zip')) {
   writeFileSync(`${dist}/manifest.json`, JSON.stringify(store, null, 1));
   rmSync(at(`shield-store-${own.version}.zip`), { force: true });
   tar('-a', '-cf', at(`shield-store-${own.version}.zip`), '-C', dist, ...readdirSync(dist));
+  // Opera and Opera GX (addons.opera.com) ignore Chrome's DNS policy and keep Safe Browsing to their own switch, so the
+  // DNS helper and the two permissions behind it do nothing there, and Opera's review turns down unused files and permissions
+  const OPERA_DROP = ['nativeMessaging', 'privacy'];
+  const opera = at(`shield-opera-${own.version}.zip`);
+  writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, permissions: store.permissions.filter(p => !OPERA_DROP.includes(p)) }, null, 1));
+  rmSync(opera, { force: true });
+  tar('-a', '-cf', opera, '--exclude', 'app/dns.ps1', '-C', dist, ...readdirSync(dist));
   writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, key }, null, 1));
   const entries = tar('-tf', at(`shield-store-${own.version}.zip`)).toString().split(/\r?\n/);
   if (!entries.includes('manifest.json')) throw new Error('store zip: manifest.json is not at the root');
+  const inOpera = tar('-tf', opera).toString().split(/\r?\n/);
+  if (!inOpera.includes('manifest.json') || inOpera.includes('app/dns.ps1')) throw new Error('opera zip: manifest.json is not at the root, or app/dns.ps1 is still inside');
+  const om = JSON.parse(tar('-xOf', opera, 'manifest.json').toString());
+  if (om.key || OPERA_DROP.some(p => om.permissions.includes(p))) throw new Error('opera zip: the manifest still carries the key or a Chrome-only permission');
   const need = [...JSON.stringify(store).matchAll(/__MSG_(\w+)__/g)].map(m => m[1].toLowerCase());
   for (const l of readdirSync(`${dist}/_locales`)) {
     const has = new Set(Object.keys(read(`${dist}/_locales/${l}/messages.json`)).map(k => k.toLowerCase()));

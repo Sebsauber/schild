@@ -4,6 +4,8 @@ Dauer: etwa 15 Minuten. Alles, was du brauchst, liegt in diesem Ordner.
 
 Alles für das Formular sammelt `python tools/upload.py` im Ordner `hochladen` (mit ANLEITUNG.txt).
 
+Für Opera und Opera GX gibt es einen eigenen Eintrag: siehe `OPERA.md`, die Dateien dafür liegen in `hochladen/opera`.
+
 1. https://chrome.google.com/webstore/devconsole öffnen, **Neues Element**, `shield-store-<Version>.zip` mit der höchsten Nummer aus dem Projektordner hochladen.
 2. Die Adresse im Browser enthält jetzt die ID (32 Buchstaben). Im Projektordner ausführen:
    `npm run store -- <ID>`

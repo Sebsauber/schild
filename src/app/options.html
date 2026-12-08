@@ -33,7 +33,8 @@
     <label><svg class="i"><use href="icons.svg#download"/></svg><span data-t="downloads"><small data-t="downloadsInfo"></small></span><input type="checkbox" class="switch" data-key="downloads"></label>
     <label><svg class="i"><use href="icons.svg#warning"/></svg><span data-t="fakeSet"><small data-t="fakeInfo"></small></span><input type="checkbox" class="switch" data-key="fake"></label>
     <label><svg class="i"><use href="icons.svg#notifications_off"/></svg><span data-t="notif"><small data-t="notifInfo"></small></span><input type="checkbox" class="switch" data-key="notif"></label>
-    <div><svg class="i"><use href="icons.svg#verified_user"/></svg><span>Google Safe Browsing<small data-t="safeInfo"></small></span><b id="safe" data-t="on"></b><button class="btn tonal" id="safeOn" hidden data-t="turnOn"></button></div>
+    <div class="chrome-only"><svg class="i"><use href="icons.svg#verified_user"/></svg><span>Google Safe Browsing<small data-t="safeInfo"></small></span><b id="safe" data-t="on"></b><button class="btn tonal" id="safeOn" hidden data-t="turnOn"></button></div>
+    <div class="opera-only"><svg class="i"><use href="icons.svg#verified_user"/></svg><span data-t="safeOperaHead"><small data-t="safeOperaInfo"></small></span><button class="btn tonal" id="safeOpera" data-t="settings"></button></div>
   </div>
 
   <h3 data-t="extraSafe"></h3>
@@ -43,7 +44,8 @@
   </div>
 
   <h3 id="dns">DNS</h3>
-  <p class="note" data-t="dnsNote"></p>
+  <p class="note chrome-only" data-t="dnsNote"></p>
+  <p class="note opera-only" data-t="dnsNoteOpera"></p>
   <div class="banner" id="setup" hidden>
     <svg class="i"><use href="icons.svg#extension"/></svg>
     <p><b data-t="dnsSetupHead"></b><span id="setuptext" data-t="dnsSetupText"></span></p>
@@ -54,6 +56,11 @@
     <svg class="i"><use href="icons.svg#refresh"/></svg>
     <p><b data-t="savedHead"></b><span data-t="savedText"></span></p>
     <button class="btn tonal" id="policy" data-t="open"></button>
+  </div>
+  <div class="banner" id="operadns" hidden>
+    <svg class="i"><use href="icons.svg#dns"/></svg>
+    <div><b id="operahead"></b><div id="operatext"></div></div>
+    <button class="btn tonal" id="operaopen" data-t="settings"></button>
   </div>
 
   <h3 data-t="pausedOn"></h3>

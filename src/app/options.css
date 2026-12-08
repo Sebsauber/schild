@@ -42,13 +42,19 @@ input:focus { outline: 2px solid var(--primary); outline-offset: -1px }
   transition: height .4s var(--out), padding .4s var(--out), margin .4s var(--out), opacity .25s var(--out), translate .45s var(--spring), display .4s allow-discrete;
 }
 /* banners open and close in place: height, then content slides and fades */
-.banner[hidden], .banner#apply[hidden] { display: none; height: 0; padding-block: 0; margin-block: 0; opacity: 0; translate: 0 -12px }
-@starting-style { .banner:not([hidden]), .banner#apply:not([hidden]) { height: 0; padding-block: 0; margin-block: 0; opacity: 0; translate: 0 -12px } }
+.banner[hidden], .banner:is(#apply, #operadns)[hidden] { display: none; height: 0; padding-block: 0; margin-block: 0; opacity: 0; translate: 0 -12px }
+@starting-style { .banner:not([hidden]), .banner:is(#apply, #operadns):not([hidden]) { height: 0; padding-block: 0; margin-block: 0; opacity: 0; translate: 0 -12px } }
 .still .banner { transition: none }
 .banner p { flex: 1 }
 .banner b { display: block }
 .banner a { text-decoration: underline }
-#apply { margin: 12px 0 0 }
+#apply, #operadns { margin: 12px 0 0 }
+#operadns > div { flex: 1 }
+#operadns ol { display: grid; gap: 4px; margin: 4px 0 0; padding-inline-start: 20px }
+#operadns code {
+  display: block; width: fit-content; max-width: 100%; margin-top: 2px; padding: 2px 8px; border-radius: 8px;
+  background: color-mix(in srgb, currentColor 8%, transparent); word-break: break-all;
+}
 
 .look { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: var(--surface-container) }
 .seeds { display: flex; gap: 10px }
