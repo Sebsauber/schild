@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -136,18 +136,31 @@ if (process.argv.includes('--zip')) {
   writeFileSync(`${dist}/manifest.json`, JSON.stringify(store, null, 1));
   rmSync(at(`shield-store-${own.version}.zip`), { force: true });
   tar('-a', '-cf', at(`shield-store-${own.version}.zip`), '-C', dist, ...readdirSync(dist));
-  // Opera and Opera GX (addons.opera.com) ignore Chrome's DNS policy and keep Safe Browsing to their own switch, so the
-  // DNS helper and the two permissions behind it do nothing there, and Opera's review turns down unused files and permissions
-  const OPERA_DROP = ['nativeMessaging', 'privacy'];
-  const opera = at(`shield-opera-${own.version}.zip`);
-  writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, permissions: store.permissions.filter(p => !OPERA_DROP.includes(p)) }, null, 1));
-  rmSync(opera, { force: true });
-  tar('-a', '-cf', opera, '--exclude', 'app/dns.ps1', '-C', dist, ...readdirSync(dist));
   writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, key }, null, 1));
   const entries = tar('-tf', at(`shield-store-${own.version}.zip`)).toString().split(/\r?\n/);
   if (!entries.includes('manifest.json')) throw new Error('store zip: manifest.json is not at the root');
-  const inOpera = tar('-tf', opera).toString().split(/\r?\n/);
+  // Opera and Opera GX (addons.opera.com) ignore Chrome's DNS policy and keep Safe Browsing to their own switch, so the
+  // DNS helper and the two permissions behind it do nothing there, and Opera's review turns down unused files and permissions
+  const OPERA_DROP = ['nativeMessaging', 'privacy'];
+  const opera = at(`shield-opera-${own.version}.zip`), stage = at('.cache/opera-package');
+  rmSync(stage, { recursive: true, force: true });
+  cpSync(dist, stage, { recursive: true });
+  writeFileSync(`${stage}/manifest.json`, JSON.stringify({ ...store, permissions: store.permissions.filter(p => !OPERA_DROP.includes(p)) }, null, 1));
+  rmSync(`${stage}/app/dns.ps1`);
+  // Opera's store wants a translated name and description for each language a package ships (uBlock Origin leaves its
+  // untranslated ones out of its Opera build too), so languages that only carry our English fallback stay out
+  const ours = readdirSync(at('i18n')).map(f => f.slice(0, -5));
+  for (const l of readdirSync(`${stage}/_locales`)) if (!ours.includes(l) && !l.startsWith('en')) rmSync(`${stage}/_locales/${l}`, { recursive: true });
+  // Opera's uploader only takes known file types, so the CodeMirror license notices get a .txt ending
+  for (const f of readdirSync(`${stage}/lib/codemirror`)) if (f.endsWith('.LICENSE')) renameSync(`${stage}/lib/codemirror/${f}`, `${stage}/lib/codemirror/${f}.txt`);
+  rmSync(opera, { force: true });
+  execFileSync('python', ['-I', at('tools/zipdir.py'), stage, opera]);
+  const inOpera = tar('-tf', opera).toString().split(/\r?\n/).filter(Boolean);
   if (!inOpera.includes('manifest.json') || inOpera.includes('app/dns.ps1')) throw new Error('opera zip: manifest.json is not at the root, or app/dns.ps1 is still inside');
+  if (inOpera.some(n => n.endsWith('/') || n.endsWith('.LICENSE'))) throw new Error('opera zip: folder entries or .LICENSE files inside');
+  const shipped = [...new Set(inOpera.filter(n => n.startsWith('_locales/')).map(n => n.split('/')[1]))];
+  const untranslated = shipped.filter(l => !ours.includes(l) && !l.startsWith('en'));
+  if (untranslated.length || !shipped.includes('en')) throw new Error(`opera zip: untranslated languages ${untranslated.join(', ')} or no en`);
   const om = JSON.parse(tar('-xOf', opera, 'manifest.json').toString());
   if (om.key || OPERA_DROP.some(p => om.permissions.includes(p))) throw new Error('opera zip: the manifest still carries the key or a Chrome-only permission');
   const need = [...JSON.stringify(store).matchAll(/__MSG_(\w+)__/g)].map(m => m[1].toLowerCase());

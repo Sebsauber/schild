@@ -18,6 +18,11 @@ Berechtigungen ab.
   du den DNS-Dienst im Shield-Menü, Shield kopiert die Adresse und öffnet die passende Seite in Operas Einstellungen.
 - `privacy`: Operas Schalter „Schütze mich vor bösartigen Websites“ hängt nicht an dieser Chrome-Einstellung (in Opera 141
   in beide Richtungen gemessen). Shield öffnet dafür Operas Sicherheitsseite.
+- Sprachen: nur die 22, in die Shield selbst übersetzt ist, dazu britisches Englisch. Opera verlangt für jede mitgelieferte
+  Sprache einen übersetzten Namen und eine übersetzte Beschreibung; uBlock Origin lässt seine unübersetzten Sprachen im
+  Opera-Paket aus demselben Grund weg. Wer Opera etwa auf Dänisch oder Thai nutzt, sieht Shield auf Englisch.
+- Dateien: Die zwei CodeMirror-Lizenzdateien enden auf `.LICENSE.txt`, und das Zip ist ein schlichtes Standard-Zip ohne
+  Ordnereinträge (`tools/zipdir.py`). Operas Uploader prüft Manifest, Sprachdateien und Dateitypen streng.
 
 Geprüft mit Opera 141 (Chromium 158) und dem ausgepackten Opera-Paket: alle 22 Zeilen von `npm test` grün, dazu das echte
 Popup aus der Symbolleiste ohne einen Eintrag in der Fehlerliste. Opera GX ist noch nicht getestet.
@@ -30,6 +35,14 @@ Popup aus der Symbolleiste ohne einen Eintrag in der Fehlerliste. Opera GX ist n
 3. Die Felder mit den Angaben unten füllen, Bilder hochladen, einreichen.
 4. Nach der Freigabe schick mir die Adresse des Eintrags (etwa `https://addons.opera.com/de/extensions/details/…`). Dann
    bekommen Opera-Nutzer auf der Webseite einen eigenen Knopf zu diesem Eintrag.
+
+Zwei Fallen aus dem Opera-Forum:
+
+- „Upload Error (500)“ kommt von Operas Server. Bei anderen Entwicklern verschwand er nach ein paar Versuchen oder am
+  nächsten Tag. Vor einem neuen Versuch unter https://addons.opera.com/developer/ nachsehen, ob schon ein halber Eintrag
+  entstanden ist. Wenn ja, dort weitermachen statt neu hochzuladen.
+- Einen Eintrag nie löschen, auch keinen Entwurf. Opera hält den Namen danach fest, ein neuer Upload scheitert dann mit
+  „A package with this name already exists“. Neue Versionen kommen immer über **Upgrade**.
 
 ## Felder
 
