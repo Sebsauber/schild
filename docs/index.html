@@ -210,6 +210,13 @@
 </footer>
 
 <script>
+// the hero entrance starts once the first frame is on screen and the screenshots are in, so a slow first frame cannot eat it
+const go = () => document.documentElement.classList.add('go');
+Promise.all([
+  new Promise(r => new PerformanceObserver((l, o) => { if (l.getEntriesByName('first-contentful-paint').length) { o.disconnect(); r(); } }).observe({ type: 'paint', buffered: true })),
+  new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r)),
+]).then(() => requestAnimationFrame(go));
+setTimeout(go, 3000);
 document.querySelectorAll('.amounts a').forEach(a => a.onclick = e => open(a.href, 'paypal', 'popup,width=480,height=740') && e.preventDefault());
 const seeds = document.querySelectorAll('.seeds button');
 seeds.forEach(b => b.onclick = () => {

@@ -4,9 +4,11 @@ import { ready, twin, unicodeHost } from './twin.js';
 const $ = id => document.getElementById(id);
 addEventListener('hashchange', () => location.reload());
 const url = decodeURIComponent(location.hash.slice(1));
+// never leave the warning blank if a lookup hangs
+setTimeout(() => document.body.classList.remove('loading'), 1500);
 let host = '';
 try { host = new URL(url).hostname; } catch {}
-const [{ schildFakeWhy: seen = {} }] = await Promise.all([chrome.storage.session.get('schildFakeWhy'), ready()]);
+const [{ schildFakeWhy: seen = {} }] = await Promise.all([chrome.storage.session.get('schildFakeWhy'), ready(), document.fonts.load('1em Flex').catch(() => {})]);
 // a verdict on the page content (what the page asked for, whom it dressed up as) wins over the address check
 const hit = seen[host] ?? twin(host) ?? { name: '?', home: '', why: 'look' };
 const shown = unicodeHost(host);
@@ -32,3 +34,5 @@ $('proceed').onclick = async () => {
   await chrome.runtime.sendMessage({ what: 'schild:fakeOk', host });
   location.replace(url);
 };
+// shown only once the texts are in, so the sign springs in with them and nothing jumps
+document.body.classList.remove('loading');

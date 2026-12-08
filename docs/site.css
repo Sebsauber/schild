@@ -134,6 +134,9 @@ footer nav a:hover { color: var(--primary) }
     .tile, .steps li { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45% }
   }
 }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not(.go) .shots::before, html:not(.go) .front, html:not(.go) .back { animation-play-state: paused }
+}
 @media (prefers-reduced-motion: reduce) {
   .faq details::details-content { transition: none }
 }

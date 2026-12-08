@@ -13,7 +13,8 @@ transition:transform .62s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037
 @starting-style{div{opacity:0;transform:translateY(calc(100% + 32px))}}
 .off{opacity:0;transform:translateY(calc(100% + 32px))}span{margin-right:10px}
 button{all:unset;cursor:pointer;padding:10px 12px;border-radius:99px;color:#83d5c3;font-weight:600}
-button:hover{background:#ffffff1c}button:focus-visible{outline:2px solid #83d5c3}`;
+button:hover{background:#ffffff1c}button:focus-visible{outline:2px solid #83d5c3}
+@media (prefers-reduced-motion:reduce){div{transition:opacity .2s}}`;
   let on = true, last = '', count = 0, timer, box;
 
   chrome.storage.local.get('schild').then(({ schild: c = {} }) => { on = c.guard !== false && !c.allow?.includes(home); });

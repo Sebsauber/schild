@@ -1,8 +1,10 @@
 import { TWIN, conf, host, save, site, t } from './lib.js';
 
 const $ = id => document.getElementById(id);
+// never leave the window blank if the lookup hangs
+setTimeout(() => document.body.classList.remove('loading'), 1500);
 const [id, bad] = [parseInt(location.hash.slice(1), 10), location.hash.endsWith(':bad')];
-const [item] = await chrome.downloads.search({ id });
+const [[item]] = await Promise.all([chrome.downloads.search({ id }), document.fonts.load('1em Flex').catch(() => {})]);
 const name = item.filename.split(/[\\/]/).pop(), from = site(host(item.finalUrl || item.url));
 const twin = TWIN.test(name);
 
@@ -17,6 +19,8 @@ if (twin || bad) {
   $('why').removeAttribute('data-t');
   $('trust').parentElement.hidden = true;
 }
+// shown only once name and verdict are in, so the sign springs in with them and nothing jumps
+document.body.classList.remove('loading');
 
 $('keep').onclick = async () => {
   if ($('trust').checked) save({ trusted: [...(await conf()).trusted, from] });
