@@ -35,10 +35,16 @@ input[type=url], input[type=text] {
 }
 input:focus { outline: 2px solid var(--primary); outline-offset: -1px }
 
+:root { interpolate-size: allow-keywords }
 .banner {
-  display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 16px 20px; border-radius: 20px;
+  display: flex; align-items: center; gap: 16px; height: auto; margin-bottom: 12px; padding: 16px 20px; overflow: hidden; border-radius: 20px;
   background: var(--tertiary-container); color: var(--on-tertiary-container);
+  transition: height .4s var(--out), padding .4s var(--out), margin .4s var(--out), opacity .25s var(--out), translate .45s var(--spring), display .4s allow-discrete;
 }
+/* banners open and close in place: height, then content slides and fades */
+.banner[hidden], .banner#apply[hidden] { display: none; height: 0; padding-block: 0; margin-block: 0; opacity: 0; translate: 0 -12px }
+@starting-style { .banner:not([hidden]), .banner#apply:not([hidden]) { height: 0; padding-block: 0; margin-block: 0; opacity: 0; translate: 0 -12px } }
+.still .banner { transition: none }
 .banner p { flex: 1 }
 .banner b { display: block }
 .banner a { text-decoration: underline }
@@ -74,7 +80,16 @@ input:focus { outline: 2px solid var(--primary); outline-offset: -1px }
 .chips form { flex-basis: 100%; margin-top: 8px }
 .tip { color: light-dark(#c2185b, #ff8fb1) }
 
-/* extra protection: a warning that shows while the switch is on */
-.extra .warn { display: none; gap: 12px; align-items: flex-start; margin: 0; padding: 12px 16px; border-radius: 16px; background: #fbe9a6; color: #2b2200 }
+/* extra protection: the card is round while off. Switched on, its lower corners square off and the warning
+   slides out beneath it and docks; switched off, the warning slides back first, then the corners round again. */
+.extra > label { border-radius: 20px; transition: background .2s, border-radius .3s var(--out) .08s }
+.extra:has(input[data-key="shop"]:checked) > label { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; transition-delay: 0s }
+.extra .warn {
+  display: flex; gap: 12px; align-items: flex-start; height: auto; min-height: 0; margin: 0; padding: 12px 16px; overflow: hidden;
+  border-radius: 16px; background: #fbe9a6; color: #2b2200;
+  transition: height .4s var(--out), padding .4s var(--out), margin .4s var(--out), opacity .25s var(--out), translate .45s var(--spring), display .4s allow-discrete;
+}
 .extra .warn .i { flex: none; fill: #8a5a00 }
-.extra:has(input[data-key="shop"]:checked) .warn { display: flex }
+.extra:not(:has(input[data-key="shop"]:checked)) .warn { display: none; height: 0; padding-block: 0; margin-top: -2px; opacity: 0; translate: 0 -12px }
+@starting-style { .extra:has(input[data-key="shop"]:checked) .warn { height: 0; padding-block: 0; margin-top: -2px; opacity: 0; translate: 0 -12px } }
+.still .extra *, .still .extra { transition: none }

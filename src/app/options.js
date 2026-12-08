@@ -14,6 +14,8 @@ const icon = name => {
   return s;
 };
 
+// The page opens in its saved state without motion; banners and the shop warning animate from the first click on
+document.documentElement.classList.add('still');
 const root = document.documentElement.dataset;
 const paintLook = () => document.querySelectorAll('.look button').forEach(b => b.ariaPressed = b.dataset.seed ? b.dataset.seed === root.seed : b.value === root.theme);
 document.querySelectorAll('.look button').forEach(b => b.onclick = () => {
@@ -55,11 +57,17 @@ if (!now && !await windows()) {
   $('setuptext').textContent = t('dnsNoWin');
   $('getdns').hidden = true;
 }
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('still')));
 $('getdns').onclick = async () => {
   await chrome.runtime.sendMessage({ what: 'schild:dnsSetup' });
   $('setuptext').textContent = ['dnsStep1', 'dnsStep2', 'dnsStep3'].map(t).join(' ');
   $('getdns').hidden = true;
-  const poll = setInterval(async () => (await ask({})) && (clearInterval(poll), location.reload()), 1500);
+  const poll = setInterval(async () => {
+    if (!await ask({})) return;
+    clearInterval(poll);
+    $('setup').hidden = true;
+    setTimeout(() => location.reload(), 450);
+  }, 1500);
 };
 const own = h('input', { type: 'url', placeholder: 'https://dns.example.com/dns-query', value: DNS.some(d => d.url === c.dns) ? '' : c.dns });
 const radio = url => h('input', { type: 'radio', name: 'dns', value: url, checked: url === c.dns, disabled: !now });
@@ -77,7 +85,8 @@ const use = async url => {
   $('apply').hidden = false;
 };
 $('dnslist').onchange = e => e.target.name === 'dns' && (e.target.value === 'own' ? own.focus() : use(e.target.value));
-$('policy').onclick = () => chrome.tabs.create({ url: 'chrome://policy' });
+// Once the policy page is open, the hint has done its job and folds away
+$('policy').onclick = () => chrome.tabs.create({ url: 'chrome://policy' }).then(() => { $('apply').hidden = true; });
 
 const sites = (key, empty, form) => {
   const drop = async s => {
