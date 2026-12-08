@@ -1,0 +1,47 @@
+Alla blockerare. Ett tillägg.
+
+Shield ersätter högen av annonsblockerare, popup-blockerare, döljare för cookiebanners och säkerhetstillägg som du tidigare behövde. Det stoppar annonser, spårare, cookiebanners, lömska popup-fönster, falska kopior av riktiga webbplatser och riskabla nedladdningar, med ett enda rent och snabbt tillägg. Fungerar i Opera och Opera GX.
+
+DET HÄR GÖR SHIELD
+
+Popup-blockerare som förstår klick
+Många streaming- och nedladdningssajter lägger ett osynligt lager över videospelaren. Ditt klick på "Spela upp" öppnar då en annons i en ny flik. Shield fångar det och visar ett kort meddelande. Ville du ha fönstret ändå tar ett klick på "Öppna" tillbaka det.
+
+Annonser och spårare
+Shield använder uBlock Origin Lites beprövade filterlistor. Annonser och kända spårare laddas aldrig, vilket gör sidorna lättare och snabbare.
+
+Cookiebanners ur vägen
+Shield döljer cookiebanners utan att klicka åt dig: det varken godkänner eller avböjer, så webbplatser som stänger ute den som avböjer fortsätter att fungera. Spårningsparametrar som utm_source eller fbclid tas bort från länkar.
+
+Varning för falska webbplatser
+Adresser som paypa1.com, sparkasse-login.xyz eller en PayPal-adress skriven med kyrilliska bokstäver ser bara äkta ut. Shield jämför adressen med mer än 300 varumärken som imiteras just nu och visar en varningssida med en länk till den riktiga webbplatsen. En okänd sida som klär ut sig till ett varumärke och ber om lösenord, kort eller orden till en kryptoplånbok får också en varning, med skälen. Kontrollen sker helt på din enhet.
+
+Tips om falska butiker
+I tyskspråkiga webbutiker letar Shield efter företagsuppgifterna (Impressum) som visar vem som driver butiken. Falska butiker utelämnar dem ofta, riktiga butiker nästan aldrig. Hittar Shield inga, inte ens efter att du har scrollat ned och inte på butikens egna sidor för företagsuppgifter och kontakt, föreslår ett gult kort att du bara betalar med köparskydd. Inget blockeras; ett klick döljer kortet eller litar på butiken för gott. Slå på det i inställningarna.
+
+Se vad som stoppades
+När en sida har laddats visar en liten notis uppe till höger i tre sekunder vad Shield stoppade där, bara om något faktiskt blockerades. Du kan stänga av den.
+
+Nedladdningar som frågar först
+Program (.exe, .msi, .bat med flera) och förklädda filer som faktura.pdf.exe pausas tills du bestämmer dig. Webbplatser du litar på hamnar på en lista över tillåtna.
+
+Farliga webbplatser hålls stängda
+Om en adress finns på en lista för skadlig kod, nätfiske eller bedrägerier stoppar Shield sidan innan den laddas. I sina inställningar tar Shield dig också direkt till Operas eget skydd mot skadliga webbplatser.
+
+Filtrerande DNS, steg för steg
+Välj AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare eller din egen server direkt i Shield-menyn. Shield kopierar adressen, öppnar rätt sida i Operas inställningar och berättar var du ska klistra in den. Annonsdomäner misslyckas då redan innan en anslutning upprättas. Opera låter inte tillägg ändra DNS själva, så du klistrar in adressen en gång själv.
+
+Blockera aviseringsfrågor
+Om du vill kan webbplatser inte längre fråga om de får skicka aviseringar till dig.
+
+DIN INTEGRITET
+
+Shield samlar inte in några data och skickar inget till oss på egen hand. Bara om du själv skickar en rapport med "Rapportera ett problem" når den oss, med exakt de uppgifter du kryssar för. Räknare och inställningar stannar i din webbläsare. Inget konto, ingen spårning. En gång om dagen hämtar Shield en liten fil med säkerhetsvarningar från sin webbplats, så att det kan varna dig med en röd prick om din version har en känd brist. Du kan stänga av det i inställningarna. Var 15:e minut laddar det dessutom nyligen rapporterade adresser för bedrägerier och skadlig kod (bara som kontrollsummor) och kontrollerar sidor och nedladdningar mot dem på din dator; sidorna du besöker skickas aldrig någonstans. Källkoden är öppen på GitHub.
+
+Utvecklat i Tyskland. Finns på mer än 20 språk och följer din webbläsares språk.
+
+Pausa när du vill: klicka på Shield-ikonen i verktygsfältet eller i Operas tilläggsmeny och sedan på den stora runda knappen uppe till vänster. Skyddet är då avstängt för den webbplatsen.
+
+Shield är gratis. Om det räddar dig från popup-helvetet håller ett litet bidrag via webbplatsen det igång.
+
+Shield bygger på uBlock Origin Lite av Raymond Hill (GPL-3.0). Shield är inget antivirusprogram.

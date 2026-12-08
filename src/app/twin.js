@@ -220,7 +220,7 @@ export const setData = d => {
 export const DATA = `https://raw.githubusercontent.com/Sebsauber/schild/data/v${DATA_FORMAT}/`;
 export const bundledData = () => Promise.all([
   fetch(chrome.runtime.getURL('app/data/brands.json')).then(r => r.json()),
-  fetch(chrome.runtime.getURL('app/data/known.bin')).then(r => r.arrayBuffer()),
+  fetch(chrome.runtime.getURL('app/data/known.txt')).then(r => r.text()).then(b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer),
 ]);
 const cachedData = async () => {
   const c = await caches.open('schild-threats');

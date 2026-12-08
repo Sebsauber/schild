@@ -22,6 +22,8 @@ cpSync(engine, dist, { recursive: true });
 for (const f of ['_metadata', 'README.md']) rmSync(`${dist}/${f}`, { recursive: true, force: true });
 cpSync(at('src'), dist, { recursive: true, filter: f => !/[\\/]\.[^\\/]*$/.test(f) });
 cpSync(at('helper/dns.ps1'), `${dist}/app/dns.ps1`);
+writeFileSync(`${dist}/app/data/known.txt`, readFileSync(at('src/app/data/known.bin')).toString('base64'));
+rmSync(`${dist}/app/data/known.bin`);
 
 const base = read(`${engine}/manifest.json`), own = read(at('src/manifest.json'));
 const rules = base.declarative_net_request.rule_resources;
@@ -157,7 +159,7 @@ if (process.argv.includes('--zip')) {
   execFileSync('python', ['-I', at('tools/zipdir.py'), stage, opera]);
   const inOpera = tar('-tf', opera).toString().split(/\r?\n/).filter(Boolean);
   if (!inOpera.includes('manifest.json') || inOpera.includes('app/dns.ps1')) throw new Error('opera zip: manifest.json is not at the root, or app/dns.ps1 is still inside');
-  if (inOpera.some(n => n.endsWith('/') || n.endsWith('.LICENSE'))) throw new Error('opera zip: folder entries or .LICENSE files inside');
+  if (inOpera.some(n => n.endsWith('/') || /\.(LICENSE|bin|wasm)$/.test(n))) throw new Error('opera zip: folder entries, or files of a type Opera turns down (.LICENSE, .bin, .wasm)');
   const shipped = [...new Set(inOpera.filter(n => n.startsWith('_locales/')).map(n => n.split('/')[1]))];
   const untranslated = shipped.filter(l => !ours.includes(l) && !l.startsWith('en'));
   if (untranslated.length || !shipped.includes('en')) throw new Error(`opera zip: untranslated languages ${untranslated.join(', ')} or no en`);

@@ -1,0 +1,47 @@
+Tüm engelleyiciler. Tek eklenti.
+
+Shield, eskiden ihtiyaç duyduğunuz reklam engelleyici, açılır pencere engelleyici, çerez bildirimi gizleyici ve güvenlik eklentisi yığınının yerini alır. Reklamları, izleyicileri, çerez bildirimlerini, sinsi açılır pencereleri, gerçeğini taklit eden sahte siteleri ve riskli indirmeleri durdurur; hem de tek, sade ve hızlı bir eklentiyle. Opera ve Opera GX'te çalışır.
+
+SHIELD NE YAPAR
+
+Tıklamaları anlayan açılır pencere engelleyici
+Birçok yayın ve indirme sitesi video oynatıcının üzerine görünmez bir katman koyar. "Oynat"a tıklamanız yeni bir sekmede reklam açar. Shield bunu yakalar ve kısa bir bildirim gösterir. Pencereyi gerçekten istediyseniz "Aç"a tek tıklama onu geri getirir.
+
+Reklamlar ve izleyiciler
+Shield, uBlock Origin Lite'ın kanıtlanmış filtre listelerini kullanır. Reklamlar ve bilinen izleyiciler hiç yüklenmez; böylece sayfalar daha hafif ve daha hızlı olur.
+
+Çerez bildirimleri aradan çekilir
+Shield çerez bildirimlerini sizin yerinize tıklamadan gizler: ne kabul eder ne reddeder; bu yüzden reddedenleri içeri almayan siteler çalışmaya devam eder. utm_source veya fbclid gibi izleme parametreleri bağlantılardan kaldırılır.
+
+Sahte sitelere karşı uyarı
+paypa1.com, sparkasse-login.xyz ya da Kiril harfleriyle yazılmış bir PayPal adresi gibi adresler yalnızca gerçeğine benzer. Shield adresi şu anda taklit edilen 300'den fazla markayla karşılaştırır ve gerçek siteye bağlantı içeren bir uyarı sayfası gösterir. Bir marka kılığına girip parola, kart ya da cüzdan kelimeleri isteyen bilinmeyen bir sayfa da gerekçeleriyle birlikte uyarı alır. Kontrol tamamen cihazınızda yapılır.
+
+Sahte mağazalara dair ipuçları
+Almanca mağazalarda Shield, mağazayı kimin işlettiğini belirten künyeyi (Impressum) arar. Sahte mağazalar onu çoğu zaman koymaz, gerçek mağazalar neredeyse her zaman koyar. Shield, sayfayı aşağı kaydırdıktan sonra da, mağazanın kendi künye ve iletişim sayfalarında da bir künye bulamazsa sarı bir kart yalnızca alıcı korumasıyla ödeme yapmanızı önerir. Hiçbir şey engellenmez; tek tıklama kartı gizler ya da mağazaya kalıcı olarak güvenir. Ayarlardan açabilirsiniz.
+
+Neyin durdurulduğunu görün
+Bir sayfa yüklendikten sonra sağ üstteki küçük bir not, Shield'ın orada neyi durdurduğunu üç saniye boyunca gösterir; yalnızca gerçekten bir şey engellendiyse. Bunu kapatabilirsiniz.
+
+Önce soran indirmeler
+Programlar (.exe, .msi, .bat ve diğerleri) ve fatura.pdf.exe gibi kılık değiştirmiş dosyalar siz karar verene kadar bekletilir. Güvendiğiniz siteler izin listesine eklenir.
+
+Tehlikeli siteler kapalı kalır
+Bir adres kötü amaçlı yazılım, kimlik avı ya da dolandırıcılık listesindeyse Shield sayfayı yüklenmeden önce durdurur. Shield, ayarlarında sizi doğrudan Opera'nın kötü amaçlı sitelere karşı kendi korumasına da götürür.
+
+Adım adım filtreli DNS
+AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare ya da kendi sunucunuzu doğrudan Shield menüsünden seçin. Shield adresi kopyalar, Opera ayarlarındaki doğru sayfayı açar ve nereye yapıştıracağınızı söyler. Böylece reklam alan adları daha bağlantı kurulmadan başarısız olur. Opera, eklentilerin DNS'i kendilerinin değiştirmesine izin vermez; bu yüzden adresi bir kez kendiniz yapıştırırsınız.
+
+Bildirim isteklerini engelleme
+İsterseniz web siteleri artık size bildirim göndermek için izin isteyemez.
+
+GİZLİLİĞİNİZ
+
+Shield veri toplamaz ve kendiliğinden bize hiçbir şey göndermez. Yalnızca "Sorun bildir" ile kendiniz bir rapor gönderirseniz bize ulaşır; hem de tam olarak işaretlediğiniz bilgilerle. Sayaçlar ve ayarlar tarayıcınızda kalır. Hesap yok, izleme yok. Shield günde bir kez kendi web sitesinden küçük bir güvenlik uyarıları dosyası indirir; böylece sürümünüzde bilinen bir açık varsa sizi kırmızı bir noktayla uyarabilir. Bunu ayarlardan kapatabilirsiniz. Ayrıca her 15 dakikada bir yeni bildirilen dolandırıcılık ve kötü amaçlı yazılım adreslerini (yalnızca sağlama toplamı olarak) yükler ve sayfaları ve indirmeleri bilgisayarınızda bunlarla karşılaştırır; ziyaret ettiğiniz sayfalar hiçbir yere gönderilmez. Kaynak kodu GitHub'da herkese açıktır.
+
+Almanya'da geliştirildi. 20'den fazla dilde kullanılabilir ve tarayıcınızın dilini izler.
+
+İstediğiniz zaman duraklatın: araç çubuğundaki ya da Opera'nın eklenti menüsündeki Shield simgesine, ardından sol üstteki büyük yuvarlak düğmeye tıklayın. Koruma o site için kapanır.
+
+Shield ücretsizdir. Sizi açılır pencere cehenneminden kurtarıyorsa, web sitesindeki küçük bir bahşiş onu ayakta tutar.
+
+Shield, Raymond Hill'in uBlock Origin Lite'ı (GPL-3.0) üzerine kuruludur. Shield bir virüs tarayıcısı değildir.

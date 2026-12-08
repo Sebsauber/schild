@@ -1,0 +1,47 @@
+Todos os bloqueadores. Uma só extensão.
+
+O Shield substitui a pilha de bloqueadores de anúncios, bloqueadores de pop-ups, ocultadores de avisos de cookies e extras de segurança de que precisava antes. Trava anúncios, rastreadores, avisos de cookies, pop-ups traiçoeiros, sites falsos que imitam os verdadeiros e transferências arriscadas, tudo com uma única extensão, limpa e rápida. Funciona no Opera e no Opera GX.
+
+O QUE O SHIELD FAZ
+
+Bloqueador de pop-ups que percebe os cliques
+Muitos sites de streaming e de transferências colocam uma camada invisível por cima do leitor de vídeo. O seu clique em "Reproduzir" abre um anúncio num novo separador. O Shield apanha-o e mostra um aviso breve. Se queria mesmo essa janela, um clique em "Abrir" trá-la de volta.
+
+Anúncios e rastreadores
+O Shield usa as listas de filtros comprovadas do uBlock Origin Lite. Anúncios e rastreadores conhecidos nunca são carregados, o que torna as páginas mais leves e rápidas.
+
+Avisos de cookies fora do caminho
+O Shield esconde os avisos de cookies sem clicar por si: não aceita nem recusa, por isso os sites que barram quem recusa continuam a funcionar. Parâmetros de rastreio como utm_source ou fbclid são removidos das ligações.
+
+Alerta contra sites falsos
+Endereços como paypa1.com, sparkasse-login.xyz ou um endereço do PayPal escrito com letras cirílicas só parecem verdadeiros. O Shield compara o endereço com mais de 300 marcas que estão a ser imitadas neste momento e mostra uma página de aviso com uma ligação para o site verdadeiro. Uma página desconhecida que se faz passar por uma marca e pede uma palavra-passe, um cartão ou as palavras de uma carteira também recebe um aviso, com os motivos. A verificação é feita inteiramente no seu dispositivo.
+
+Pistas sobre lojas falsas
+Em lojas em língua alemã, o Shield procura a informação legal (Impressum) que diz quem gere a loja. As lojas falsas costumam omiti-la; as verdadeiras quase nunca. Se o Shield não a encontrar, nem depois de percorrer a página nem nas páginas de informação legal e de contacto da própria loja, um cartão amarelo sugere pagar apenas com proteção do comprador. Nada é bloqueado; um clique esconde o cartão ou passa a confiar na loja de vez. Ative nas configurações.
+
+Veja o que foi travado
+Depois de a página carregar, uma pequena nota no canto superior direito mostra durante três segundos o que o Shield travou ali, apenas quando algo foi mesmo bloqueado. Pode desativá-la.
+
+Transferências que perguntam primeiro
+Programas (.exe, .msi, .bat e outros) e ficheiros disfarçados como fatura.pdf.exe ficam em pausa até decidir. Os sites em que confia vão para uma lista de permissões.
+
+Sites perigosos ficam fechados
+Se um endereço constar de uma lista de malware, phishing ou burlas, o Shield trava a página antes de ela carregar. Nas configurações, o Shield também o leva diretamente à proteção do próprio Opera contra sites maliciosos.
+
+DNS com filtro, passo a passo
+Escolha AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare ou o seu próprio servidor diretamente no menu do Shield. O Shield copia o endereço, abre a página certa nas configurações do Opera e indica onde o colar. Os domínios de publicidade falham então antes sequer de se estabelecer uma ligação. O Opera não deixa as extensões alterar o DNS sozinhas, por isso cola o endereço uma vez.
+
+Bloquear pedidos de notificações
+A pedido, os sites deixam de poder pedir para lhe enviar notificações.
+
+A SUA PRIVACIDADE
+
+O Shield não recolhe dados e não nos envia nada por iniciativa própria. Só se enviar um relatório com "Comunicar um problema" é que este nos chega, com exatamente os dados que assinalar. Contadores e configurações ficam no seu navegador. Não há conta nem rastreio. Uma vez por dia, o Shield obtém do seu site um pequeno ficheiro de alertas de segurança, para o poder avisar com um ponto vermelho se a sua versão tiver uma falha conhecida. Pode desativar isto nas configurações. A cada 15 minutos, carrega também endereços de burlas e malware denunciados recentemente (apenas como somas de verificação) e verifica páginas e transferências no seu computador; as páginas que visita nunca são enviadas para lado nenhum. O código-fonte é público no GitHub.
+
+Desenvolvido na Alemanha. Disponível em mais de 20 idiomas, segue o idioma do seu navegador.
+
+Pause quando quiser: clique no ícone do Shield na barra de ferramentas ou no menu de extensões do Opera e depois no grande botão redondo no canto superior esquerdo. A proteção fica desligada para esse site.
+
+O Shield é gratuito. Se o salvar do inferno dos pop-ups, uma pequena gorjeta no site ajuda a mantê-lo.
+
+O Shield baseia-se no uBlock Origin Lite de Raymond Hill (GPL-3.0). O Shield não é um antivírus.

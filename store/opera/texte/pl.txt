@@ -1,0 +1,47 @@
+Wszystkie blokery. Jedno rozszerzenie.
+
+Shield zastępuje stos blokerów reklam, blokerów wyskakujących okienek, narzędzi do ukrywania banerów cookie i dodatków zabezpieczających, których wcześniej potrzebowałeś. Zatrzymuje reklamy, trackery, banery cookie, podstępne wyskakujące okienka, fałszywe strony podszywające się pod prawdziwe i ryzykowne pobrania, a wszystko to w jednym przejrzystym i szybkim rozszerzeniu. Działa w Operze i Operze GX.
+
+CO ROBI SHIELD
+
+Bloker wyskakujących okienek, który rozumie kliknięcia
+Wiele serwisów streamingowych i z plikami kładzie na odtwarzacz wideo niewidoczną warstwę. Twoje kliknięcie „Odtwórz” otwiera reklamę w nowej karcie. Shield to wyłapuje i pokazuje krótki komunikat. Jeśli jednak chciałeś to okno, jedno kliknięcie „Otwórz” je przywraca.
+
+Reklamy i trackery
+Shield korzysta ze sprawdzonych list filtrów uBlock Origin Lite. Reklamy i znane trackery w ogóle się nie wczytują, więc strony są lżejsze i szybsze.
+
+Banery cookie z drogi
+Shield ukrywa banery cookie, nie klikając niczego za ciebie: ani nie akceptuje, ani nie odrzuca, więc strony, które odprawiają odmawiających, nadal działają. Parametry śledzące, takie jak utm_source czy fbclid, są usuwane z linków.
+
+Ostrzeżenie przed fałszywymi stronami
+Adresy takie jak paypa1.com, sparkasse-login.xyz czy adres PayPal zapisany cyrylicą tylko wyglądają na prawdziwe. Shield porównuje adres z ponad 300 markami, które są właśnie podrabiane, i wyświetla stronę ostrzeżenia z linkiem do prawdziwej witryny. Nieznana strona, która podszywa się pod markę i prosi o hasło, kartę lub słowa do portfela kryptowalut, też dostaje ostrzeżenie, razem z powodami. Sprawdzanie odbywa się w całości na twoim urządzeniu.
+
+Wskazówki o fałszywych sklepach
+W niemieckojęzycznych sklepach Shield szuka noty prawnej (Impressum), która mówi, kto prowadzi sklep. Fałszywe sklepy często ją pomijają, prawdziwe prawie nigdy. Jeśli Shield jej nie znajdzie, ani po przewinięciu strony w dół, ani na własnych stronach sklepu z notą prawną i kontaktem, żółta karta podpowie, by płacić tylko z ochroną kupującego. Nic nie jest blokowane; jedno kliknięcie ukrywa kartę albo na stałe oznacza sklep jako zaufany. Włącz to w ustawieniach.
+
+Zobacz, co zostało zatrzymane
+Po wczytaniu strony mała notka w prawym górnym rogu pokazuje przez trzy sekundy, co Shield tam zatrzymał, tylko jeśli coś naprawdę zostało zablokowane. Możesz ją wyłączyć.
+
+Pobrania, które najpierw pytają
+Programy (.exe, .msi, .bat i inne) oraz zamaskowane pliki, takie jak faktura.pdf.exe, czekają, aż zdecydujesz. Zaufane strony trafiają na listę dozwolonych.
+
+Niebezpieczne strony pozostają zamknięte
+Jeśli adres jest na liście złośliwego oprogramowania, phishingu lub oszustw, Shield zatrzymuje stronę, zanim się wczyta. W ustawieniach Shield prowadzi cię też prosto do własnej ochrony Opery przed złośliwymi stronami.
+
+Filtrujący DNS krok po kroku
+Wybierz AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare lub własny serwer prosto w menu Shield. Shield kopiuje adres, otwiera właściwą stronę w ustawieniach Opery i mówi, gdzie go wkleić. Domeny reklamowe zawodzą wtedy, zanim w ogóle powstanie połączenie. Opera nie pozwala rozszerzeniom samodzielnie zmieniać DNS, więc wklejasz adres raz, samodzielnie.
+
+Blokowanie próśb o powiadomienia
+Na życzenie strony nie mogą już pytać o zgodę na wysyłanie powiadomień.
+
+TWOJA PRYWATNOŚĆ
+
+Shield nie zbiera danych i sam z siebie niczego nam nie wysyła. Tylko jeśli sam wyślesz zgłoszenie przez „Zgłoś problem”, dociera ono do nas, z dokładnie tymi danymi, które zaznaczysz. Liczniki i ustawienia zostają w twojej przeglądarce. Nie ma konta ani śledzenia. Raz dziennie Shield pobiera ze swojej strony mały plik z alertami bezpieczeństwa, aby czerwoną kropką ostrzec cię, jeśli twoja wersja ma znaną lukę. Możesz to wyłączyć w ustawieniach. Co 15 minut pobiera też niedawno zgłoszone adresy oszustw i złośliwego oprogramowania (tylko jako sumy kontrolne) i sprawdza strony oraz pobrania na twoim komputerze; odwiedzane przez ciebie strony nigdy nie są nigdzie wysyłane. Kod źródłowy jest publiczny na GitHubie.
+
+Stworzony w Niemczech. Dostępny w ponad 20 językach, dopasowuje się do języka przeglądarki.
+
+Pauza w każdej chwili: kliknij ikonę Shield na pasku narzędzi lub w menu rozszerzeń Opery, a potem duży okrągły przycisk w lewym górnym rogu. Ochrona jest wtedy wyłączona dla tej strony.
+
+Shield jest bezpłatny. Jeśli ratuje cię przed piekłem wyskakujących okienek, mały napiwek na stronie pomaga go rozwijać.
+
+Shield bazuje na uBlock Origin Lite autorstwa Raymonda Hilla (GPL-3.0). Shield nie jest skanerem antywirusowym.

@@ -20,9 +20,14 @@ Berechtigungen ab.
   in beide Richtungen gemessen). Shield öffnet dafür Operas Sicherheitsseite.
 - Sprachen: nur die 22, in die Shield selbst übersetzt ist, dazu britisches Englisch. Opera verlangt für jede mitgelieferte
   Sprache einen übersetzten Namen und eine übersetzte Beschreibung; uBlock Origin lässt seine unübersetzten Sprachen im
-  Opera-Paket aus demselben Grund weg. Wer Opera etwa auf Dänisch oder Thai nutzt, sieht Shield auf Englisch.
+  Opera-Paket aus demselben Grund weg. Wer Opera etwa auf Dänisch oder Thai nutzt, sieht Shield auf Englisch. Im Eintrag
+  bekommt jede dieser 23 Sprachen eine eigene Übersetzung: Die Kurzbeschreibung (Summary) übernimmt Opera aus dem Paket,
+  die lange Beschreibung (Description) nicht. Die Beschreibungen für die 21 Sprachen außer Englisch und Deutsch liegen in
+  `store/opera/texte/` (`en-GB.txt` ist der englische Text).
 - Dateien: Die zwei CodeMirror-Lizenzdateien enden auf `.LICENSE.txt`, und das Zip ist ein schlichtes Standard-Zip ohne
-  Ordnereinträge (`tools/zipdir.py`). Operas Uploader prüft Manifest, Sprachdateien und Dateitypen streng.
+  Ordnereinträge (`tools/zipdir.py`). Operas Uploader prüft Manifest, Sprachdateien und Dateitypen streng. `.bin` lehnt er
+  ab („Invalid type on file: app/data/known.bin“, gemessen am 08.12.2026), deshalb liegt die Liste echter Seiten seit 1.7.4
+  in allen Paketen als Base64-Text in `app/data/known.txt`. Im Quellcode und im Branch `data` bleibt sie `known.bin`.
 
 Geprüft mit Opera 141 (Chromium 158) und dem ausgepackten Opera-Paket: alle 22 Zeilen von `npm test` grün, dazu das echte
 Popup aus der Symbolleiste ohne einen Eintrag in der Fehlerliste. Opera GX ist noch nicht getestet.
@@ -32,35 +37,77 @@ Popup aus der Symbolleiste ohne einen Eintrag in der Fehlerliste. Opera GX ist n
 1. https://addons.opera.com/developer/ öffnen und mit deinem Opera-Konto anmelden. Ohne Konto dort eins anlegen.
 2. Erweiterung hochladen: `shield-opera-<Version>.zip` mit der höchsten Nummer aus dem Projektordner. Sie hängt auch am
    GitHub-Release.
-3. Die Felder mit den Angaben unten füllen, Bilder hochladen, einreichen.
+3. Die Felder mit den Angaben unten füllen, Bilder hochladen. Eingereicht wird mit **Submit changes** im Reiter General
+   der Version.
 4. Nach der Freigabe schick mir die Adresse des Eintrags (etwa `https://addons.opera.com/de/extensions/details/…`). Dann
    bekommen Opera-Nutzer auf der Webseite einen eigenen Knopf zu diesem Eintrag.
 
-Zwei Fallen aus dem Opera-Forum:
+Drei Fallen, zwei davon auch aus dem Opera-Forum bekannt:
 
-- „Upload Error (500)“ kommt von Operas Server. Bei anderen Entwicklern verschwand er nach ein paar Versuchen oder am
-  nächsten Tag. Vor einem neuen Versuch unter https://addons.opera.com/developer/ nachsehen, ob schon ein halber Eintrag
+- „Upload Error (500)“ kommt von Operas Server, schon beim Hochladen der Teilstücke: Der Uploader schickt das Zip in
+  1-MB-Stücken, drei gleichzeitig. Am 08.12.2026 bekam ein Stück eine leere 500-Antwort, bei einem anderen Versuch hing
+  ein Stück 138 Sekunden. Mit einem Stück nach dem anderen lief der Upload in Sekunden durch (in der Konsole der
+  Upload-Seite vor dem Klick: `angular.element(document.querySelector('[flow-init]')).scope().$flow.opts.simultaneousUploads = 1`).
+  Sonst hilft ein neuer Versuch. Vorher unter https://addons.opera.com/developer/ nachsehen, ob schon ein halber Eintrag
   entstanden ist. Wenn ja, dort weitermachen statt neu hochzuladen.
 - Einen Eintrag nie löschen, auch keinen Entwurf. Opera hält den Namen danach fest, ein neuer Upload scheitert dann mit
   „A package with this name already exists“. Neue Versionen kommen immer über **Upgrade**.
+- Screenshots: Am 08.12.2026 nahm Opera kein einziges Bild an. Der Datei-Upload selbst klappt (200), danach hängt Operas
+  eigene Seite das Bild mit `{"screenshots":{"file_id":…}}` an die Version und bekommt 500, beim ersten Versuch erst nach
+  81 Sekunden. Gemessen mit den vier PNGs, einem 612 × 408-JPEG und sogar mit dem 64-Pixel-Symbol, das Opera selbst aus
+  dem Paket gezogen hatte (auch als Symbol statt Screenshot). Alle anderen Felder speicherten normal. Der Fehler liegt
+  bei Opera. Später neu versuchen; hält er an, über den Reiter Conversation des Eintrags den Prüfern schreiben.
 
 ## Felder
 
-Das Formular kenne ich nur aus Operas Hilfeseiten, nicht von innen. Heißt ein Feld anders, nimm die Angabe, die passt.
+Stand 08.12.2026, abgelesen im Formular. Das Formular ist englisch.
 
-- **Name:** kommt aus der Erweiterung („Shield: Ad, Pop-up & Tracker Blocker“). „Opera“ darf laut Operas Regeln nicht im
-  Namen stehen und steht auch nicht drin.
-- **Kategorie:** Privacy & Security
-- **Sprache:** Englisch als Standard. Bietet das Formular Übersetzungen an, Deutsch mit den deutschen Texten und Bildern.
-- **Symbol:** `store/icon-128.png`
-- **Screenshots:** `store/opera/en/screenshot-1.png` bis `-4.png`, für Deutsch `store/opera/de/…` (800 × 500, Operas
-  Obergrenze ist 800 × 600). Bild 5 aus dem Chrome-Eintrag fehlt mit Absicht: Es zeigt den Windows-Helfer für Chromes
-  DNS, den es in Opera nicht gibt.
-- **Startseite:** https://sebsauber.github.io/schild/
-- **Support:** https://github.com/Sebsauber/schild/issues
-- **Datenschutzerklärung:** https://sebsauber.github.io/schild/datenschutz.html
-- **Lizenz:** GPL-3.0-or-later
-- **Quellcode:** https://github.com/Sebsauber/schild
+Seite des Eintrags (https://addons.opera.com/developer/package/310292/), Reiter **General**:
+
+- **Name:** kommt aus der Erweiterung („Shield: Ad, Pop-up & Tracker Blocker“) und lässt sich nur bis zur ersten
+  Veröffentlichung ändern. „Opera“ darf laut Operas Regeln nicht im Namen stehen und steht auch nicht drin.
+- **Category:** Privacy & Security
+- **I want my extension to be available for auto-publishing:** an. Opera prüft dann zuerst automatisch und gibt frei,
+  wenn alles passt.
+- **Hide the add-on from search results and give it a hard to guess URL:** aus.
+- Reiter **Conversation**: Nachrichten an die Prüfer. Ein eigenes Feld für Prüferhinweise gibt es nicht.
+
+Seite der Version, Reiter **General**:
+
+- **Service website URL:** https://sebsauber.github.io/schild/
+- **Extension support page URL:** https://github.com/Sebsauber/schild/issues
+- **Extension source code URL (public):** https://github.com/Sebsauber/schild
+- **Extension source code URL (required only for Opera moderators):** https://github.com/Sebsauber/schild/tree/v<Version>
+  (der Tag muss auf GitHub schon stehen)
+- **Build instructions:** der Text unter „Bauanleitung“ unten, mit der aktuellen Version
+- **License URL:** https://github.com/Sebsauber/schild/blob/v<Version>/LICENSE
+- **Privacy policy URL:** https://sebsauber.github.io/schild/privacy.html (englisch; die deutsche Fassung ist
+  `datenschutz.html`)
+
+Reiter **Media**:
+
+- **Screenshots:** `store/opera/en/screenshot-1.png` bis `-4.png` (800 × 500, Operas Obergrenze ist 800 × 600). Die
+  Bilder gelten für alle Sprachen. Bild 5 aus dem Chrome-Eintrag fehlt mit Absicht: Es zeigt den Windows-Helfer für
+  Chromes DNS, den es in Opera nicht gibt.
+- **Icon:** holt Opera selbst aus dem Paket (64 × 64), nichts hochladen.
+- **Extension video URL:** leer.
+
+Reiter **Translations**: je Sprache Summary, Description und Changelog. Summary steht schon da (aus dem Paket), die
+Description kommt für Englisch und Deutsch von unten, für die übrigen 21 Sprachen aus `store/opera/texte/`.
+
+### Bauanleitung (Build instructions)
+
+```
+Tested on Windows 11 with Node.js 24.16.0, npm 11.13.0 and Python 3.11.0. The build reads and writes zip files with Windows' built-in tar.exe; on macOS the system tar works the same way.
+
+1. git clone https://github.com/Sebsauber/schild.git
+2. cd schild
+3. git checkout v1.7.4
+4. npm ci
+5. npm run zip
+
+npm run zip downloads uBOLite_2026.1204.2038.chromium.zip from the official uBOL release (https://github.com/uBlockOrigin/uBOL-home/releases/tag/2026.1204.2038), applies the changes documented in tools/build.mjs and writes shield-opera-1.7.4.zip, with the same files as the uploaded package, to the project folder.
+```
 
 ### Kurzbeschreibung (Summary)
 
@@ -178,7 +225,7 @@ Shield baut auf uBlock Origin Lite von Raymond Hill auf (GPL-3.0). Shield ist ke
 
 ### Hinweise an die Prüfer
 
-Falls es ein Feld für Hinweise an die Prüfer gibt (Notes, Comments for the moderator), diesen Text hinein:
+Ein eigenes Feld dafür hat das Formular nicht. Der Text geht als Nachricht über den Reiter Conversation des Eintrags:
 
 ```
 Shield is a content blocker built on uBlock Origin Lite 2026.1204.2038 (GPL-3.0), taken from the official GitHub release. Shield's build turns on three more of uBOL's packaged lists by default, leaves out the scriptlets of the cookie list, adds one small ruleset of its own (rulesets/main/schild-links.json), changes one function in js/scripting-manager.js, all documented in tools/build.mjs, and adds Shield's own code in /app, which is not minified. Source and build script: https://github.com/Sebsauber/schild (npm run zip builds this package as shield-opera-<version>.zip).
@@ -204,12 +251,16 @@ Permissions:
 - favicon: site icons next to the sites in the allow lists.
 - management (optional): requested only when the user clicks "Turn off other blockers", to list and turn off other ad blockers the user picks.
 - Host permissions (<all_urls>): blocking has to work on every site the user visits.
+
+About the uploader's warnings: favicon, offscreen and userScripts are Chromium permissions that Opera 141 grants to this package (checked with chrome.permissions.getAll()); the uploader's list does not know them yet. The calls to chrome.runtime.sendNativeMessage (app/lib.js) and chrome.privacy (app/options.js) sit in Chrome-only branches: Shield detects Opera at start and never reaches them there, which is why this package leaves out both permissions. "permissions" is the chrome.permissions API, used for the optional management permission. declarativeNetRequest, declarativeNetRequestFeedback, scripting, offscreen and userScripts are used by uBOL's engine in /js, favicon by app/options.js; "commands" is uBOL's keyboard shortcut section of the manifest.
 ```
 
 ## Später: Updates veröffentlichen
 
 1. Wie für Chrome: Version in `src/manifest.json` und `package.json` erhöhen, `npm run zip`.
 2. In https://addons.opera.com/developer/ beim Eintrag auf **Upgrade** und die neue `shield-opera-<Version>.zip` hochladen.
+   In der neuen Version die Felder von oben prüfen (ob Opera sie aus der alten Version übernimmt, ist noch nicht gemessen)
+   und die Versionsnummer in den beiden GitHub-Links und in der Bauanleitung ändern. Dann **Submit changes**.
    Opera prüft jede Version von Hand. Nach der Freigabe holt Opera das Update bei allen Nutzern aus dem Katalog von selbst.
 3. Die Warnung für kritische Lücken (`docs/update.json`, siehe `LISTING.md`) gilt für Chrome und Opera gemeinsam. Solange
    Opera die reparierte Version noch prüft, zeigt Shield dort den roten Punkt und erklärt beim Klick, dass die Korrektur

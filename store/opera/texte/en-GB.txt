@@ -1,0 +1,47 @@
+Every blocker. One extension.
+
+Shield replaces the pile of ad blockers, pop-up blockers, cookie banner hiders and security add-ons you used to need. It stops ads, trackers, cookie banners, sneaky pop-ups, fake look-alike sites and risky downloads, and it does it with one clean, fast extension. Works in Opera and Opera GX.
+
+WHAT SHIELD DOES
+
+Pop-up blocker that understands clicks
+Many streaming and download sites lay an invisible layer over the video player. Your click on "Play" opens an ad in a new tab. Shield catches it and shows a short notice. If you did want the window, one click on "Open" brings it back.
+
+Ads and trackers
+Shield uses the proven filter lists of uBlock Origin Lite. Ads and known trackers are never loaded, which makes pages lighter and faster.
+
+Cookie banners out of the way
+Shield hides cookie banners without clicking anything for you: it neither accepts nor rejects, so sites that refuse visitors who decline keep working. Tracking parameters such as utm_source or fbclid are removed from links.
+
+Warning about fake sites
+Addresses like paypa1.com, sparkasse-login.xyz or a PayPal address written with Cyrillic letters only look like the real thing. Shield compares the address with more than 300 brands that are being imitated right now and shows a warning page with a link to the real site. An unknown page that asks for a password, card or wallet words while dressing up as a brand gets a warning too, with the reasons. The check runs entirely on your device.
+
+Hints about fake shops
+On German-language shops Shield looks for the imprint that says who runs the shop. Fake shops often leave it out, real shops almost never do. If Shield finds none, not even after you scroll down and not on the shop's own imprint and contact pages, a yellow card suggests paying only with buyer protection. Nothing is blocked; one click hides the card or trusts the shop for good. Turn it on in the settings.
+
+See what was stopped
+After a page loads, a small note at the top right shows for three seconds what Shield stopped there, only when something was actually blocked. You can turn it off.
+
+Downloads that ask first
+Programs (.exe, .msi, .bat and more) and disguised files such as invoice.pdf.exe are paused until you decide. Sites you trust go on an allow list.
+
+Dangerous sites stay shut
+If an address is on a list for malware, phishing or scams, Shield stops the page before it loads. In its settings, Shield also takes you straight to Opera's own protection against malicious sites.
+
+Filtering DNS, step by step
+Pick AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare or your own server right in the Shield menu. Shield copies the address, opens the right page in Opera's settings and tells you where to paste it. Ad domains then fail before a connection is even made. Opera does not let extensions change the DNS themselves, so you paste the address once yourself.
+
+Block notification prompts
+On request, websites can no longer ask to send you notifications.
+
+YOUR PRIVACY
+
+Shield collects no data and sends nothing to us on its own. Only if you send a report yourself with "Report a problem" does it reach us, with exactly the details you tick. Counters and settings stay in your browser. There is no account and no tracking. Once a day Shield fetches a small file of security alerts from its website, so it can warn you with a red dot if your version has a known flaw. You can turn this off in the settings. Every 15 minutes it also loads newly reported scam and malware addresses (as checksums only) and checks pages and downloads against them on your computer; the pages you visit are never sent anywhere. The source code is public on GitHub.
+
+Developed in Germany. Available in more than 20 languages, and it follows the language of your browser.
+
+Pause any time: click the Shield icon in the toolbar or in Opera's extensions menu, then the big round button at the top left. Protection is then off for that site.
+
+Shield is free. If it saves you from pop-up hell, a small tip on the website keeps it going.
+
+Shield builds on uBlock Origin Lite by Raymond Hill (GPL-3.0). Shield is not a virus scanner.

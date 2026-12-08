@@ -1,0 +1,47 @@
+Tous les bloqueurs. Une seule extension.
+
+Shield remplace la pile de bloqueurs de publicités, de bloqueurs de pop-ups, de masqueurs de bandeaux cookies et de modules de sécurité dont vous aviez besoin. Il bloque publicités, traqueurs, bandeaux cookies, pop-ups sournois, faux sites qui imitent les vrais et téléchargements risqués, le tout avec une seule extension, propre et rapide. Fonctionne dans Opera et Opera GX.
+
+CE QUE FAIT SHIELD
+
+Un bloqueur de pop-ups qui comprend les clics
+Beaucoup de sites de streaming et de téléchargement posent un calque invisible sur le lecteur vidéo. Votre clic sur « Lecture » ouvre une publicité dans un nouvel onglet. Shield l'intercepte et affiche un bref avis. Si vous vouliez vraiment cette fenêtre, un clic sur « Ouvrir » la fait revenir.
+
+Publicités et traqueurs
+Shield utilise les listes de filtres éprouvées d'uBlock Origin Lite. Les publicités et les traqueurs connus ne sont jamais chargés, ce qui rend les pages plus légères et plus rapides.
+
+Les bandeaux cookies s'effacent
+Shield masque les bandeaux cookies sans cliquer à votre place : il n'accepte ni ne refuse rien, si bien que les sites qui écartent les visiteurs qui refusent continuent de fonctionner. Les paramètres de suivi comme utm_source ou fbclid sont retirés des liens.
+
+Alerte contre les faux sites
+Des adresses comme paypa1.com, sparkasse-login.xyz ou une adresse PayPal écrite en lettres cyrilliques ne font que ressembler à l'original. Shield compare l'adresse à plus de 300 marques actuellement imitées et affiche une page d'avertissement avec un lien vers le vrai site. Une page inconnue qui se fait passer pour une marque et demande un mot de passe, une carte ou les mots d'un portefeuille crypto reçoit aussi un avertissement, avec les raisons. La vérification se fait entièrement sur votre appareil.
+
+Indices sur les fausses boutiques
+Sur les boutiques en allemand, Shield cherche les mentions légales (Impressum) qui indiquent qui exploite la boutique. Les fausses boutiques les omettent souvent, les vraies presque jamais. Si Shield n'en trouve pas, ni après que vous avez fait défiler la page, ni sur les pages de mentions légales et de contact de la boutique, une carte jaune vous suggère de ne payer qu'avec une protection acheteur. Rien n'est bloqué ; un clic masque la carte ou accorde votre confiance à la boutique pour de bon. À activer dans les paramètres.
+
+Voir ce qui a été bloqué
+Une fois la page chargée, une petite note en haut à droite montre pendant trois secondes ce que Shield y a bloqué, uniquement si quelque chose a vraiment été bloqué. Vous pouvez la désactiver.
+
+Des téléchargements qui demandent d'abord
+Les programmes (.exe, .msi, .bat et plus) et les fichiers déguisés comme facture.pdf.exe sont mis en pause jusqu'à votre décision. Les sites de confiance vont dans une liste d'autorisation.
+
+Les sites dangereux restent fermés
+Si une adresse figure sur une liste de logiciels malveillants, d'hameçonnage ou d'arnaques, Shield arrête la page avant son chargement. Dans ses paramètres, Shield vous emmène aussi directement vers la protection d'Opera contre les sites malveillants.
+
+DNS filtrant, étape par étape
+Choisissez AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare ou votre propre serveur directement dans le menu de Shield. Shield copie l'adresse, ouvre la bonne page des paramètres d'Opera et vous indique où la coller. Les domaines publicitaires échouent alors avant même qu'une connexion ne s'établisse. Opera ne permet pas aux extensions de changer le DNS elles-mêmes : vous collez donc l'adresse une fois vous-même.
+
+Bloquer les demandes de notifications
+Sur demande, les sites ne peuvent plus vous demander l'autorisation d'envoyer des notifications.
+
+VOTRE VIE PRIVÉE
+
+Shield ne collecte aucune donnée et ne nous envoie rien de lui-même. Ce n'est que si vous envoyez vous-même un rapport avec « Signaler un problème » qu'il nous parvient, avec exactement les informations que vous cochez. Les compteurs et les paramètres restent dans votre navigateur. Pas de compte, pas de pistage. Une fois par jour, Shield récupère sur son site un petit fichier d'alertes de sécurité, pour vous prévenir par un point rouge si votre version présente une faille connue. Vous pouvez désactiver cela dans les paramètres. Toutes les 15 minutes, il charge aussi les adresses d'arnaques et de logiciels malveillants signalées récemment (uniquement sous forme de sommes de contrôle) et vérifie pages et téléchargements sur votre ordinateur ; les pages que vous visitez ne sont jamais envoyées nulle part. Le code source est public sur GitHub.
+
+Développé en Allemagne. Disponible dans plus de 20 langues, il suit la langue de votre navigateur.
+
+Pause à tout moment : cliquez sur l'icône Shield dans la barre d'outils ou dans le menu des extensions d'Opera, puis sur le grand bouton rond en haut à gauche. La protection est alors désactivée pour ce site.
+
+Shield est gratuit. S'il vous sauve de l'enfer des pop-ups, un petit pourboire sur le site l'aide à continuer.
+
+Shield s'appuie sur uBlock Origin Lite de Raymond Hill (GPL-3.0). Shield n'est pas un antivirus.

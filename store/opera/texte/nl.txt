@@ -1,0 +1,47 @@
+Alle blokkers. Eén extensie.
+
+Shield vervangt de stapel adblockers, pop-upblokkers, cookiebannerverbergers en beveiligingsextensies die je vroeger nodig had. Het stopt advertenties, trackers, cookiebanners, stiekeme pop-ups, nagemaakte sites en riskante downloads, met één overzichtelijke, snelle extensie. Werkt in Opera en Opera GX.
+
+WAT SHIELD DOET
+
+Pop-upblokker die klikken begrijpt
+Veel stream- en downloadsites leggen een onzichtbare laag over de videospeler. Je klik op "Afspelen" opent dan een advertentie in een nieuw tabblad. Shield vangt dat af en toont een korte melding. Wilde je dat venster toch, dan haalt één klik op "Openen" het terug.
+
+Advertenties en trackers
+Shield gebruikt de beproefde filterlijsten van uBlock Origin Lite. Advertenties en bekende trackers worden nooit geladen, waardoor pagina's lichter en sneller zijn.
+
+Cookiebanners uit beeld
+Shield verbergt cookiebanners zonder voor jou te klikken: het accepteert niets en weigert niets, zodat sites die weigeraars buitensluiten gewoon blijven werken. Trackingparameters zoals utm_source of fbclid worden uit links verwijderd.
+
+Waarschuwing voor nepsites
+Adressen als paypa1.com, sparkasse-login.xyz of een PayPal-adres met Cyrillische letters lijken alleen maar echt. Shield vergelijkt het adres met meer dan 300 merken die op dit moment worden nagemaakt en toont een waarschuwingspagina met een link naar de echte site. Ook een onbekende pagina die zich als merk voordoet en om een wachtwoord, een kaart of de woorden van een wallet vraagt, krijgt een waarschuwing, met de redenen erbij. De controle gebeurt volledig op je apparaat.
+
+Hints over nepwinkels
+Bij Duitstalige webwinkels zoekt Shield naar het colofon (Impressum) dat vermeldt wie de winkel runt. Nepwinkels laten het vaak weg, echte winkels bijna nooit. Vindt Shield er geen, ook niet nadat je naar beneden hebt gescrold en niet op de eigen colofon- en contactpagina's van de winkel, dan raadt een gele kaart aan alleen te betalen met kopersbescherming. Er wordt niets geblokkeerd; één klik verbergt de kaart of vertrouwt de winkel voorgoed. Zet het aan in de instellingen.
+
+Zie wat er is tegengehouden
+Na het laden van een pagina toont een kleine melding rechtsboven drie seconden lang wat Shield daar heeft tegengehouden, alleen als er echt iets is geblokkeerd. Je kunt dit uitzetten.
+
+Downloads die eerst vragen
+Programma's (.exe, .msi, .bat en meer) en vermomde bestanden zoals factuur.pdf.exe wachten tot jij beslist. Sites die je vertrouwt komen op een lijst met toegestane sites.
+
+Gevaarlijke sites blijven dicht
+Staat een adres op een lijst voor malware, phishing of oplichting, dan houdt Shield de pagina tegen voordat die laadt. In de instellingen brengt Shield je ook direct naar Opera's eigen bescherming tegen schadelijke sites.
+
+Filterende DNS, stap voor stap
+Kies AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare of je eigen server direct in het Shield-menu. Shield kopieert het adres, opent de juiste pagina in Opera's instellingen en vertelt je waar je het plakt. Advertentiedomeinen mislukken dan al voordat er een verbinding is. Opera laat extensies de DNS niet zelf wijzigen, dus plak je het adres één keer zelf.
+
+Meldingsverzoeken blokkeren
+Op verzoek kunnen websites niet meer vragen of ze je meldingen mogen sturen.
+
+JE PRIVACY
+
+Shield verzamelt geen gegevens en stuurt ons uit zichzelf niets. Alleen als je zelf een melding verstuurt met "Probleem melden", komt die bij ons aan, met precies de gegevens die je aanvinkt. Tellers en instellingen blijven in je browser. Er is geen account en geen tracking. Eén keer per dag haalt Shield een klein bestand met beveiligingsmeldingen van zijn website, zodat het je met een rode stip kan waarschuwen als jouw versie een bekend lek heeft. Je kunt dit uitzetten in de instellingen. Elke 15 minuten laadt het daarnaast pas gemelde adressen van oplichting en malware (alleen als controlesommen) en controleert het pagina's en downloads op je computer; de pagina's die je bezoekt worden nergens heen gestuurd. De broncode staat openbaar op GitHub.
+
+Ontwikkeld in Duitsland. Beschikbaar in meer dan 20 talen en volgt de taal van je browser.
+
+Pauzeren kan altijd: klik op het Shield-pictogram in de werkbalk of in het extensiemenu van Opera en dan op de grote ronde knop linksboven. De bescherming staat dan uit voor die site.
+
+Shield is gratis. Redt het je van de pop-uphel, dan houdt een kleine fooi via de website het draaiende.
+
+Shield bouwt voort op uBlock Origin Lite van Raymond Hill (GPL-3.0). Shield is geen virusscanner.

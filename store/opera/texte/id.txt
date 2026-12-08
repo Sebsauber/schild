@@ -1,0 +1,47 @@
+Semua pemblokir. Satu ekstensi.
+
+Shield menggantikan tumpukan pemblokir iklan, pemblokir pop-up, penyembunyi banner cookie, dan pengaya keamanan yang dulu Anda butuhkan. Shield menghentikan iklan, pelacak, banner cookie, pop-up licik, situs palsu yang meniru aslinya, dan unduhan berisiko, semuanya dengan satu ekstensi yang rapi dan cepat. Berfungsi di Opera dan Opera GX.
+
+YANG DILAKUKAN SHIELD
+
+Pemblokir pop-up yang memahami klik
+Banyak situs streaming dan unduhan memasang lapisan tak terlihat di atas pemutar video. Klik Anda pada "Putar" malah membuka iklan di tab baru. Shield menangkapnya dan menampilkan pemberitahuan singkat. Jika Anda memang menginginkan jendela itu, satu klik pada "Buka" akan memunculkannya kembali.
+
+Iklan dan pelacak
+Shield memakai daftar filter uBlock Origin Lite yang sudah teruji. Iklan dan pelacak yang dikenal tidak pernah dimuat, sehingga halaman lebih ringan dan lebih cepat.
+
+Banner cookie menyingkir
+Shield menyembunyikan banner cookie tanpa mengeklik apa pun untuk Anda: tidak menerima dan tidak menolak, sehingga situs yang menolak pengunjung yang menolak cookie tetap berfungsi. Parameter pelacakan seperti utm_source atau fbclid dihapus dari tautan.
+
+Peringatan situs palsu
+Alamat seperti paypa1.com, sparkasse-login.xyz, atau alamat PayPal yang ditulis dengan huruf Sirilik hanya terlihat asli. Shield membandingkan alamat dengan lebih dari 300 merek yang sedang ditiru saat ini dan menampilkan halaman peringatan dengan tautan ke situs asli. Halaman tak dikenal yang menyamar sebagai merek dan meminta kata sandi, kartu, atau kata-kata dompet kripto juga mendapat peringatan, lengkap dengan alasannya. Pemeriksaan sepenuhnya berjalan di perangkat Anda.
+
+Petunjuk toko palsu
+Di toko berbahasa Jerman, Shield mencari keterangan hukum (Impressum) yang menyebutkan siapa pengelola toko. Toko palsu sering melewatkannya, toko asli hampir tidak pernah. Jika Shield tidak menemukannya, bahkan setelah Anda menggulir ke bawah dan di halaman keterangan hukum serta kontak milik toko itu sendiri, kartu kuning menyarankan agar Anda hanya membayar dengan perlindungan pembeli. Tidak ada yang diblokir; satu klik menyembunyikan kartu atau memercayai toko itu untuk seterusnya. Aktifkan di setelan.
+
+Lihat apa yang dihentikan
+Setelah halaman selesai dimuat, catatan kecil di kanan atas menampilkan selama tiga detik apa yang dihentikan Shield di sana, hanya jika memang ada yang diblokir. Anda bisa mematikannya.
+
+Unduhan yang bertanya dulu
+Program (.exe, .msi, .bat, dan lainnya) serta file samaran seperti faktur.pdf.exe ditahan sampai Anda memutuskan. Situs yang Anda percayai masuk ke daftar yang diizinkan.
+
+Situs berbahaya tetap tertutup
+Jika sebuah alamat ada di daftar malware, phishing, atau penipuan, Shield menghentikan halaman sebelum dimuat. Di setelannya, Shield juga langsung mengarahkan Anda ke perlindungan Opera sendiri terhadap situs berbahaya.
+
+DNS penyaring, langkah demi langkah
+Pilih AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare, atau server Anda sendiri langsung di menu Shield. Shield menyalin alamatnya, membuka halaman yang tepat di setelan Opera, dan memberi tahu di mana menempelkannya. Domain iklan pun gagal bahkan sebelum koneksi terbentuk. Opera tidak mengizinkan ekstensi mengubah DNS sendiri, jadi Anda menempelkan alamatnya sekali secara manual.
+
+Blokir permintaan notifikasi
+Jika Anda mau, situs web tidak bisa lagi meminta izin untuk mengirimi Anda notifikasi.
+
+PRIVASI ANDA
+
+Shield tidak mengumpulkan data dan tidak mengirim apa pun kepada kami atas inisiatifnya sendiri. Hanya jika Anda sendiri mengirim laporan lewat "Laporkan masalah", laporan itu sampai ke kami, berisi tepat data yang Anda centang. Penghitung dan setelan tetap di browser Anda. Tidak ada akun dan tidak ada pelacakan. Sekali sehari Shield mengambil file kecil berisi peringatan keamanan dari situs webnya, agar bisa memperingatkan Anda dengan titik merah jika versi Anda memiliki celah yang diketahui. Anda bisa mematikannya di setelan. Setiap 15 menit, Shield juga memuat alamat penipuan dan malware yang baru dilaporkan (hanya sebagai checksum) dan memeriksa halaman serta unduhan di komputer Anda; halaman yang Anda kunjungi tidak pernah dikirim ke mana pun. Kode sumbernya terbuka untuk umum di GitHub.
+
+Dikembangkan di Jerman. Tersedia dalam lebih dari 20 bahasa dan mengikuti bahasa browser Anda.
+
+Jeda kapan saja: klik ikon Shield di bilah alat atau di menu ekstensi Opera, lalu tombol bundar besar di kiri atas. Perlindungan untuk situs itu pun nonaktif.
+
+Shield gratis. Jika Shield menyelamatkan Anda dari neraka pop-up, tip kecil di situs webnya membantu Shield terus berjalan.
+
+Shield dibangun di atas uBlock Origin Lite karya Raymond Hill (GPL-3.0). Shield bukan pemindai virus.

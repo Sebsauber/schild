@@ -1,0 +1,47 @@
+Všechny blokátory. Jedno rozšíření.
+
+Shield nahradí hromadu blokátorů reklam, blokátorů vyskakovacích oken, nástrojů na skrývání cookie lišt a bezpečnostních doplňků, které jste dřív potřebovali. Zastaví reklamy, sledovače, cookie lišty, záludná vyskakovací okna, falešné napodobeniny webů i riskantní stahování, a to jedním přehledným a rychlým rozšířením. Funguje v Opeře i Opeře GX.
+
+CO SHIELD DĚLÁ
+
+Blokátor vyskakovacích oken, který rozumí kliknutím
+Mnoho streamovacích a stahovacích webů položí přes přehrávač videa neviditelnou vrstvu. Vaše kliknutí na „Přehrát“ pak otevře reklamu v nové kartě. Shield to zachytí a zobrazí krátké upozornění. Pokud jste okno opravdu chtěli, jedno kliknutí na „Otevřít“ ho vrátí.
+
+Reklamy a sledovače
+Shield používá osvědčené seznamy filtrů uBlock Origin Lite. Reklamy a známé sledovače se vůbec nenačtou, takže stránky jsou lehčí a rychlejší.
+
+Cookie lišty z cesty
+Shield skrývá cookie lišty, aniž by za vás klikal: nic nepřijímá ani neodmítá, takže weby, které odmítající návštěvníky nepustí dovnitř, fungují dál. Sledovací parametry jako utm_source nebo fbclid se z odkazů odstraní.
+
+Varování před falešnými weby
+Adresy jako paypa1.com, sparkasse-login.xyz nebo adresa PayPalu napsaná cyrilicí jen vypadají pravě. Shield porovná adresu s více než 300 značkami, které jsou právě napodobovány, a zobrazí varovnou stránku s odkazem na pravý web. Varování dostane i neznámá stránka, která se vydává za značku a chce heslo, kartu nebo slova k peněžence, včetně důvodů. Kontrola probíhá výhradně ve vašem zařízení.
+
+Upozornění na falešné obchody
+V německy psaných e-shopech hledá Shield tiráž (Impressum), která říká, kdo obchod provozuje. Falešné obchody ji často vynechávají, skutečné téměř nikdy. Pokud ji Shield nenajde, ani když sjedete stránkou dolů, ani na vlastních stránkách obchodu s tiráží a kontakty, žlutá karta doporučí platit jen s ochranou kupujícího. Nic se neblokuje; jedno kliknutí kartu skryje nebo obchodu natrvalo důvěřuje. Zapnete to v nastavení.
+
+Podívejte se, co bylo zastaveno
+Po načtení stránky ukáže malá poznámka vpravo nahoře na tři sekundy, co tam Shield zastavil, ale jen když bylo opravdu něco zablokováno. Můžete ji vypnout.
+
+Stahování, která se nejdřív zeptají
+Programy (.exe, .msi, .bat a další) a maskované soubory jako faktura.pdf.exe počkají, dokud se nerozhodnete. Weby, kterým důvěřujete, přidáte na seznam povolených.
+
+Nebezpečné weby zůstanou zavřené
+Pokud je adresa na seznamu malwaru, phishingu nebo podvodů, Shield stránku zastaví dřív, než se načte. V nastavení vás Shield také přímo zavede k vlastní ochraně Opery před škodlivými weby.
+
+Filtrující DNS krok za krokem
+Vyberte AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare nebo vlastní server přímo v nabídce Shieldu. Shield zkopíruje adresu, otevře správnou stránku v nastavení Opery a řekne vám, kam ji vložit. Reklamní domény pak selžou dřív, než vůbec vznikne spojení. Opera rozšířením nedovoluje měnit DNS samostatně, proto adresu jednou vložíte sami.
+
+Blokování žádostí o oznámení
+Na přání se vás weby už nemohou ptát, zda vám smějí posílat oznámení.
+
+VAŠE SOUKROMÍ
+
+Shield nesbírá žádná data a sám od sebe nám nic neposílá. Jen když sami odešlete hlášení přes „Nahlásit problém“, dorazí k nám, a to přesně s údaji, které zaškrtnete. Počítadla a nastavení zůstávají ve vašem prohlížeči. Žádný účet, žádné sledování. Jednou denně si Shield ze svého webu stáhne malý soubor s bezpečnostními upozorněními, aby vás mohl červenou tečkou varovat, pokud má vaše verze známou chybu. V nastavení to můžete vypnout. Každých 15 minut si také načte nově nahlášené adresy podvodů a malwaru (jen jako kontrolní součty) a porovná s nimi stránky a stahování ve vašem počítači; navštívené stránky se nikam neodesílají. Zdrojový kód je veřejně na GitHubu.
+
+Vyvinuto v Německu. K dispozici ve více než 20 jazycích, řídí se jazykem vašeho prohlížeče.
+
+Pozastavit můžete kdykoli: klikněte na ikonu Shieldu na panelu nástrojů nebo v nabídce rozšíření Opery a pak na velké kulaté tlačítko vlevo nahoře. Ochrana je pak pro daný web vypnutá.
+
+Shield je zdarma. Pokud vás zachrání z pekla vyskakovacích oken, malé spropitné na webu ho udrží v chodu.
+
+Shield staví na uBlock Origin Lite od Raymonda Hilla (GPL-3.0). Shield není antivirus.

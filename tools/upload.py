@@ -41,5 +41,6 @@ for i, dst in ((1, 'englisch'), (2, 'deutsch')):
     (op / dst / 'kurzbeschreibung.txt').write_text(summary.group(i) + '\n', encoding='utf-8', newline='\r\n')
 notes = re.search(r'### Hinweise an die Prüfer.*?```\n(.*?)\n```', opera, re.S).group(1)
 (op / 'hinweise-pruefer.txt').write_text(notes + '\n', encoding='utf-8', newline='\r\n')
+shutil.copytree('store/opera/texte', op / 'weitere-sprachen')
 
 print(sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file()))

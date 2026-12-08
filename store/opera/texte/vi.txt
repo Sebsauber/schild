@@ -1,0 +1,47 @@
+Mọi trình chặn. Một tiện ích.
+
+Shield thay thế cả đống trình chặn quảng cáo, trình chặn cửa sổ bật lên, công cụ ẩn biểu ngữ cookie và tiện ích bảo mật mà trước đây bạn cần. Shield chặn quảng cáo, trình theo dõi, biểu ngữ cookie, cửa sổ bật lên lén lút, trang giả mạo nhái trang thật và các tệp tải xuống rủi ro, tất cả chỉ với một tiện ích gọn gàng, nhanh chóng. Hoạt động trên Opera và Opera GX.
+
+SHIELD LÀM GÌ
+
+Trình chặn cửa sổ bật lên hiểu được cú nhấp
+Nhiều trang xem phim và tải xuống đặt một lớp vô hình lên trình phát video. Cú nhấp vào "Phát" của bạn lại mở quảng cáo trong một thẻ mới. Shield chặn lại và hiện một thông báo ngắn. Nếu bạn thật sự muốn cửa sổ đó, một cú nhấp vào "Mở" sẽ đưa nó trở lại.
+
+Quảng cáo và trình theo dõi
+Shield dùng các danh sách bộ lọc đã được kiểm chứng của uBlock Origin Lite. Quảng cáo và trình theo dõi đã biết không bao giờ được tải, nhờ đó trang nhẹ và nhanh hơn.
+
+Biểu ngữ cookie tránh đường
+Shield ẩn biểu ngữ cookie mà không nhấp thay bạn: không chấp nhận cũng không từ chối, nên các trang chặn người từ chối vẫn hoạt động bình thường. Các tham số theo dõi như utm_source hay fbclid được gỡ khỏi liên kết.
+
+Cảnh báo trang giả mạo
+Những địa chỉ như paypa1.com, sparkasse-login.xyz hay một địa chỉ PayPal viết bằng chữ Kirin chỉ trông giống thật. Shield so sánh địa chỉ với hơn 300 thương hiệu đang bị giả mạo ngay lúc này và hiện trang cảnh báo kèm liên kết đến trang thật. Một trang lạ đội lốt thương hiệu và đòi mật khẩu, thẻ hoặc các từ khôi phục ví cũng bị cảnh báo, kèm lý do. Việc kiểm tra diễn ra hoàn toàn trên thiết bị của bạn.
+
+Gợi ý về cửa hàng giả
+Trên các cửa hàng tiếng Đức, Shield tìm phần thông tin pháp lý (Impressum) cho biết ai điều hành cửa hàng. Cửa hàng giả thường bỏ qua phần này, cửa hàng thật hầu như không bao giờ. Nếu Shield không tìm thấy, kể cả sau khi bạn cuộn xuống và trên các trang thông tin pháp lý và liên hệ của chính cửa hàng, một thẻ màu vàng sẽ gợi ý bạn chỉ thanh toán khi có bảo vệ người mua. Không có gì bị chặn; một cú nhấp sẽ ẩn thẻ hoặc tin tưởng cửa hàng vĩnh viễn. Bật tính năng này trong phần cài đặt.
+
+Xem những gì đã bị chặn
+Sau khi trang tải xong, một ghi chú nhỏ ở góc trên bên phải hiện trong ba giây những gì Shield đã chặn ở đó, chỉ khi thật sự có thứ bị chặn. Bạn có thể tắt nó.
+
+Tệp tải xuống hỏi trước
+Chương trình (.exe, .msi, .bat và hơn thế) và các tệp ngụy trang như hoadon.pdf.exe được tạm dừng cho đến khi bạn quyết định. Các trang bạn tin cậy được đưa vào danh sách cho phép.
+
+Trang nguy hiểm vẫn bị chặn
+Nếu một địa chỉ nằm trong danh sách phần mềm độc hại, lừa đảo giả mạo hay gian lận, Shield chặn trang trước khi nó tải. Trong phần cài đặt, Shield cũng đưa bạn thẳng đến tính năng bảo vệ của chính Opera trước các trang độc hại.
+
+DNS lọc, từng bước một
+Chọn AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare hoặc máy chủ của riêng bạn ngay trong menu Shield. Shield sao chép địa chỉ, mở đúng trang trong cài đặt của Opera và chỉ cho bạn chỗ dán. Khi đó, các tên miền quảng cáo thất bại ngay cả trước khi kết nối được thiết lập. Opera không cho tiện ích tự đổi DNS, nên bạn tự dán địa chỉ một lần.
+
+Chặn yêu cầu thông báo
+Nếu bạn muốn, các trang web sẽ không thể xin phép gửi thông báo cho bạn nữa.
+
+QUYỀN RIÊNG TƯ CỦA BẠN
+
+Shield không thu thập dữ liệu và không tự gửi gì cho chúng tôi. Chỉ khi chính bạn gửi báo cáo bằng "Báo cáo sự cố" thì báo cáo mới đến tay chúng tôi, với đúng những thông tin bạn đánh dấu. Bộ đếm và cài đặt nằm lại trong trình duyệt của bạn. Không có tài khoản, không theo dõi. Mỗi ngày một lần, Shield tải từ trang web của mình một tệp nhỏ chứa cảnh báo bảo mật, để có thể báo cho bạn bằng một chấm đỏ nếu phiên bản của bạn có lỗi đã biết. Bạn có thể tắt điều này trong cài đặt. Cứ 15 phút, Shield cũng tải các địa chỉ lừa đảo và phần mềm độc hại mới được báo cáo (chỉ dưới dạng tổng kiểm tra) và kiểm tra trang cùng tệp tải xuống ngay trên máy tính của bạn; các trang bạn truy cập không bao giờ bị gửi đi đâu cả. Mã nguồn được công khai trên GitHub.
+
+Phát triển tại Đức. Có hơn 20 ngôn ngữ và tự theo ngôn ngữ của trình duyệt.
+
+Tạm dừng bất cứ lúc nào: nhấp vào biểu tượng Shield trên thanh công cụ hoặc trong menu tiện ích của Opera, rồi nhấp vào nút tròn lớn ở góc trên bên trái. Khi đó tính năng bảo vệ sẽ tắt cho trang đó.
+
+Shield miễn phí. Nếu Shield cứu bạn khỏi địa ngục cửa sổ bật lên, một khoản ủng hộ nhỏ trên trang web sẽ giúp Shield tiếp tục phát triển.
+
+Shield được xây dựng dựa trên uBlock Origin Lite của Raymond Hill (GPL-3.0). Shield không phải là trình quét virus.
