@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Bestand downloaden",
  "dnsLater": "Later",
  "dnsStep1": "Als Chrome het vraagt, kies 'Behouden'.",
- "dnsStep2": "Open Schild-DNS.cmd. Waarschuwt Windows, klik dan op 'Meer informatie' en daarna 'Toch uitvoeren'.",
+ "dnsStep2": "Open Shield-DNS.cmd. Waarschuwt Windows, klik dan op 'Meer informatie' en daarna 'Toch uitvoeren'.",
  "dnsStep3": "Klaar, dit venster merkt het vanzelf. Chrome toont dan 'Beheerd door je organisatie', dat is deze instelling.",
  "dnsWait": "Chrome schakelt binnen 15 minuten. Direct kan het daar met 'Beleid opnieuw laden'.",
  "dnsNow": "Beleid openen",

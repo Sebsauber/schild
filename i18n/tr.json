@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Dosyayı indir",
  "dnsLater": "Sonra",
  "dnsStep1": "Chrome sorarsa \"Sakla\"yı seçin.",
- "dnsStep2": "Schild-DNS.cmd dosyasını açın. Windows uyarırsa \"Ek bilgi\"ye, sonra \"Yine de çalıştır\"a tıklayın.",
+ "dnsStep2": "Shield-DNS.cmd dosyasını açın. Windows uyarırsa \"Ek bilgi\"ye, sonra \"Yine de çalıştır\"a tıklayın.",
  "dnsStep3": "Tamam, bu pencere bunu kendisi fark eder. Chrome ardından \"Kuruluşunuz tarafından yönetiliyor\" gösterir, bu o ayardır.",
  "dnsWait": "Chrome 15 dakika içinde geçer. Hemen geçmek için oradaki \"Politikaları yeniden yükle\" düğmesine basın.",
  "dnsNow": "Politikaları aç",

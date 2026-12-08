@@ -2,7 +2,7 @@
   const site = h => h.replace(/^www\./, '').split('.').slice(/\.(com?|org|net|gov|edu|ac|ne|or)\.[a-z]{2}$/.test(h) ? -3 : -2).join('.');
   const anc = location.ancestorOrigins ?? [];
   const home = site(new URL(anc[anc.length - 1] ?? location.href).hostname);
-  // After Schild is updated or reloaded, this copy keeps running in tabs that were open, but can no longer reach the
+  // After Shield is updated or reloaded, this copy keeps running in tabs that were open, but can no longer reach the
   // extension: chrome.runtime.id is gone and sendMessage throws at once ("Extension context invalidated"). It goes quiet then.
   const post = m => { if (!chrome.runtime?.id) return; try { chrome.runtime.sendMessage(m).catch(() => {}); } catch {} };
   const send = (what, url) => post({ what: `schild:${what}`, url });

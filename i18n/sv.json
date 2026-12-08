@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Hämta fil",
  "dnsLater": "Senare",
  "dnsStep1": "Om Chrome frågar, välj ”Behåll”.",
- "dnsStep2": "Öppna Schild-DNS.cmd. Om Windows varnar, klicka på ”Mer information” och sedan ”Kör ändå”.",
+ "dnsStep2": "Öppna Shield-DNS.cmd. Om Windows varnar, klicka på ”Mer information” och sedan ”Kör ändå”.",
  "dnsStep3": "Klart, det här fönstret märker det själv. Chrome visar sedan ”Hanteras av din organisation”, det är den här inställningen.",
  "dnsWait": "Chrome byter inom 15 minuter. Direkt: knappen ”Läs in principer igen” där.",
  "dnsNow": "Öppna principer",

@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Tải tệp",
  "dnsLater": "Để sau",
  "dnsStep1": "Nếu Chrome hỏi, chọn \"Giữ lại\".",
- "dnsStep2": "Mở Schild-DNS.cmd. Nếu Windows cảnh báo, nhấn \"Thông tin khác\" rồi \"Vẫn chạy\".",
+ "dnsStep2": "Mở Shield-DNS.cmd. Nếu Windows cảnh báo, nhấn \"Thông tin khác\" rồi \"Vẫn chạy\".",
  "dnsStep3": "Xong, cửa sổ này tự nhận ra. Chrome sẽ hiện \"Do tổ chức của bạn quản lý\", đó chính là cài đặt này.",
  "dnsWait": "Chrome chuyển trong vòng 15 phút. Muốn chuyển ngay, nhấn \"Tải lại chính sách\" ở đó.",
  "dnsNow": "Mở chính sách",

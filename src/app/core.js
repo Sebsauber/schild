@@ -51,7 +51,7 @@ async function count(tab, k, by = 1) {
 
 // Store builds cannot use onRuleMatchedDebug (unpacked only), so every count comes from getMatchedRules.
 // Chrome allows it 20 times in 10 minutes (calls from a user gesture, like opening the popup, are free).
-// So one call fetches the matches of all tabs, Schild keeps its own tally of calls, and when the budget is
+// So one call fetches the matches of all tabs, Shield keeps its own tally of calls, and when the budget is
 // spent it waits for an alarm. Matches stay readable for at least five minutes, so nothing is lost.
 const QUOTA = 18, WINDOW = 10 * 60e3, ALARM = 'schild:count';
 let queue = Promise.resolve();
@@ -83,7 +83,7 @@ const later = async when => {
   if (!a || a.scheduledTime > when) chrome.alarms.create(ALARM, { when });
 };
 
-// matched: handed over by the popup. Without it Schild asks Chrome itself, if the budget allows.
+// matched: handed over by the popup. Without it Shield asks Chrome itself, if the budget allows.
 function tally(matched) {
   return queue = queue.then(async () => {
     if (!matched) {
@@ -191,11 +191,11 @@ async function setup() {
   const lines = [
     '@echo off',
     'setlocal',
-    'set "D=%LOCALAPPDATA%\\Schild"',
+    'set "D=%LOCALAPPDATA%\\Shield"',
     'if not exist "%D%" mkdir "%D%"',
     'more +LINES "%~f0" > "%D%\\dns.ps1"',
     '> "%D%\\dns.cmd" echo @powershell -NoProfile -ExecutionPolicy Bypass -File "%%~dp0dns.ps1"',
-    `> "%D%\\host.json" echo {"name":"de.schild.dns","description":"Schild DNS","path":"dns.cmd","type":"stdio","allowed_origins":[${origins}]}`,
+    `> "%D%\\host.json" echo {"name":"de.schild.dns","description":"Shield DNS","path":"dns.cmd","type":"stdio","allowed_origins":[${origins}]}`,
     '> "%D%\\uninstall.cmd" echo @reg delete "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\de.schild.dns" /f ^>nul 2^>^&1',
     '>> "%D%\\uninstall.cmd" echo @reg delete "HKCU\\Software\\Policies\\Google\\Chrome" /v DnsOverHttpsMode /f ^>nul 2^>^&1',
     '>> "%D%\\uninstall.cmd" echo @reg delete "HKCU\\Software\\Policies\\Google\\Chrome" /v DnsOverHttpsTemplates /f ^>nul 2^>^&1',
@@ -218,7 +218,7 @@ async function setup() {
   const bytes = new TextEncoder().encode(text);
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
-  return chrome.downloads.download({ url: `data:application/octet-stream;base64,${btoa(bin)}`, filename: 'Schild-DNS.cmd', conflictAction: 'overwrite' });
+  return chrome.downloads.download({ url: `data:application/octet-stream;base64,${btoa(bin)}`, filename: 'Shield-DNS.cmd', conflictAction: 'overwrite' });
 }
 
 const FEED ='https://sebsauber.github.io/schild/update.json';
@@ -328,7 +328,7 @@ chrome.webNavigation.onCompleted.addListener(({ tabId, frameId }) => frameId ===
 chrome.tabs.onRemoved.addListener(async id => delete (await state()).tabs[id]);
 
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  if (item.byExtensionId === chrome.runtime.id) return suggest({ filename: 'Schild-DNS.cmd', conflictAction: 'overwrite' });
+  if (item.byExtensionId === chrome.runtime.id) return suggest({ filename: 'Shield-DNS.cmd', conflictAction: 'overwrite' });
   inspect(item).finally(() => suggest());
   return true;
 });

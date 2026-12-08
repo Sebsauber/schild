@@ -27,7 +27,7 @@ const base = read(`${engine}/manifest.json`), own = read(at('src/manifest.json')
 const rules = base.declarative_net_request.rule_resources;
 const details = read(`${dist}/rulesets/ruleset-details.json`);
 
-// Schild's own link list (tools/links.txt): tracking parameters the AdGuard list misses, in the same form as AdGuard's rules
+// Shield's own link list (tools/links.txt): tracking parameters the AdGuard list misses, in the same form as AdGuard's rules
 const lines = readFileSync(at('tools/links.txt'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => l.split(/\s+/));
 const adguard = new Set(read(`${dist}/rulesets/main/adguard-spyware-url.json`).filter(r => !r.condition.requestDomains && !r.condition.initiatorDomains)
   .flatMap(r => r.action.redirect?.transform?.queryTransform?.removeParams ?? []));
@@ -38,7 +38,7 @@ writeFileSync(`${dist}/rulesets/main/schild-links.json`, JSON.stringify(lines.ma
   condition: { urlFilter: `^${p}=`, resourceTypes: ['image', 'main_frame', 'sub_frame', 'xmlhttprequest'], ...d.length && { requestDomains: d } },
 }))));
 rules.push({ id: 'schild-links', enabled: true, path: '/rulesets/main/schild-links.json' });
-details.push({ id: 'schild-links', name: 'Schild – Link-Tracker', group: 'privacy', enabled: true, homeURL: 'https://github.com/Sebsauber/schild',
+details.push({ id: 'schild-links', name: 'Shield – Link-Tracker', group: 'privacy', enabled: true, homeURL: 'https://github.com/Sebsauber/schild',
   filters: { total: lines.length, accepted: lines.length, rejected: 0 }, rules: { total: lines.length, plain: lines.length, regex: 0, rejected: 0 }, css: { generic: 0, specific: 0 } });
 for (const r of [...rules, ...details]) r.enabled ||= EXTRA.includes(r.id);
 
@@ -117,15 +117,15 @@ for (const l of readdirSync(`${dist}/_locales`)) {
 }
 
 if (process.argv.includes('--zip')) {
-  const zip = at(`schild-${own.version}.zip`);
+  const zip = at(`shield-${own.version}.zip`);
   rmSync(zip, { force: true });
   tar('-a', '-cf', zip, '-C', dist, ...readdirSync(dist));
   const { key, ...store } = read(`${dist}/manifest.json`);
   writeFileSync(`${dist}/manifest.json`, JSON.stringify(store, null, 1));
-  rmSync(at(`schild-store-${own.version}.zip`), { force: true });
-  tar('-a', '-cf', at(`schild-store-${own.version}.zip`), '-C', dist, ...readdirSync(dist));
+  rmSync(at(`shield-store-${own.version}.zip`), { force: true });
+  tar('-a', '-cf', at(`shield-store-${own.version}.zip`), '-C', dist, ...readdirSync(dist));
   writeFileSync(`${dist}/manifest.json`, JSON.stringify({ ...store, key }, null, 1));
-  const entries = tar('-tf', at(`schild-store-${own.version}.zip`)).toString().split(/\r?\n/);
+  const entries = tar('-tf', at(`shield-store-${own.version}.zip`)).toString().split(/\r?\n/);
   if (!entries.includes('manifest.json')) throw new Error('store zip: manifest.json is not at the root');
   const need = [...JSON.stringify(store).matchAll(/__MSG_(\w+)__/g)].map(m => m[1].toLowerCase());
   for (const l of readdirSync(`${dist}/_locales`)) {
@@ -133,7 +133,7 @@ if (process.argv.includes('--zip')) {
     const gap = need.filter(k => !has.has(k));
     if (gap.length) throw new Error(`store zip: locale ${l} lacks ${gap.join(', ')}`);
   }
-  rmSync(at('schild-dns.zip'), { force: true });
-  tar('-a', '-cf', at('schild-dns.zip'), '-C', at('helper'), ...readdirSync(at('helper')));
+  rmSync(at('shield-dns.zip'), { force: true });
+  tar('-a', '-cf', at('shield-dns.zip'), '-C', at('helper'), ...readdirSync(at('helper')));
   console.log(zip);
 }

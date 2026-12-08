@@ -8,12 +8,12 @@ const img = (lang, name) => pathToFileURL(at(`.cache/store/${lang}/${name}-light
 
 const copy = {
   de: {
-    brand: 'Schild',
+    brand: 'Shield',
     made: 'Entwickelt in Deutschland. Für deine Privatsphäre.',
     slides: [
-      ['Alle Blocker. Eine Erweiterung.', 'Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads. Alles in Schild.', 'hero', true],
+      ['Alle Blocker. Eine Erweiterung.', 'Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, Betrugsseiten und gefährliche Downloads. Alles in Shield.', 'hero', true],
       ['Klick auf Play. Kein neuer Tab.', 'Unsichtbare Flächen über Videoplayern öffnen keine Werbetabs mehr. Wolltest du das Fenster doch, reicht ein Klick.', 'trap'],
-      ['Falsches PayPal? Schild merkt es.', 'Nachgemachte Adressen von Banken, Shops und Paketdiensten fallen auf, auch mit Buchstaben aus fremden Alphabeten. Geprüft wird auf deinem Gerät.', 'fake'],
+      ['Falsches PayPal? Shield merkt es.', 'Nachgemachte Adressen von Banken, Shops und Paketdiensten fallen auf, auch mit Buchstaben aus fremden Alphabeten. Geprüft wird auf deinem Gerät.', 'fake'],
       ['Downloads mit Rückfrage.', 'Programme und getarnte Dateien wie rechnung.pdf.exe warten, bis du entscheidest.', 'download'],
       ['DNS mit Filter, direkt im Menü.', 'Einmal eine kleine Datei starten, dann wechselst du zwischen AdGuard DNS, DNS4EU, Mullvad und Quad9 mit einem Klick. Nur unter Windows.', 'dnspanel', true],
     ],

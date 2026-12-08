@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Get file",
  "dnsLater": "Later",
  "dnsStep1": "If Chrome asks, choose “Keep”.",
- "dnsStep2": "Open Schild-DNS.cmd. If Windows warns you, click “More info”, then “Run anyway”.",
+ "dnsStep2": "Open Shield-DNS.cmd. If Windows warns you, click “More info”, then “Run anyway”.",
  "dnsStep3": "Done, this window notices it by itself. Chrome will then say “Managed by your organization”, which is this setting.",
  "dnsWait": "Chrome switches within 15 minutes. To switch right away, press “Reload policies” there.",
  "dnsNow": "Open policies",

@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Unduh file",
  "dnsLater": "Nanti",
  "dnsStep1": "Jika Chrome bertanya, pilih \"Simpan\".",
- "dnsStep2": "Buka Schild-DNS.cmd. Jika Windows memperingatkan, klik \"Info selengkapnya\" lalu \"Tetap jalankan\".",
+ "dnsStep2": "Buka Shield-DNS.cmd. Jika Windows memperingatkan, klik \"Info selengkapnya\" lalu \"Tetap jalankan\".",
  "dnsStep3": "Selesai, jendela ini mengetahuinya sendiri. Chrome lalu menampilkan \"Dikelola oleh organisasi Anda\", itulah setelan ini.",
  "dnsWait": "Chrome beralih dalam 15 menit. Untuk langsung beralih, tekan \"Muat ulang kebijakan\" di sana.",
  "dnsNow": "Buka kebijakan",

@@ -1,4 +1,4 @@
-# Tracking parameters that the AdGuard list misses, stripped from every link Schild opens.
+# Tracking parameters that the AdGuard list misses, stripped from every link Shield opens.
 # One parameter per line; domains after it limit it to those sites. Only pure tracking, never something a page needs.
 # Checked against adguard-spyware-url on 2026-12-05 (the build warns when AdGuard covers one of these by now).
 li_fat_id

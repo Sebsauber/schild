@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Transferir ficheiro",
  "dnsLater": "Mais tarde",
  "dnsStep1": "Se o Chrome perguntar, escolha \"Manter\".",
- "dnsStep2": "Abra Schild-DNS.cmd. Se o Windows avisar, clique em \"Mais informações\" e depois em \"Executar mesmo assim\".",
+ "dnsStep2": "Abra Shield-DNS.cmd. Se o Windows avisar, clique em \"Mais informações\" e depois em \"Executar mesmo assim\".",
  "dnsStep3": "Concluído, esta janela deteta-o sozinha. O Chrome mostrará \"Gerido pela sua organização\", que é esta definição.",
  "dnsWait": "O Chrome muda em até 15 minutos. Para mudar já, clique aí em \"Recarregar políticas\".",
  "dnsNow": "Abrir políticas",

@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Pobierz plik",
  "dnsLater": "Później",
  "dnsStep1": "Jeśli Chrome zapyta, wybierz „Zachowaj”.",
- "dnsStep2": "Otwórz Schild-DNS.cmd. Jeśli Windows ostrzeże, kliknij „Więcej informacji”, a potem „Uruchom mimo to”.",
+ "dnsStep2": "Otwórz Shield-DNS.cmd. Jeśli Windows ostrzeże, kliknij „Więcej informacji”, a potem „Uruchom mimo to”.",
  "dnsStep3": "Gotowe, to okno samo to zauważy. Chrome pokaże wtedy „Zarządzane przez Twoją organizację”, to właśnie to ustawienie.",
  "dnsWait": "Chrome przełączy się w ciągu 15 minut. Od razu: tam przycisk „Załaduj ponownie zasady”.",
  "dnsNow": "Otwórz zasady",

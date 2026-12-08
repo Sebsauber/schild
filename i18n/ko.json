@@ -104,7 +104,7 @@
  "dnsSetupBtn": "파일 받기",
  "dnsLater": "나중에",
  "dnsStep1": "Chrome이 물으면 '유지'를 선택하세요.",
- "dnsStep2": "Schild-DNS.cmd를 여세요. Windows가 경고하면 '추가 정보'를 누른 다음 '실행'을 누르세요.",
+ "dnsStep2": "Shield-DNS.cmd를 여세요. Windows가 경고하면 '추가 정보'를 누른 다음 '실행'을 누르세요.",
  "dnsStep3": "완료되면 이 창이 스스로 알아챕니다. Chrome에 '조직에서 관리함'이 표시되는데, 바로 이 설정입니다.",
  "dnsWait": "Chrome은 15분 안에 전환합니다. 바로 전환하려면 그곳에서 '정책 새로고침'을 누르세요.",
  "dnsNow": "정책 열기",

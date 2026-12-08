@@ -104,7 +104,7 @@
  "dnsSetupBtn": "Baixar arquivo",
  "dnsLater": "Depois",
  "dnsStep1": "Se o Chrome perguntar, escolha \"Manter\".",
- "dnsStep2": "Abra Schild-DNS.cmd. Se o Windows avisar, clique em \"Mais informações\" e depois em \"Executar assim mesmo\".",
+ "dnsStep2": "Abra Shield-DNS.cmd. Se o Windows avisar, clique em \"Mais informações\" e depois em \"Executar assim mesmo\".",
  "dnsStep3": "Pronto, esta janela percebe sozinha. O Chrome mostrará \"Gerenciado pela sua organização\", que é esta configuração.",
  "dnsWait": "O Chrome muda em até 15 minutos. Para mudar na hora, clique lá em \"Recarregar políticas\".",
  "dnsNow": "Abrir políticas",

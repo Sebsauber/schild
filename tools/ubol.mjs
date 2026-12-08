@@ -41,7 +41,7 @@ if (!process.argv.includes('--engine')) {
   set('package.json', 1);
   set('package-lock.json', 2);
 }
-console.log(`uBOL ${pinned} -> ${tag}, Schild ${version}`);
+console.log(`uBOL ${pinned} -> ${tag}, Shield ${version}`);
 out('ubol', tag);
 out('old', pinned);
 out('version', version);

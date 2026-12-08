@@ -1,13 +1,13 @@
-# Schild im Chrome Web Store einreichen
+# Shield im Chrome Web Store einreichen
 
 Dauer: etwa 15 Minuten. Alles, was du brauchst, liegt in diesem Ordner.
 
 Alles für das Formular sammelt `python tools/upload.py` im Ordner `hochladen` (mit ANLEITUNG.txt).
 
-1. https://chrome.google.com/webstore/devconsole öffnen, **Neues Element**, `schild-store-1.0.0.zip` aus dem Projektordner hochladen.
+1. https://chrome.google.com/webstore/devconsole öffnen, **Neues Element**, `shield-store-<Version>.zip` mit der höchsten Nummer aus dem Projektordner hochladen.
 2. Die Adresse im Browser enthält jetzt die ID (32 Buchstaben). Im Projektordner ausführen:
    `npm run store -- <ID>`
-   Das trägt den Store-Link auf der Webseite und im README ein, erlaubt der ID das DNS-Hilfsprogramm, baut neu, committet, pusht und ersetzt `schild-dns.zip` im GitHub-Release.
+   Das trägt den Store-Link auf der Webseite und im README ein, erlaubt der ID das DNS-Hilfsprogramm, baut neu, committet, pusht und ersetzt `shield-dns.zip` im GitHub-Release.
 3. Die Felder unten ausfüllen, Bilder hochladen, **Zur Überprüfung einreichen**.
 
 Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in allen Sprachen der Erweiterung.
@@ -82,51 +82,51 @@ Shield builds on uBlock Origin Lite by Raymond Hill (GPL-3.0). Shield is not a v
 ```
 Alle Blocker. Eine Erweiterung.
 
-Schild ersetzt den Stapel aus Werbeblockern, Pop-up-Blockern, Cookie-Banner-Ausblendern und Sicherheits-Erweiterungen, den du bisher gebraucht hast. Es stoppt Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte Seiten und riskante Downloads, mit einer einzigen schlanken Erweiterung.
+Shield ersetzt den Stapel aus Werbeblockern, Pop-up-Blockern, Cookie-Banner-Ausblendern und Sicherheits-Erweiterungen, den du bisher gebraucht hast. Es stoppt Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte Seiten und riskante Downloads, mit einer einzigen schlanken Erweiterung.
 
 WAS SCHILD MACHT
 
 Pop-up-Sperre, die Klicks versteht
-Viele Streaming- und Downloadseiten legen eine unsichtbare Fläche über den Player. Dein Klick auf „Play“ öffnet dann Werbung in einem neuen Tab. Schild fängt ihn ab und meldet sich kurz. Wolltest du das Fenster doch, reicht ein Klick auf „Öffnen“.
+Viele Streaming- und Downloadseiten legen eine unsichtbare Fläche über den Player. Dein Klick auf „Play“ öffnet dann Werbung in einem neuen Tab. Shield fängt ihn ab und meldet sich kurz. Wolltest du das Fenster doch, reicht ein Klick auf „Öffnen“.
 
 Werbung und Tracker
-Schild nutzt die bewährten Filterlisten von uBlock Origin Lite. Werbung und bekannte Tracker lädt Chrome gar nicht erst, Seiten werden leichter und schneller.
+Shield nutzt die bewährten Filterlisten von uBlock Origin Lite. Werbung und bekannte Tracker lädt Chrome gar nicht erst, Seiten werden leichter und schneller.
 
 Cookie-Banner aus dem Weg
-Schild blendet Cookie-Banner aus, ohne für dich zu klicken: Es stimmt weder zu noch lehnt es ab. So bleiben auch Seiten offen, die Besucher nach einem Nein aussperren. Tracking-Anhänge wie utm_source oder fbclid verschwinden aus Links.
+Shield blendet Cookie-Banner aus, ohne für dich zu klicken: Es stimmt weder zu noch lehnt es ab. So bleiben auch Seiten offen, die Besucher nach einem Nein aussperren. Tracking-Anhänge wie utm_source oder fbclid verschwinden aus Links.
 
 Warnung vor nachgemachten Seiten
-Adressen wie paypa1.com, sparkasse-login.xyz oder eine PayPal-Adresse mit kyrillischen Buchstaben sehen nur echt aus. Schild vergleicht die Adresse mit über 300 Marken, die gerade nachgemacht werden, und zeigt eine Warnseite mit Link zur echten Seite. Fragt eine unbekannte Seite nach Passwort, Karte oder Wallet-Wörtern und gibt sich als Marke aus, warnt Schild ebenfalls und nennt die Gründe. Geprüft wird nur auf deinem Gerät.
+Adressen wie paypa1.com, sparkasse-login.xyz oder eine PayPal-Adresse mit kyrillischen Buchstaben sehen nur echt aus. Shield vergleicht die Adresse mit über 300 Marken, die gerade nachgemacht werden, und zeigt eine Warnseite mit Link zur echten Seite. Fragt eine unbekannte Seite nach Passwort, Karte oder Wallet-Wörtern und gibt sich als Marke aus, warnt Shield ebenfalls und nennt die Gründe. Geprüft wird nur auf deinem Gerät.
 
 Hinweis bei Fake-Shops
-Auf deutschsprachigen Shops sucht Schild das Impressum, also die Angabe, wer hinter dem Shop steht. Bei Fake-Shops fehlt es oft, bei echten Shops fast nie. Findet Schild keins, auch nicht nach dem Herunterscrollen und auf den Impressum- und Kontaktseiten des Shops, rät eine gelbe Karte, nur mit Käuferschutz zu bezahlen. Gesperrt wird nichts. Ein Klick blendet die Karte aus oder merkt sich den Shop als vertrauenswürdig. Einschalten lässt sich der Hinweis in den Einstellungen.
+Auf deutschsprachigen Shops sucht Shield das Impressum, also die Angabe, wer hinter dem Shop steht. Bei Fake-Shops fehlt es oft, bei echten Shops fast nie. Findet Shield keins, auch nicht nach dem Herunterscrollen und auf den Impressum- und Kontaktseiten des Shops, rät eine gelbe Karte, nur mit Käuferschutz zu bezahlen. Gesperrt wird nichts. Ein Klick blendet die Karte aus oder merkt sich den Shop als vertrauenswürdig. Einschalten lässt sich der Hinweis in den Einstellungen.
 
 Sehen, was gestoppt wurde
-Nach dem Laden einer Seite zeigt eine kleine Meldung oben rechts drei Sekunden lang, was Schild dort gestoppt hat, aber nur, wenn wirklich etwas blockiert wurde. Lässt sich abschalten.
+Nach dem Laden einer Seite zeigt eine kleine Meldung oben rechts drei Sekunden lang, was Shield dort gestoppt hat, aber nur, wenn wirklich etwas blockiert wurde. Lässt sich abschalten.
 
 Downloads mit Rückfrage
-Programme (.exe, .msi, .bat und mehr) und getarnte Dateien wie rechnung.pdf.exe hält Schild an, bis du entscheidest. Seiten, denen du vertraust, kommen auf eine Liste.
+Programme (.exe, .msi, .bat und mehr) und getarnte Dateien wie rechnung.pdf.exe hält Shield an, bis du entscheidest. Seiten, denen du vertraust, kommen auf eine Liste.
 
 Gefährliche Seiten bleiben zu
-Steht eine Adresse auf einer Liste für Schadsoftware, Phishing oder Betrug, stoppt Schild die Seite, bevor sie lädt. Außerdem zeigt Schild, ob Chromes eigener Schutz Safe Browsing eingeschaltet ist.
+Steht eine Adresse auf einer Liste für Schadsoftware, Phishing oder Betrug, stoppt Shield die Seite, bevor sie lädt. Außerdem zeigt Shield, ob Chromes eigener Schutz Safe Browsing eingeschaltet ist.
 
 DNS mit Filter per Klick
-Stell das sichere DNS von Chrome direkt im Schild-Menü auf AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder einen eigenen Server um. Werbeadressen fallen dann schon vor dem Verbindungsaufbau weg. Chrome lässt Erweiterungen das DNS nicht selbst ändern, deshalb gibt dir Schild eine kleine Datei, die du einmal startest (nur Windows). Sie bleibt in deinem Benutzerordner und lässt sich wieder entfernen.
+Stell das sichere DNS von Chrome direkt im Shield-Menü auf AdGuard DNS, DNS4EU, Mullvad, Quad9, Cloudflare oder einen eigenen Server um. Werbeadressen fallen dann schon vor dem Verbindungsaufbau weg. Chrome lässt Erweiterungen das DNS nicht selbst ändern, deshalb gibt dir Shield eine kleine Datei, die du einmal startest (nur Windows). Sie bleibt in deinem Benutzerordner und lässt sich wieder entfernen.
 
 Benachrichtigungen sperren
 Auf Wunsch dürfen Webseiten nicht mehr fragen, ob sie dir Mitteilungen schicken.
 
 DEINE PRIVATSPHÄRE
 
-Schild sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Schild von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Alle 15 Minuten lädt es außerdem neu gemeldete Betrugs- und Schadsoftware-Adressen (nur als Prüfsummen) und prüft Seiten und Downloads damit auf deinem Rechner; welche Seiten du besuchst, geht nirgendwohin. Der Quellcode ist öffentlich auf GitHub.
+Shield sammelt keine Daten und schickt nichts an uns. Zähler und Einstellungen bleiben in deinem Browser. Es gibt kein Konto und kein Tracking. Einmal am Tag holt Shield von seiner Webseite eine kleine Datei mit Sicherheitswarnungen, damit es dich mit einem roten Punkt warnen kann, falls deine Version eine bekannte Lücke hat. Das lässt sich in den Einstellungen abschalten. Alle 15 Minuten lädt es außerdem neu gemeldete Betrugs- und Schadsoftware-Adressen (nur als Prüfsummen) und prüft Seiten und Downloads damit auf deinem Rechner; welche Seiten du besuchst, geht nirgendwohin. Der Quellcode ist öffentlich auf GitHub.
 
-Entwickelt in Deutschland. In über 20 Sprachen verfügbar, Schild richtet sich nach der Sprache deines Browsers.
+Entwickelt in Deutschland. In über 20 Sprachen verfügbar, Shield richtet sich nach der Sprache deines Browsers.
 
-Jederzeit pausieren: Schild-Symbol anklicken, dann auf das große Schild. Damit ist der Schutz für diese Seite aus.
+Jederzeit pausieren: Shield-Symbol in der Leiste anklicken, dann auf den großen runden Knopf links oben. Damit ist der Schutz für diese Seite aus.
 
-Schild ist kostenlos. Wenn es dir Ärger mit Pop-ups erspart, hält ein kleines Trinkgeld auf der Webseite es am Laufen.
+Shield ist kostenlos. Wenn es dir Ärger mit Pop-ups erspart, hält ein kleines Trinkgeld auf der Webseite es am Laufen.
 
-Schild baut auf uBlock Origin Lite von Raymond Hill auf (GPL-3.0). Schild ist kein Virenscanner.
+Shield baut auf uBlock Origin Lite von Raymond Hill auf (GPL-3.0). Shield ist kein Virenscanner.
 ```
 
 ## Tab „Datenschutz“
@@ -134,7 +134,7 @@ Schild baut auf uBlock Origin Lite von Raymond Hill auf (GPL-3.0). Schild ist ke
 **Einziger Zweck (Single purpose):**
 
 ```
-Schild protects the user while browsing: it blocks ads, trackers, cookie banners, deceptive pop-ups, known malicious sites and look-alike phishing addresses, and pauses risky downloads until the user confirms them.
+Shield protects the user while browsing: it blocks ads, trackers, cookie banners, deceptive pop-ups, known malicious sites and look-alike phishing addresses, and pauses risky downloads until the user confirms them.
 ```
 
 **Begründungen für die Berechtigungen:**
@@ -162,7 +162,7 @@ Schild protects the user while browsing: it blocks ads, trackers, cookie banners
 
 **Remote-Code:** Nein, ich verwende keinen Remote-Code. (Alle Filter und Skripte sind im Paket. Die Adresslisten `phish.bin`, `fresh.bin` (alle 15 Minuten) und `malware.bin` und die tägliche Ausnahmeliste `exempt.bin` sind reine Daten, Prüfsummen von Adressen, kein ausführbarer Code.)
 
-**Datennutzung:** Nichts ankreuzen, Schild erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` und der Abruf der Adresslisten alle 15 Minuten schicken nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen. Der Abgleich mit besuchten Seiten passiert nur lokal.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
+**Datennutzung:** Nichts ankreuzen, Shield erhebt keine der aufgeführten Daten. (Die tägliche Abfrage der `update.json` und der Abruf der Adresslisten alle 15 Minuten schicken nichts mit; GitHub sieht dabei nur die IP-Adresse wie bei jedem Seitenaufruf, und du bekommst davon nichts zu sehen. Der Abgleich mit besuchten Seiten passiert nur lokal.) Dann die drei Bestätigungen ankreuzen (das musst du selbst tun, weil du damit für dein Konto zusicherst).
 
 **Datenschutzerklärung:** https://sebsauber.github.io/schild/datenschutz.html
 
@@ -177,5 +177,5 @@ Schild protects the user while browsing: it blocks ads, trackers, cookie banners
 Neue Versionen von uBlock Origin Lite meldet die GitHub Action `uBOL update` von selbst: Sie prüft jeden Morgen, baut bei einer neuen Version die Store-Zip, legt einen Branch `ubol-<Version>` und einen Release-Entwurf mit der Zip an und öffnet ein Issue, das dich benachrichtigt. Dann nur noch lokal testen, Zip hochladen, Branch mergen.
 
 1. Version in `src/manifest.json` und `package.json` erhöhen, `npm run zip`.
-2. In der Devconsole unter **Paket** die neue `schild-store-<Version>.zip` hochladen und einreichen. Nach der Prüfung holt Chrome das Update bei allen Nutzern von selbst (meist innerhalb weniger Stunden).
+2. In der Devconsole unter **Paket** die neue `shield-store-<Version>.zip` hochladen und einreichen. Nach der Prüfung holt Chrome das Update bei allen Nutzern von selbst (meist innerhalb weniger Stunden).
 3. **Nur bei einer kritischen Sicherheitslücke:** in `docs/update.json` bei `critical` die erste reparierte Version eintragen, zum Beispiel `{ "critical": "1.0.1" }`, committen und pushen. Alle älteren Versionen zeigen dann innerhalb eines Tages einen roten Punkt und ein „!“ am Symbol und holen sich das Update sofort, sobald es im Store ist. Erst eintragen, wenn die reparierte Version eingereicht ist.

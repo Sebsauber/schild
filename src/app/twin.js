@@ -367,7 +367,7 @@ export function kitVerdict(rawHost, ev, exempt = () => false) {
 // Fake shop signs (signals.js shop()), for a yellow hint on the page, never a block:
 //   noimprint  a German-speaking shop without an imprint, which every shop selling in Germany must have
 //   clone      the page gives another shop as its own address (canonical, og:url): a copied shop
-// Sites Schild knows and the real shops of the exception list (the daily crawl records real shops that show a sign
+// Sites Shield knows and the real shops of the exception list (the daily crawl records real shops that show a sign
 // anyway, tools/exempt.mjs) never get it. Sister domains of one firm (shop.de and shop.at, shop.de and myshop.de) are no copy.
 export const SHOP_SIGNS = ['noimprint', 'clone'];
 export function shopVerdict(rawHost, ev, exempt = () => false) {

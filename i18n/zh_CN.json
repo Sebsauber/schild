@@ -104,7 +104,7 @@
  "dnsSetupBtn": "获取文件",
  "dnsLater": "以后再说",
  "dnsStep1": "如果 Chrome 询问，请选择“保留”。",
- "dnsStep2": "打开 Schild-DNS.cmd。如果 Windows 发出警告，请点击“更多信息”，再点击“仍要运行”。",
+ "dnsStep2": "打开 Shield-DNS.cmd。如果 Windows 发出警告，请点击“更多信息”，再点击“仍要运行”。",
  "dnsStep3": "完成后此窗口会自动察觉。Chrome 随后会显示“由你的单位管理”，指的就是这项设置。",
  "dnsWait": "Chrome 会在 15 分钟内切换。若要立即切换，请在那里点击“重新加载政策”。",
  "dnsNow": "打开政策",

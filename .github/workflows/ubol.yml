@@ -57,20 +57,20 @@ jobs:
           git checkout -b "$branch"
           git commit -am "Update uBOL to $UBOL"
           git push origin "$branch"
-          gh release create "v$VERSION" "schild-store-$VERSION.zip" "schild-$VERSION.zip" \
-            --draft --target "$branch" --title "Schild $VERSION" \
+          gh release create "v$VERSION" "shield-store-$VERSION.zip" "shield-$VERSION.zip" \
+            --draft --target "$branch" --title "Shield $VERSION" \
             --notes "Filter engine uBOL $OLD -> $UBOL (https://github.com/uBlockOrigin/uBOL-home/releases/tag/$UBOL)."
           cat > body.md <<EOF
-          uBlock Origin Lite **$UBOL** ist erschienen (vorher $OLD). Schild **$VERSION** ist gebaut.
+          uBlock Origin Lite **$UBOL** ist erschienen (vorher $OLD). Shield **$VERSION** ist gebaut.
 
           - Änderungen von uBOL: https://github.com/uBlockOrigin/uBOL-home/releases/tag/$UBOL
           - Branch: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch
           - Entwurf mit Store-Zip: https://github.com/$GITHUB_REPOSITORY/releases
 
           Vor dem Hochladen: lokal \`git fetch\`, \`git checkout $branch\`, \`npm test\`, kurz im Browser ansehen.
-          Danach \`schild-store-$VERSION.zip\` im Developer Dashboard hochladen und den Branch in main mergen.
+          Danach \`shield-store-$VERSION.zip\` im Developer Dashboard hochladen und den Branch in main mergen.
           EOF
-          gh issue create --title "uBOL $UBOL: Schild $VERSION bereit" --body-file body.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          gh issue create --title "uBOL $UBOL: Shield $VERSION bereit" --body-file body.md --assignee "$GITHUB_REPOSITORY_OWNER"
 
       - if: failure()
         run: |
