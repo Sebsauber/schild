@@ -69,13 +69,15 @@ export const CURATED = [
   ['TikTok', 'tiktok.com', ''],
 ];
 
+// The lists below are the defaults built into this release. The daily data (brands.json "lists") carries the current
+// state from main and replaces them, so a list fix reaches users without a store release.
 export const LURE = new Set(('login log signin sign secure security sicherheit sicher verify verification verifizierung verifikation bestaetigung bestaetigen '
   + 'konto account accounts update aktualisierung aktualisieren support service kundenservice kunden auth billing payment zahlung '
   + 'help hilfe center centre unlock entsperren recovery wallet refund rueckerstattung erstattung paket sendung zustellung '
   + 'tracking gewinn prize bonus gift geschenk id identity webscr portal check pruefung freischaltung banking online-banking '
   + 'claim reward rewards airdrop connect validate validation restore suspended locked confirm').split(' '));
 // Lure words long enough to spot inside glued names like "walletsupport".
-const LURE_LONG = [...LURE].filter(w => w.length >= 5);
+let LURE_LONG = [...LURE].filter(w => w.length >= 5);
 // Short brand names that are distinctive enough to count as a token next to a lure word.
 const SHORT = new Set(['dhl', 'dpd', 'ups', 'gls', 'n26', 'dkb', 'gmx']);
 // Curated brand names that are also everyday words: only exact lookalikes or the name as its own word count.
@@ -85,8 +87,9 @@ const RISKY_TLD = new Set('xyz top icu buzz cyou rest monster sbs cfd quest lol 
 export const HOSTING = new Set(('weebly.com weeblysite.com godaddysites.com wordpress.com jimdosite.com canva.site mystrikingly.com strikingly.com '
   + 'webnode.page site123.me tilda.ws glitch.me edgeone.app codeanyapp.com').split(' '));
 // Builders for ordinary people (shops, clubs, blogs). Developer hosts (github.io, vercel.app) are left out: brands run real pages there.
-const BUILDER = new Set([...HOSTING, ...('blogspot.com square.site wixsite.com framer.website framer.app framer.ai gitbook.io webflow.io typedream.app '
-  + 'carrd.co yolasite.com notion.site').split(' ')]);
+const BUILDER_MORE = new Set(('blogspot.com square.site wixsite.com framer.website framer.app framer.ai gitbook.io webflow.io typedream.app '
+  + 'carrd.co yolasite.com notion.site').split(' '));
+const BUILDER = new Set([...HOSTING, ...BUILDER_MORE]);
 // Hosts where anyone publishes under one address, told apart only by the path.
 export const SHARED = new Set('sites.google.com docs.google.com drive.google.com storage.googleapis.com firebasestorage.googleapis.com ipfs.io dweb.link'.split(' '));
 // Builders above, and established domains that hand out subdomains to anyone (D.hosts, found daily in the phishing feeds).
@@ -161,8 +164,43 @@ export const makeRegistrable = psl => {
   };
 };
 
+// The lists as data: tools/brands.mjs writes them into brands.json, setData puts them back in place.
+export const listsData = () => ({
+  lure: [...LURE], short: [...SHORT], generic: [...GENERIC], riskyTld: [...RISKY_TLD], hosting: [...HOSTING],
+  builder: [...BUILDER_MORE], shared: [...SHARED], software: [...SOFTWARE], confuse: { ...CONFUSE },
+});
+const refill = (set, items) => { set.clear(); for (const i of items) set.add(i); };
+const applyLists = l => {
+  refill(LURE, l.lure); refill(SHORT, l.short); refill(GENERIC, l.generic); refill(RISKY_TLD, l.riskyTld);
+  refill(HOSTING, l.hosting); refill(BUILDER_MORE, l.builder); refill(BUILDER, [...l.hosting, ...l.builder]);
+  refill(SHARED, l.shared); refill(SOFTWARE, l.software);
+  for (const k of Object.keys(CONFUSE)) delete CONFUSE[k];
+  Object.assign(CONFUSE, l.confuse);
+  LURE_LONG = [...LURE].filter(w => w.length >= 5);
+};
+
+// Format of the downloaded data; a release only takes data of its own format and never older than its bundled copy.
+export const DATA_FORMAT = 1;
+const words = (a, min) => Array.isArray(a) && a.length >= min && a.every(w => typeof w === 'string' && w.length > 0 && w.length < 80);
+export const usableData = (d, known, bundled) => {
+  try {
+    const l = d?.lists;
+    return d.format === DATA_FORMAT && typeof d.updated === 'string' && d.updated >= (bundled?.updated ?? '')
+      && Array.isArray(d.targets) && d.targets.length >= 50 && d.targets.every(t => Array.isArray(t) && typeof t[0] === 'string' && typeof t[1] === 'string' && typeof t[2] === 'string')
+      && words(d.psl?.icann, 1000) && words(d.psl?.priv, 100) && words(d.look, 100) && words(d.common ?? [], 0) && words(d.real ?? [], 0) && words(d.hosts ?? [], 0)
+      && known.byteLength % 4 === 0 && known.byteLength / 4 === d.knownCount && d.knownCount >= 50000
+      && words(l.lure, 20) && words(l.short, 1) && words(l.generic, 1) && words(l.riskyTld, 10) && words(l.hosting, 5) && words(l.builder, 1)
+      && words(l.shared, 1) && words(l.software, 1)
+      && Object.entries(l.confuse).length >= 20 && Object.entries(l.confuse).every(([k, v]) => [...k].length === 1 && /^[a-z]{1,2}$/.test(v));
+  } catch { return false; }
+};
+
 let D = null;
+let defaults;
 export const setData = d => {
+  // data without lists brings back the built-in ones, also after an earlier download replaced them
+  defaults ??= listsData();
+  applyLists(d.lists ?? defaults);
   const targets = d.targets.map(([name, home, also, generic]) => {
     const label = home.split('.')[0];
     return { name, home, label, bs: skeleton(label), ss: strong(label), own: new Set([home, ...also.split(' ').filter(Boolean)]), generic: !!generic || GENERIC.has(label), short: label.replace(/-/g, '').length < 4 };
@@ -177,12 +215,27 @@ export const setData = d => {
   return D;
 };
 
-// Browser side: load the data once.
-let loading;
-export const ready = () => loading ??= Promise.all([
+// Browser side: load the data once. core.js keeps a newer copy from the branch "data" in the cache; it counts only
+// when it passes usableData, else the copy bundled with this release stays.
+export const DATA = `https://raw.githubusercontent.com/Sebsauber/schild/data/v${DATA_FORMAT}/`;
+export const bundledData = () => Promise.all([
   fetch(chrome.runtime.getURL('app/data/brands.json')).then(r => r.json()),
   fetch(chrome.runtime.getURL('app/data/known.bin')).then(r => r.arrayBuffer()),
-]).then(([d, k]) => setData({ ...d, known: new Uint32Array(k) }));
+]);
+const cachedData = async () => {
+  const c = await caches.open('schild-threats');
+  const [d, k] = await Promise.all(['brands.json', 'known.bin'].map(f => c.match(DATA + f)));
+  return d && k ? [await d.json(), await k.arrayBuffer()] : null;
+};
+let loading;
+export const ready = () => loading ??= (async () => {
+  const own = await bundledData();
+  const got = await cachedData().catch(() => null);
+  // the bundled copy's lists are those of this very code, so only downloaded lists replace the built-in ones
+  const [d, k] = got && usableData(got[0], got[1], own[0]) ? got : [{ ...own[0], lists: undefined }, own[1]];
+  return setData({ ...d, known: new Uint32Array(k) });
+})();
+export const reloadData = () => { loading = null; };
 
 export const isKnown = reg => {
   const k = D.known, h = fnv(reg);
@@ -297,7 +350,7 @@ const ownerOf = h => {
   return r ? D.targets.find(b => b.home === r || b.own.has(r)) : null;
 };
 const WEIGHT = { icon: 3, title: 3, logo: 2, text: 1 };
-const SOFTWARE = new Set('moodle.org wordpress.org wordpress.com zimbra.com magento.com roundcube.net nextcloud.com owncloud.com cpanel.net plesk.com'.split(' '));
+export const SOFTWARE = new Set('moodle.org wordpress.org wordpress.com zimbra.com magento.com roundcube.net nextcloud.com owncloud.com cpanel.net plesk.com'.split(' '));
 const LOGIN_TITLE = /\b(log\s?in|sign\s?in|sign\s?on|logon|anmeld\w*|einlogg\w*|account|konto|verif\w*|secur\w*|support|wallet|update|bestätig\w*|confirm\w*|authenti\w*|portal|access|zugang|webmail|mail|connexion|acceso|accesso|iniciar|entrar)\b/i;
 
 export function pageVerdict(rawHost, ev) {

@@ -8,7 +8,7 @@ import tls from 'node:tls';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { domainToUnicode, fileURLToPath } from 'node:url';
-import { CURATED, LURE, fnv, makeRegistrable, restOk, setData, twin, unicodeHost } from '../src/app/twin.js';
+import { CURATED, DATA_FORMAT, LURE, fnv, listsData, makeRegistrable, restOk, setData, twin, unicodeHost } from '../src/app/twin.js';
 
 const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const cache = at('.cache/brands');
@@ -182,7 +182,7 @@ const before = existsSync(at('src/app/data/brands.json')) ? JSON.parse(readFileS
 const hosts = [...new Set([...before, ...[...subs].filter(([, s]) => s.size >= 3).map(([r]) => r)])].filter(r => !ownDomains.has(r) && !real.has(r)).sort();
 
 mkdirSync(at('src/app/data'), { recursive: true });
-writeFileSync(at('src/app/data/brands.json'), JSON.stringify({ updated: new Date().toISOString().slice(0, 10), psl, targets, look, common: commonWords, real: data.real, hosts }));
+writeFileSync(at('src/app/data/brands.json'), JSON.stringify({ format: DATA_FORMAT, updated: new Date().toISOString().slice(0, 10), knownCount: hashes.length, lists: listsData(), psl, targets, look, common: commonWords, real: data.real, hosts }));
 writeFileSync(`${cache}/review.txt`, unproven.join('\n') + '\n');
 writeFileSync(at('src/app/data/known.bin'), Buffer.from(hashes.buffer));
 console.log(`targets ${targets.length} (curated ${CURATED.length}, from phishing feeds ${auto.length}), lookalike names ${look.length}, known ${hashes.length}, dropped ${dropped.length}, hosters ${hosts.length}`);

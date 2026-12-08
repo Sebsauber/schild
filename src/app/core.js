@@ -1,7 +1,7 @@
 import { un } from './fix.js';
 import { DNS, RISKY, TWIN, conf, host, newer, save, site, t } from './lib.js';
 import { has, lookupKeys } from './threats.js';
-import { kitVerdict, pageVerdict, ready, shopVerdict, twin } from './twin.js';
+import { DATA, bundledData, kitVerdict, pageVerdict, ready, reloadData, shopVerdict, twin, usableData } from './twin.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
 const COOKIE = /^annoyances-cookies$/;
@@ -157,6 +157,23 @@ async function threats() {
       await cache.put(src(name), new Response(buf));
       lists[name] = new Uint32Array(buf);
       m[name] = Date.now();
+    } catch {}
+  }
+  // Fake-site data (brands, real sites, hand checked exceptions, rule lists), built daily on main by the Action
+  // "Fake-site data". Both files are checked together; a pair that does not fit is tried again in two hours.
+  if (Date.now() - (m.data ?? 0) >= 20 * 36e5) {
+    try {
+      const rs = await Promise.all(['brands.json', 'known.bin'].map(f => fetch(DATA + f, { cache: 'no-cache', credentials: 'omit' })));
+      if (rs.every(r => r.ok)) {
+        const [text, known] = await Promise.all([rs[0].text(), rs[1].arrayBuffer()]);
+        const [[own], d] = await Promise.all([bundledData(), JSON.parse(text)]);
+        const fits = usableData(d, known, own);
+        if (fits) {
+          await Promise.all([cache.put(DATA + 'brands.json', new Response(text)), cache.put(DATA + 'known.bin', new Response(known))]);
+          reloadData();
+        }
+        m.data = Date.now() - (fits ? 0 : 18 * 36e5);
+      }
     } catch {}
   }
   await chrome.storage.local.set({ schildThreats: m });

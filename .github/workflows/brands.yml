@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '41 4 * * *'
   workflow_dispatch:
+  # a hand checked exception or a changed list reaches users within the hour, not the next morning
+  push:
+    branches: [main]
+    paths: [tools/exceptions.txt, tools/brands.mjs, src/app/twin.js]
 
 permissions:
   contents: write
@@ -53,6 +57,22 @@ jobs:
             brands.log
             check.log
             .cache/brands/review.txt
+
+      # Every passed run goes straight to the users: the extension fetches v<format>/ from the orphan branch "data"
+      # (one commit, force-pushed). main only gets the files on Mondays, as the copy bundled with the next release.
+      - name: Publish data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          v="v$(node -p "require('./src/app/data/brands.json').format")"
+          mkdir -p "pub/$v" && cp src/app/data/brands.json src/app/data/known.bin "pub/$v/"
+          cd pub
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Fake-site data $(date -u +%FT%TZ)"
+          git push -fq "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:data
 
       - if: github.event_name == 'workflow_dispatch' || github.event.schedule && startsWith(github.event.schedule, '41 4') && steps.check.outcome == 'success'
         run: |
