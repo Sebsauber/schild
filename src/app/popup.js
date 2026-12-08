@@ -81,21 +81,33 @@ const icon = name => {
 const panel = $('dnspanel'), row = $('dnsrow');
 const VIEWS = { dns: [panel, row], report: [$('reportpanel'), $('reportrow')] };
 const open = (view, show, animate) => {
-  const swap = () => {
+  const set = on => {
     for (const [name, [p, r]] of Object.entries(VIEWS)) {
-      const on = show && name === view;
-      p.hidden = !on;
-      r.ariaExpanded = on;
-      document.body.classList.toggle(`${name}view`, on);
+      const it = on && name === view;
+      p.hidden = !it;
+      r.ariaExpanded = it;
+      document.body.classList.toggle(`${name}view`, it);
     }
-    // release the held height only once the overview is back, or the window shrinks for a frame and jumps
-    if (!show) document.body.style.minHeight = '';
   };
-  if (!animate || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
-  // keep the window its size, so Chrome does not jump the frame while the views swap
-  if (show) document.body.style.minHeight = `${document.body.offsetHeight}px`;
+  const was = !VIEWS[view][0].hidden;
+  if (!animate || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    set(show);
+    document.body.style.minHeight = '';
+    return Promise.resolve();
+  }
+  // Chrome skips a view transition when the popup window changes size, so the window takes the taller
+  // of both views before the swap (measured in one layout, never painted) and only settles afterwards
+  const before = document.body.offsetHeight;
+  set(show);
+  const after = document.body.offsetHeight;
+  set(was);
+  document.body.style.minHeight = `${Math.max(before, after)}px`;
   document.documentElement.classList.toggle('closing', !show);
-  document.startViewTransition(swap);
+  const vt = document.startViewTransition(() => set(show));
+  vt.finished.finally(() => {
+    if (!show) document.body.style.minHeight = '';
+  });
+  return vt.updateCallbackDone;
 };
 const label = () => $('dns').textContent = c.dns ? DNS.find(d => d.url === c.dns)?.name ?? host(c.dns) : t('off');
 let helper = null, waiting = 0;
@@ -240,8 +252,7 @@ form.onsubmit = async e => {
 };
 $('reportrow').onclick = () => {
   say('');
-  open('report', form.hidden, true);
-  if (!form.hidden) $('rtext').focus();
+  open('report', form.hidden, true).then(() => form.hidden || $('rtext').focus());
 };
 if (wanted) chrome.storage.session.remove('schildReportOpen');
 if (wanted && warned) {

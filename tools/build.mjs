@@ -57,6 +57,18 @@ const scriptlets = read(`${dist}/rulesets/scriptlet-details.json`).filter(([id])
 writeFileSync(`${dist}/rulesets/scriptlet-details.json`, JSON.stringify(scriptlets));
 for (const world of ['main', 'isolated']) rmSync(`${dist}/rulesets/scripting/scriptlet/${world}/annoyances-cookies.js`, { force: true });
 writeFileSync(`${dist}/app/skip.json`, JSON.stringify(skip));
+// Some consent pages are the whole page, not a banner over it. uBOL hides them only because its scriptlet
+// answers them, which Shield dropped above; hiding them alone leaves a blank page the user cannot get past.
+const WALLS = ['consent.youtube.com'];
+const cookieCss = `${dist}/rulesets/scripting/specific/annoyances-cookies.json`;
+const cc = read(cookieCss);
+for (const h of WALLS) {
+  const i = cc.hostnames.indexOf(h);
+  if (i < 0) throw new Error(`annoyances-cookies: ${h} not found, check WALLS`);
+  cc.hostnames.splice(i, 1);
+  cc.selectorListRefs.splice(i, 1);
+}
+writeFileSync(cookieCss, JSON.stringify(cc));
 
 // Sites where uBOL's trusted-prevent-dom-bypass carries the protected functions into every new frame itself.
 // There, MAIN-world scripts skip Chrome's origin fallback: otherwise Chrome tries to run them in sandboxed
