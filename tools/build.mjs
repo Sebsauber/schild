@@ -58,6 +58,52 @@ writeFileSync(`${dist}/rulesets/scriptlet-details.json`, JSON.stringify(scriptle
 for (const world of ['main', 'isolated']) rmSync(`${dist}/rulesets/scripting/scriptlet/${world}/annoyances-cookies.js`, { force: true });
 writeFileSync(`${dist}/app/skip.json`, JSON.stringify(skip));
 
+// Sites where uBOL's trusted-prevent-dom-bypass carries the protected functions into every new frame itself.
+// There, MAIN-world scripts skip Chrome's origin fallback: otherwise Chrome tries to run them in sandboxed
+// about:blank frames (YouTube makes one) from inside uBOL's DOM proxy, and chrome://extensions lists the
+// blocked attempt ("Blocked script execution in 'about:blank'") as an error of Shield.
+const mainDir = `${dist}/rulesets/scripting/scriptlet/main`;
+const fnRefs = readFileSync(`${mainDir}/scriptlet-begin.js`, 'utf8').match(/functionRefs = \/\* \d+ \*\/ \[([^\]]+)\]/)[1].split(',');
+const bypass = fnRefs.indexOf('trustedPreventDomBypass');
+if (bypass < 0) throw new Error('scriptlet-begin.js: trustedPreventDomBypass not found');
+const direct = new Set();
+for (const f of readdirSync(mainDir).filter(f => f.endsWith('.js') && !/^(scriptlet-begin|scriptlet-end|ubol-tests)\.js$/.test(f))) {
+  const s = readFileSync(`${mainDir}/${f}`, 'utf8');
+  const arr = name => JSON.parse(s.match(new RegExp(`const ${name} = /\\* \\d+ \\*/ (\\[.*?\\]);\\n`))?.[1] ?? '[]');
+  const lists = new Set(arr('arglists').map((l, i) => JSON.parse(`[${l}]`)[0] === bypass ? i : -1).filter(i => i >= 0));
+  const refs = arr('arglistRefs');
+  arr('scriptletHostnames').forEach((h, i) => {
+    if (/^[a-z0-9.-]+\.[a-z]+$/.test(h) && JSON.parse(`[${refs[i]}]`).some(r => lists.has(r))) direct.add(h);
+  });
+}
+writeFileSync(`${dist}/app/direct.json`, JSON.stringify([...direct].sort()));
+
+const patch = (file, from, to) => {
+  const path = `${dist}/${file}`, s = readFileSync(path, 'utf8'), n = s.split(from).length - 1;
+  if (n !== 1) throw new Error(`${file}: patch anchor found ${n} times, expected once`);
+  writeFileSync(path, s.replace(from, () => to));
+};
+patch('js/scripting-manager.js', `        if ( excludeMatches.length !== 0 ) {
+            directive.excludeMatches = excludeMatches;
+        }
+`, `        if ( excludeMatches.length !== 0 ) {
+            directive.excludeMatches = excludeMatches;
+        }
+        // Shield: no origin fallback for MAIN-world scriptlets on the sites in /app/direct.json (see tools/build.mjs)
+        if ( world === 'MAIN' ) {
+            const all = directive.matches.includes('<all_urls>');
+            const hosts = directive.matches.map(m => ut.hostnameFromMatch(m));
+            const direct = ${JSON.stringify([...direct].sort())}
+                .filter(h => all || hosts.some(d => h === d || h.endsWith(\`.\${d}\`)))
+                .map(h => \`*://\${h}/*\`);
+            if ( direct.length !== 0 ) {
+                directive.excludeMatches = [ ...excludeMatches, ...direct ];
+                const twin = { ...directive, id: 'scriptlets-main-direct', matches: direct, matchOriginAsFallback: false };
+                if ( excludeMatches.length !== 0 ) { twin.excludeMatches = excludeMatches; } else { delete twin.excludeMatches; }
+                context.toAdd.push(twin);
+            }
+        }
+`);
 for (const f of readdirSync(at('i18n'))) {
   const dir = `${dist}/_locales/${f.slice(0, -5)}`, file = `${dir}/messages.json`;
   const msgs = Object.fromEntries(Object.entries(read(at(`i18n/${f}`))).map(([k, message]) => [`s_${k}`, { message }]));

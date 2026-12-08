@@ -9,16 +9,28 @@ const TRACK = /^(adguard-spyware-url|schild-links)$/;
 const hints = new Map();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-async function sync() {
+// Sites where uBOL's dom-bypass protection carries scripts into new frames itself (built by tools/build.mjs).
+// The guard skips the origin fallback there, like uBOL's MAIN-world scriptlets.
+let direct;
+const directHosts = () => direct ??= fetch('/app/direct.json').then(r => r.json()).catch(() => []);
+
+async function syncNow() {
   const c = await conf();
-  await un({ ids: ['schild-guard'] }).catch(() => {});
-  if (c.guard) await chrome.scripting.registerContentScripts([{
-    id: 'schild-guard', js: ['app/guard.js'], world: 'MAIN', runAt: 'document_start', allFrames: true, matchOriginAsFallback: true,
-    matches: ['<all_urls>'], excludeMatches: c.allow.flatMap(h => [`*://${h}/*`, `*://*.${h}/*`]),
-  }]);
+  await Promise.all(['schild-guard', 'schild-guard-direct'].map(id => un({ ids: [id] }).catch(() => {})));
+  if (c.guard) {
+    const allow = c.allow.flatMap(h => [`*://${h}/*`, `*://*.${h}/*`]), near = (await directHosts()).map(h => `*://${h}/*`);
+    const guard = { js: ['app/guard.js'], world: 'MAIN', runAt: 'document_start', allFrames: true };
+    await chrome.scripting.registerContentScripts([
+      { ...guard, id: 'schild-guard', matchOriginAsFallback: true, matches: ['<all_urls>'], excludeMatches: [...allow, ...near] },
+      ...near.length ? [{ ...guard, id: 'schild-guard-direct', matches: near, excludeMatches: allow }] : [],
+    ]);
+  }
   const n = chrome.contentSettings.notifications;
-  c.notif ? n.set({ primaryPattern: '<all_urls>', setting: 'block' }) : n.clear({});
+  await (c.notif ? n.set({ primaryPattern: '<all_urls>', setting: 'block' }) : n.clear({}));
 }
+// One run at a time: two overlapping runs would both register schild-guard, and the second fails with "Duplicate script ID"
+let syncing = Promise.resolve();
+const sync = () => (syncing = syncing.then(syncNow).catch(() => {}));
 
 let loading, timer, skip;
 const state = () => loading ??= Promise.all([chrome.storage.local.get('schildDays'), chrome.storage.session.get(['schildTabs', 'schildMark'])])
