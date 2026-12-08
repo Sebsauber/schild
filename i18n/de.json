@@ -167,5 +167,7 @@
  "shopOk": "Ausblenden",
  "shopTrust": "Shop vertrauen",
  "shopSet": "Hinweis bei Shops ohne Impressum",
- "shopInfo": "Eine gelbe Karte, wenn ein deutschsprachiger Shop nirgends sagt, wer hinter ihm steht. Fake-Shops lassen das oft weg, aber auch etwa 2 von 100 kleinen echten Shops, meist ausländische Marken. Etablierte Shops sind ausgenommen. Gesperrt wird nichts."
+ "shopInfo": "Eine gelbe Karte, wenn ein deutschsprachiger Shop nirgends sagt, wer hinter ihm steht. Fake-Shops lassen das oft weg. Etablierte Shops sind ausgenommen, gesperrt wird nichts.",
+ "extraSafe": "Zusätzliche Sicherheit",
+ "shopWarn": "Kann in etwa 1,6 % der Fälle Fehlalarm auslösen: Auch manche echten Shops, meist ausländische Marken, nennen kein Impressum."
 }

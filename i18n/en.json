@@ -167,5 +167,7 @@
  "shopOk": "Hide",
  "shopTrust": "Trust this shop",
  "shopSet": "Hint on shops without an imprint",
- "shopInfo": "A yellow card when a German-language shop never says who runs it. Fake shops often leave this out, but so do about 2 in 100 small real shops, mostly foreign brands. Established shops are left out. Nothing is blocked."
+ "shopInfo": "A yellow card when a German-language shop never says who runs it. Fake shops often leave this out. Established shops are left out, nothing is blocked.",
+ "extraSafe": "Extra protection",
+ "shopWarn": "Can raise a false alarm in about 1.6 % of cases: some real shops, mostly foreign brands, name no imprint either."
 }
