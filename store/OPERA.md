@@ -5,7 +5,8 @@ Automatische Updates bekommt in Opera nur, wer Shield aus diesem Katalog install
 eigenen Katalog unter der ID der Erweiterung. So beschreiben es Opera-Mitarbeiter im Opera-Forum, selbst gemessen habe
 ich es nicht. Wer Shield in Opera aus dem Chrome Web Store holt, bleibt womöglich auf seiner Version stehen.
 
-Dauer: etwa 15 Minuten. Danach prüft Opera von Hand, das kann ein paar Tage dauern.
+Dauer: etwa 15 Minuten. Danach prüft Opera jede Version von Hand. Laut Berichten im Opera-Entwicklerforum dauert das
+manchmal Wochen, auch bei Updates.
 
 ## Was im Opera-Paket anders ist
 
