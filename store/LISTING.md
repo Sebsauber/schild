@@ -70,7 +70,7 @@ Shield collects no data and sends nothing to us. Counters and settings stay in y
 
 Developed in Germany. Available in more than 20 languages, and it follows the language of your browser.
 
-Pause any time: click the Shield icon and then the big shield to pause protection on the current site.
+Pause any time: click the Shield icon in the toolbar, then the big round button at the top left. Protection is then off for that site.
 
 Shield is free. If it saves you from pop-up hell, a small tip on the website keeps it going.
 
@@ -84,7 +84,7 @@ Alle Blocker. Eine Erweiterung.
 
 Shield ersetzt den Stapel aus Werbeblockern, Pop-up-Blockern, Cookie-Banner-Ausblendern und Sicherheits-Erweiterungen, den du bisher gebraucht hast. Es stoppt Werbung, Tracker, Cookie-Banner, heimliche Pop-ups, nachgemachte Seiten und riskante Downloads, mit einer einzigen schlanken Erweiterung.
 
-WAS SCHILD MACHT
+WAS SHIELD MACHT
 
 Pop-up-Sperre, die Klicks versteht
 Viele Streaming- und Downloadseiten legen eine unsichtbare Fläche über den Player. Dein Klick auf „Play“ öffnet dann Werbung in einem neuen Tab. Shield fängt ihn ab und meldet sich kurz. Wolltest du das Fenster doch, reicht ein Klick auf „Öffnen“.

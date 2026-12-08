@@ -1,4 +1,4 @@
-SHIELD / SCHILD IM CHROME WEB STORE: WAS WOHIN GEHÖRT
+SHIELD IM CHROME WEB STORE: WAS WOHIN GEHÖRT
 
 Oben auf der Seite "Store-Eintrag" steht ein Sprachmenü. Die Hauptsprache ist Englisch.
 Zuerst alles für Englisch ausfüllen, dann im Sprachmenü "Deutsch" wählen und die deutschen
@@ -39,7 +39,7 @@ Name und Kurzbeschreibung kommen automatisch aus der Erweiterung, in jeder Sprac
 TEIL 3: SEITE "DATENSCHUTZ"
 -------------------------------------------------------------------
 Einziger Zweck (Single purpose):
-Shield protects the user while browsing: it blocks ads, trackers, deceptive pop-ups and known malicious sites, and pauses risky downloads until the user confirms them.
+Shield protects the user while browsing: it blocks ads, trackers, cookie banners, deceptive pop-ups, known malicious sites and look-alike phishing addresses, and pauses risky downloads until the user confirms them.
 
 Begründungen für die Berechtigungen: aus der Tabelle in store\LISTING.md (Abschnitt
 "Tab Datenschutz") je Zeile in das passende Feld kopieren.
