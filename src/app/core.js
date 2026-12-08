@@ -1,7 +1,7 @@
 import { un } from './fix.js';
 import { DNS, RISKY, TWIN, conf, host, newer, save, site, t } from './lib.js';
 import { has, lookupKeys } from './threats.js';
-import { kitVerdict, pageVerdict, ready, twin } from './twin.js';
+import { kitVerdict, pageVerdict, ready, shopVerdict, twin } from './twin.js';
 
 const RISK = /^(ublock-badware|urlhaus-full|_session)$/;
 const COOKIE = /^annoyances-cookies$/;
@@ -132,7 +132,7 @@ async function load(name) {
 
 async function threats() {
   const c = await conf();
-  if (!c.fake && !c.downloads) return;
+  if (!c.fake && !c.downloads && !c.shop) return;
   const [cache, { schildThreats: m = {} }] = await Promise.all([caches.open('schild-threats'), chrome.storage.local.get('schildThreats')]);
   for (const [name, { every }] of Object.entries(LISTS)) {
     if (Date.now() - (m[name] ?? 0) < every) continue;
@@ -265,7 +265,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== 'local' || !ch.schild) return;
   sync();
   if (ch.schild.newValue?.feed !== ch.schild.oldValue?.feed) feed(true);
-  if (ch.schild.newValue?.fake && !ch.schild.oldValue?.fake) threats();
+  if (ch.schild.newValue?.fake && !ch.schild.oldValue?.fake || ch.schild.newValue?.shop && !ch.schild.oldValue?.shop) threats();
 });
 
 chrome.webNavigation.onCreatedNavigationTarget.addListener(async ({ sourceTabId: from, tabId, url }) => {
@@ -335,8 +335,38 @@ const judge = async (tab, ev) => {
   chrome.tabs.update(tab.id, { url: chrome.runtime.getURL(`app/fake.html#${encodeURIComponent(tab.url)}`) }).catch(() => {});
 };
 
+// A shop with the signs of a fake shop: a yellow hint on the page, never a block, because these signs are less certain
+// than those of phishing. "Hide" holds for this browser session, "trust this shop" for good.
+const shopJudge = async (tab, ev) => {
+  if (!tab || !/^https?:/.test(tab.url)) return;
+  const h = host(tab.url), s = site(h);
+  const [c, { schildShopOk: ok = [] }, { schildShopTrust: trust = [] }] = await Promise.all([conf(), chrome.storage.session.get('schildShopOk'), chrome.storage.local.get('schildShopTrust')]);
+  if (!c.shop || c.allow.includes(s) || ok.includes(s) || trust.includes(s)) return;
+  await ready();
+  const exempt = await load('exempt.bin');
+  const verdict = shopVerdict(h, ev, (sign, reg) => has(exempt, `${sign}:${reg}`));
+  // no imprint linked here: the page asks the shop's own server once per session (signals.js imprintProbe)
+  if (verdict?.signs.includes('noimprint')) {
+    const { schildImprint: seen = {} } = await chrome.storage.session.get('schildImprint');
+    seen[s] ??= await chrome.tabs.sendMessage(tab.id, { what: 'schild:imprint' }, { frameId: 0 }).catch(() => null);
+    if (seen[s] == null) return;
+    await chrome.storage.session.set({ schildImprint: seen });
+    if (seen[s]) verdict.signs = verdict.signs.filter(x => x !== 'noimprint');
+    if (!verdict.signs.length) return;
+  }
+  // a hint stops nothing, so it does not count as a stopped danger
+  if (verdict) chrome.tabs.sendMessage(tab.id, { what: 'schild:shopHint', ...verdict }, { frameId: 0 }).catch(() => {});
+};
+const remember = async (area, key, value) => {
+  const { [key]: list = [] } = await chrome.storage[area].get(key);
+  await chrome.storage[area].set({ [key]: [...new Set([...list, value])].slice(-2000) });
+};
+
 chrome.runtime.onMessage.addListener((m, { tab }, reply) => {
   switch (m.what) {
+    case 'schild:shop': shopJudge(tab, m); break;
+    case 'schild:shopOk': remember('session', 'schildShopOk', site(host(tab.url))); break;
+    case 'schild:shopTrust': remember('local', 'schildShopTrust', site(host(tab.url))); break;
     case 'schild:hint': hint(tab.id, m.url); break;
     case 'schild:blocked': blocked(tab.id, m.url); break;
     case 'schild:open':

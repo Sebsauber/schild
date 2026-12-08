@@ -199,11 +199,70 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
     const watch = new MutationObserver(() => { clearTimeout(watch.t); watch.t = setTimeout(look, 400); });
     addEventListener('DOMContentLoaded', () => { look(); watch.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => watch.disconnect(), 20000); });
     addEventListener('load', look);
+
+    // Shop check: the signs of a fake shop go to the background, which knows the established sites and the exceptions.
+    // A hint may come back (schild:shopHint); a shop is never blocked. Shops that draw themselves late get a second look.
+    // A missing imprint counts only once the footer had its chance (many shops draw it when the visitor scrolls down),
+    // or at once in the cart and at the checkout, where the money goes.
+    let shopSent = false, shopWait = false;
+    const atBottom = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 400;
+    const buying = /cart|warenkorb|basket|checkout|kasse|bestellung/i.test(location.pathname);
+    const shopLook = (scrolled = false) => {
+      if (shopSent || !chrome.runtime?.id) return;
+      const s = globalThis.schildKit?.shop?.();
+      if (!s?.shop) return;
+      if (s.german && !s.imprint && !buying && !scrolled && !atBottom()) {
+        if (shopWait) return;
+        shopWait = true;
+        const on = () => { if (atBottom()) { removeEventListener('scroll', on); setTimeout(() => shopLook(true), 1500); } };
+        return addEventListener('scroll', on, { passive: true });
+      }
+      shopSent = true;
+      post({ what: 'schild:shop', ...s });
+    };
+    addEventListener('load', () => { setTimeout(shopLook, 2500); setTimeout(shopLook, 7000); });
   }
+
+  const HINT = `div{position:relative;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;box-sizing:border-box;width:min(560px,calc(100vw - 32px));
+padding:14px 14px 10px 16px;border-radius:16px;background:#fbe9a6;color:#2b2200;font:400 14px/20px system-ui,sans-serif;
+box-shadow:0 6px 20px #0003,0 0 0 1px #0000000f;transition:transform .55s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,1.031,1.022,1.013,1.007,1.003,1,.999,1),opacity .2s}
+@starting-style{div{opacity:0;transform:translateY(-24px)}}.off{opacity:0;transform:translateY(-24px)}
+svg{grid-row:span 2;width:24px;height:24px;fill:#7a5a00;margin-top:1px}b{font-weight:700;font-size:15px}p{margin:0;color:#3d3100}
+nav{grid-column:2;display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0 -12px}
+button{all:unset;cursor:pointer;padding:8px 12px;border-radius:99px;color:#5c4400;font-weight:600}
+button:hover{background:#0000000f}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid #7a5a00}
+@media (prefers-reduced-motion:reduce){div{transition:opacity .2s}}`;
+  const shopHint = m => {
+    if (window !== top || document.querySelector('schild-shop')) return;
+    const t = (k, ...a) => chrome.i18n.getMessage(`s_${k}`, a);
+    const host = make('schild-shop', '', { popover: 'manual' });
+    host.style.cssText = 'position:fixed;inset:16px auto auto 50%;transform:translateX(-50%);margin:0;padding:0;border:0;background:none;overflow:visible';
+    const card = make('div');
+    card.setAttribute('role', 'alert');
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 -960 960 960');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M109-120q-11 0-20-5.5T75-140q-5-9-5.5-19.5T75-180l370-640q6-10 15.5-15t19.5-5q10 0 19.5 5t15.5 15l370 640q6 10 5.5 20.5T885-140q-5 9-14 14.5t-20 5.5H109Zm371-120q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm0-120q17 0 28.5-11.5T520-400v-120q0-17-11.5-28.5T480-560q-17 0-28.5 11.5T440-520v120q0 17 11.5 28.5T480-360Z');
+    icon.append(path);
+    const why = m.signs.map(s => t(`shopSign_${s}`, m.other ?? '')).filter(Boolean).join(' ');
+    const close = () => { card.classList.add('off'); setTimeout(() => host.remove(), 400); };
+    card.append(icon, make('b', t('shopHead')), make('p', `${why} ${t('shopAdvice')}`),
+      make('nav', '', {}));
+    card.lastChild.append(make('button', t('shopOk'), { onclick: () => { send('shopOk'); close(); } }),
+      make('button', t('shopTrust'), { onclick: () => { send('shopTrust'); close(); } }));
+    host.attachShadow({ mode: 'closed' }).append(make('style', HINT), card);
+    document.documentElement.append(host);
+    host.showPopover?.();
+  };
 
   chrome.runtime.onMessage.addListener((m, _, reply) => {
     if (m.what === 'schild:cmp' && window === top) return reply(cmpStopped(m.net));
     if (m.what === 'schild:sum' && window === top) return summary(m);
+    if (m.what === 'schild:shopHint') return shopHint(m);
+    if (m.what === 'schild:imprint' && window === top) {
+      globalThis.schildKit.imprintProbe().then(reply, () => reply(null));
+      return true;
+    }
     if (m.what !== 'schild:toast') return;
     last = m.url;
     count++;

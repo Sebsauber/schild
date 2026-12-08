@@ -46,6 +46,9 @@ Shield hides cookie banners without clicking anything for you: it neither accept
 Warning about fake sites
 Addresses like paypa1.com, sparkasse-login.xyz or a PayPal address written with Cyrillic letters only look like the real thing. Shield compares the address with more than 300 brands that are being imitated right now and shows a warning page with a link to the real site. An unknown page that asks for a password, card or wallet words while dressing up as a brand gets a warning too, with the reasons. The check runs entirely on your device.
 
+Hints about fake shops
+On German-language shops Shield looks for the imprint that says who runs the shop. Fake shops often leave it out, real shops almost never do. If Shield finds none, not even after you scroll down and not on the shop's own imprint and contact pages, a yellow card suggests paying only with buyer protection. Nothing is blocked; one click hides the card or trusts the shop for good. Turn it on in the settings.
+
 See what was stopped
 After a page loads, a small note at the top right shows for three seconds what Shield stopped there, only when something was actually blocked. You can turn it off.
 
@@ -94,6 +97,9 @@ Schild blendet Cookie-Banner aus, ohne für dich zu klicken: Es stimmt weder zu 
 
 Warnung vor nachgemachten Seiten
 Adressen wie paypa1.com, sparkasse-login.xyz oder eine PayPal-Adresse mit kyrillischen Buchstaben sehen nur echt aus. Schild vergleicht die Adresse mit über 300 Marken, die gerade nachgemacht werden, und zeigt eine Warnseite mit Link zur echten Seite. Fragt eine unbekannte Seite nach Passwort, Karte oder Wallet-Wörtern und gibt sich als Marke aus, warnt Schild ebenfalls und nennt die Gründe. Geprüft wird nur auf deinem Gerät.
+
+Hinweis bei Fake-Shops
+Auf deutschsprachigen Shops sucht Schild das Impressum, also die Angabe, wer hinter dem Shop steht. Bei Fake-Shops fehlt es oft, bei echten Shops fast nie. Findet Schild keins, auch nicht nach dem Herunterscrollen und auf den Impressum- und Kontaktseiten des Shops, rät eine gelbe Karte, nur mit Käuferschutz zu bezahlen. Gesperrt wird nichts. Ein Klick blendet die Karte aus oder merkt sich den Shop als vertrauenswürdig. Einschalten lässt sich der Hinweis in den Einstellungen.
 
 Sehen, was gestoppt wurde
 Nach dem Laden einer Seite zeigt eine kleine Meldung oben rechts drei Sekunden lang, was Schild dort gestoppt hat, aber nur, wenn wirklich etwas blockiert wurde. Lässt sich abschalten.

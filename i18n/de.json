@@ -159,5 +159,13 @@
  "fakeHeadKit": "Diese Seite ist ein Phishing-Baukasten",
  "fakeTextKit": "Die Seite fragt nach geheimen Daten und ist so gebaut, wie es nur Betrugsseiten tun. Gib hier nichts ein.",
  "fakeKit_exfil": "Was du eingibst, schickt sie direkt an einen Chat-Bot (Telegram oder Discord). Echte Anmeldeseiten tun das nicht.",
- "fakeKit_mail": "Sie kennt deine E-Mail-Adresse schon aus dem Link, mit dem du gekommen bist. So passen Betrüger die Seite an ihr Opfer an."
+ "fakeKit_mail": "Sie kennt deine E-Mail-Adresse schon aus dem Link, mit dem du gekommen bist. So passen Betrüger die Seite an ihr Opfer an.",
+ "shopHead": "Vorsicht bei diesem Shop",
+ "shopSign_noimprint": "Schild findet hier kein Impressum, also nichts darüber, wer hinter dem Shop steht. Bei Fake-Shops fehlt es oft, bei echten Shops fast nie.",
+ "shopSign_clone": "Im Seitencode gibt sich der Shop als $1 aus. So sehen kopierte Shops aus.",
+ "shopAdvice": "Zahl hier am besten mit Käuferschutz, etwa per Kreditkarte oder PayPal (nicht „Freunde und Familie“), und nicht per Vorkasse oder Überweisung.",
+ "shopOk": "Ausblenden",
+ "shopTrust": "Shop vertrauen",
+ "shopSet": "Hinweis bei Shops ohne Impressum",
+ "shopInfo": "Eine gelbe Karte, wenn ein deutschsprachiger Shop nirgends sagt, wer hinter ihm steht. Fake-Shops lassen das oft weg, aber auch etwa 2 von 100 kleinen echten Shops, meist ausländische Marken. Etablierte Shops sind ausgenommen. Gesperrt wird nichts."
 }

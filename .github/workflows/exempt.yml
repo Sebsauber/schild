@@ -10,6 +10,9 @@ on:
       sites:
         description: Sites in this run
         default: '12000'
+      shops:
+        description: German-speaking sites in this run (fake shop exceptions)
+        default: '4000'
 
 permissions:
   contents: write
@@ -36,7 +39,7 @@ jobs:
             git fetch --depth=1 origin exempt
             git archive FETCH_HEAD | tar -x -C out
           fi
-      - run: node tools/exempt.mjs out "${{ inputs.sites || '12000' }}" 12
+      - run: node tools/exempt.mjs out "${{ inputs.sites || '12000' }}" 12 "${{ inputs.shops || '4000' }}"
       - name: Publish
         working-directory: out
         env:

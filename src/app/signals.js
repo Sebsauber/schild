@@ -39,5 +39,53 @@ globalThis.schildKit = (() => {
     if (mailInLink()) s.add('mail');
     return { signs: [...s] };
   };
-  return { RULES, scan, dom };
+
+  // Fake shop signs on a shop's page. The background decides with the established sites and the exceptions (twin.js
+  // shopVerdict); the daily crawl records the real shops that show a sign anyway.
+  const IMPRINT = /impressum|imprint|anbieterkennzeichnung|legal[\s_-]?notice|rechtliche[s]?[\s_-]?(hinweise|informationen|angaben)|legal-info|mentions[\s_-]l[ée]gales/i;
+  const shop = () => {
+    const d = document, body = d.body;
+    if (!body) return null;
+    const text = (body.innerText || body.textContent || '').slice(0, 80000);
+    const host = u => { try { return new URL(u, location.href).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
+    const ld = [...d.querySelectorAll('script[type="application/ld+json"]')].map(e => e.textContent).join(' ').slice(0, 200000);
+    const cart = !!d.querySelector('a[href*="/cart" i],a[href*="warenkorb" i],a[href*="basket" i],form[action*="/cart" i],[class*="add-to-cart" i],[class*="add_to_cart" i],button[name="add"]');
+    const price = /\d[\d.,]*\s?(€|eur\b)|€\s?\d/i.test(text);
+    const isShop = price && (cart || /"@type"\s*:\s*"(Product|Offer)"/.test(ld) || !!d.querySelector('[itemtype*="schema.org/Product" i]')
+      || /warenkorb|in den einkaufswagen|add to cart|zur kasse/i.test(text));
+    const lang = (d.documentElement.lang || '').toLowerCase();
+    const german = lang.startsWith('de') || /\.(de|at|ch)$/.test(location.hostname) || (!lang && /\b(und|der|die|das|versand|kostenlos)\b/i.test(text.slice(0, 5000)));
+    const imprint = [...d.links].some(a => IMPRINT.test(`${a.textContent} ${a.getAttribute('href')} ${a.title}`)) || /impressum/i.test(text) || LEGAL.test(text)
+      // a footer that is not drawn yet often names the imprint's address in the page's own scripts and templates
+      || PATH.test(d.documentElement.outerHTML.slice(0, 3e6));
+    return {
+      shop: isShop, german, imprint,
+      canon: host(d.querySelector('link[rel=canonical]')?.href ?? ''),
+      og: host(d.querySelector('meta[property="og:url"]')?.content ?? ''),
+    };
+  };
+
+  // the address of an imprint page anywhere in the source ("/s/impressum", "\/pages\/impressum" in JSON)
+  const PATH = /["'=(\s](https?:\\?\/\\?\/[^"'\s<>]*)?(\\?\/[^"'\s<>]*)?\\?\/(impressum|imprint|legal-notice|legal_notice|anbieterkennzeichnung)([\/.?#"'\-_][^"'\s<>]*)?["'\s)]/i;
+  // The details an imprint must give under German law, not just the word (a missing page may repeat its address)
+  const LEGAL = /§\s*5\s*(tmg|ddg)|angaben\s+gem(ä|ae)(ß|ss)|ust[\s.-]*id|umsatzsteuer[\s-]*identifikation|handelsregister|registergericht|registernummer|vertretungsberechtigt|vertreten\s+durch|geschäftsführ|inhaber(in)?\s*:/i;
+  const plain = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+    .replace(/&auml;|&#228;/gi, 'ä').replace(/&szlig;|&#223;/gi, 'ß').replace(/&sect;|&#167;/gi, '§').replace(/&nbsp;|&#160;/gi, ' ');
+  // No imprint linked on this page: look for one on the shop's own server, at the usual addresses of shop systems and
+  // behind its contact, about and terms links (the law accepts an imprint there). Only the shop itself is asked.
+  const imprintProbe = async () => {
+    const home = new URL('/', location.href).href;
+    const near = [...document.links].filter(a => a.origin === location.origin && a.href !== home
+      && /kontakt|contact|über[\s-]?uns|ueber-uns|about|agb|rechtlich|legal|anbieter/i.test(`${a.textContent} ${a.pathname}`)).map(a => a.href.split('#')[0]);
+    const fixed = ['/impressum', '/pages/impressum', '/policies/legal-notice', '/imprint', '/info/impressum.html'].map(p => new URL(p, location.origin).href);
+    for (const u of [...new Set([...fixed, ...near])].slice(0, 9)) {
+      try {
+        const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(5000) });
+        if (!r.ok || r.url === home || !/html|text/i.test(r.headers.get('content-type') ?? '')) continue;
+        if (LEGAL.test(plain((await r.text()).slice(0, 500000)))) return true;
+      } catch {}
+    }
+    return false;
+  };
+  return { RULES, scan, dom, shop, imprintProbe };
 })();

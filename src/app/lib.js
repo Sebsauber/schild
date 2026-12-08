@@ -10,6 +10,8 @@ export const DEF = {
   feed: true,
   toast: true,
   fake: true,
+  // hint on shops without an imprint: about 1.6 in 100 real shops off the lists show that too, so it waits for a yes
+  shop: false,
 };
 
 export const newer = (a, b) => {

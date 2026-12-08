@@ -1,22 +1,23 @@
 // Daily crawl of real sites for the exception lists (branch "exempt"): which long established sites show a phishing
-// kit sign (src/app/signals.js) for honest reasons. On such a site that sign never counts.
+// kit sign or a fake shop sign (src/app/signals.js, shop signs as "shop-noimprint" ...) for honest reasons.
+// On such a site that sign never counts.
 //   exempt.json - per sign the sites that showed it, with the day first seen; grows with every run
 //   exempt.bin  - "sign:site" as sorted hash pairs, minus every site that turned up on a phishing list
 //   meta.json   - counts and where the crawl stands
 // Each run takes the next slice of the Tranco list past the top 100 000 (those count as known as a whole already),
-// opens each home page and its login page, and reads the page and its script files. Shared hosts never get in:
-// anyone can open a page on github.io or weebly.
-// Run: node tools/exempt.mjs [out dir] [sites] [parallel]
+// plus the next slice of its German-speaking domains (.de .at .ch), opens each home page and its login page, and
+// reads the page and its script files. Shared hosts never get in: anyone can open a page on github.io or weebly.
+// Run: node tools/exempt.mjs [out dir] [sites] [parallel] [German-speaking sites]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { SHARED, hosted, setData } from '../src/app/twin.js';
+import { SHARED, hosted, setData, shopVerdict } from '../src/app/twin.js';
 import { pack } from '../src/app/threats.js';
 import '../src/app/signals.js';
 
 const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const [out = at('.cache/exempt'), count = '12000', parallel = '10'] = process.argv.slice(2);
+const [out = at('.cache/exempt'), count = '12000', parallel = '10', shops = '4000'] = process.argv.slice(2);
 const cache = at('.cache/exempt-src');
 for (const d of [out, cache]) mkdirSync(d, { recursive: true });
 const KIT = readFileSync(at('src/app/signals.js'), 'utf8'), { scan } = globalThis.schildKit;
@@ -44,10 +45,10 @@ if (process.platform === 'win32') execFileSync(`${process.env.SystemRoot}/System
 else execFileSync('unzip', ['-oq', zip, '-d', cache]);
 const tranco = readFileSync(`${cache}/top-1m.csv`, 'utf8').split('\n').map(l => l.split(',')[1]?.trim().toLowerCase()).filter(Boolean).slice(PAST);
 
-// phishing lists: a site on one never gets an exception, whatever it showed
+// phishing lists (CERT Polska also names fake shops): a site on one never gets an exception, whatever it showed
 const phish = new Set();
 for (const url of ['https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt', 'https://openphish.com/feed.txt',
-  'https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt']) {
+  'https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt', 'https://hole.cert.pl/domains/v2/domains.txt']) {
   try { for (const l of lines(readFileSync(await fetchTo(url, 'phish.txt'), 'utf8'))) { const r = regOf(hostOf(l)); if (r) phish.add(r); } } catch (e) { console.log(e.message); }
 }
 
@@ -55,6 +56,10 @@ const statePath = `${out}/exempt.json`;
 const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : { cursor: 0, checked: 0, signs: {} };
 const start = state.cursor % tranco.length, slice = [];
 for (let i = 0; i < +count; i++) slice.push(tranco[(start + i) % tranco.length]);
+// German-speaking domains get their own, faster pass: the fake shop signs only count on German shops, so their
+// exceptions should be complete first (about 34 000 such domains past the top 100 000)
+const dach = tranco.filter(d => /\.(de|at|ch)$/.test(d)), shopStart = (state.shopCursor ?? 0) % dach.length, shopSlice = [];
+for (let i = 0; i < Math.min(+shops, dach.length); i++) shopSlice.push(dach[(shopStart + i) % dach.length]);
 
 const LOGIN = /\b(log\s?in|sign\s?in|anmelden|einloggen|login|my\s?account|mein\s?konto|connexion|se connecter|iniciar sesi[oó]n|accedi|inloggen|zaloguj|entrar|giriş|войти|ログイン|登录|로그인)\b/i;
 const browser = await chromium.launch();
@@ -70,10 +75,24 @@ const visit = async (ctx, url) => {
     r = await p.evaluate(re => {
       const k = globalThis.schildKit?.dom();
       const a = [...document.links].find(l => new RegExp(re, 'i').test(`${l.textContent} ${l.getAttribute('aria-label') ?? ''}`) && /^https?:$/.test(l.protocol));
-      return k && { ...k, login: a?.href ?? '' };
+      return k && { ...k, login: a?.href ?? '', shop: globalThis.schildKit.shop() };
     }, LOGIN.source).catch(() => null);
+    // a shop without an imprint at first look: like a visitor scroll down (late footers), then like the extension ask
+    // the shop's own server (signals.js imprintProbe)
+    if (r?.shop?.shop && r.shop.german && !r.shop.imprint) {
+      await p.mouse.move(400, 300).catch(() => {});
+      for (let i = 0; i < 15; i++) { await p.mouse.wheel(0, 1500).catch(() => {}); await p.waitForTimeout(250); }
+      await p.waitForTimeout(2000);
+      r.shop = await p.evaluate(async () => {
+        const s = globalThis.schildKit.shop();
+        if (s && !s.imprint) s.imprint = await globalThis.schildKit.imprintProbe();
+        return s;
+      }).catch(() => r.shop);
+    }
   }
   for (const s of r?.signs ?? []) signs.add(s);
+  // a real shop that shows a fake shop sign: the same decision the extension makes, without the exceptions
+  for (const s of (r?.shop && shopVerdict(hostOf(p.url()), r.shop)?.signs) || []) signs.add(`shop-${s}`);
   for (const t of await Promise.all(bodies)) for (const s of scan(t)) signs.add(s);
   const final = p.url();
   await p.close().catch(() => {});
@@ -81,7 +100,7 @@ const visit = async (ctx, url) => {
 };
 
 let done = 0, reached = 0, found = 0;
-const queue = [...slice];
+const queue = [...new Set([...slice, ...shopSlice])];
 await Promise.all(Array.from({ length: +parallel }, async () => {
   for (let site; (site = queue.shift());) {
     const reg = regOf(site);
@@ -103,19 +122,24 @@ await Promise.all(Array.from({ length: +parallel }, async () => {
       }
     } catch {}
     await ctx.close().catch(() => {});
-    if (++done % 500 === 0) console.log(done, 'von', slice.length, 'erreicht', reached, 'Merkmale', found);
+    if (++done % 500 === 0) console.log(done, 'von', queue.length + done, 'erreicht', reached, 'Merkmale', found);
   }
 }));
 await browser.close();
 
 state.cursor = (start + slice.length) % tranco.length;
+state.shopCursor = (shopStart + shopSlice.length) % dach.length;
 state.checked += reached;
 // once on a phishing list, out for good
 for (const sites of Object.values(state.signs)) for (const r of Object.keys(sites)) if (phish.has(r)) delete sites[r];
 writeFileSync(statePath, JSON.stringify(state));
 const keys = Object.entries(state.signs).flatMap(([s, sites]) => Object.keys(sites).map(r => `${s}:${r}`));
+// every established German-speaking domain (Tranco past the top 100 000) is an exception for all shop signs at once:
+// measured on live shops, 1 in 122 fake shops was on it, but all real shops without an imprint
+const shopSites = [...new Set(dach.map(regOf))].filter(r => r && !open(r) && !phish.has(r));
+keys.push(...shopSites.map(r => `shop:${r}`));
 writeFileSync(`${out}/exempt.bin`, pack(keys));
-const meta = { built: new Date().toISOString(), cursor: state.cursor, checked: state.checked, run: { sites: slice.length, reached },
+const meta = { built: new Date().toISOString(), cursor: state.cursor, shopCursor: state.shopCursor, checked: state.checked, shopSites: shopSites.length, run: { sites: slice.length + shopSlice.length, reached },
   signs: Object.fromEntries(Object.entries(state.signs).map(([s, sites]) => [s, Object.keys(sites).length])) };
 writeFileSync(`${out}/meta.json`, JSON.stringify(meta, null, 1));
 console.log(JSON.stringify(meta));

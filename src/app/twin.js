@@ -363,3 +363,23 @@ export function kitVerdict(rawHost, ev, exempt = () => false) {
   const hit = KIT_SIGNS.filter(s => ev.kit?.signs?.includes(s) && !exempt(s, reg));
   return hit.length ? { name: '', home: '', why: 'kit', signs: [...ev.asks.map(a => `ask:${a}`), ...hit.map(s => `kit:${s}`)] } : null;
 }
+
+// Fake shop signs (signals.js shop()), for a yellow hint on the page, never a block:
+//   noimprint  a German-speaking shop without an imprint, which every shop selling in Germany must have
+//   clone      the page gives another shop as its own address (canonical, og:url): a copied shop
+// Sites Schild knows and the real shops of the exception list (the daily crawl records real shops that show a sign
+// anyway, tools/exempt.mjs) never get it. Sister domains of one firm (shop.de and shop.at, shop.de and myshop.de) are no copy.
+export const SHOP_SIGNS = ['noimprint', 'clone'];
+export function shopVerdict(rawHost, ev, exempt = () => false) {
+  if (!D || !ev?.shop) return null;
+  const host = unicodeHost(rawHost.toLowerCase().replace(/\.$/, '').replace(/^www\./, ''));
+  if (SHARED.has(host) || /^[\d.]+$/.test(host)) return null;
+  const reg = siteOf(host);
+  // "shop:" names an established German-speaking site (exempt.mjs): none of the shop signs count there
+  if (!reg || D.real.has(reg) || isKnown(reg) || exempt('shop', reg)) return null;
+  const name = r => r.split('.')[0];
+  const other = [ev.canon, ev.og].map(o => o && siteOf(unicodeHost(String(o).toLowerCase())))
+    .find(o => o && o !== reg && !hosted(D.registrable(o) ?? o) && !name(o).includes(name(reg)) && !name(reg).includes(name(o)));
+  const signs = SHOP_SIGNS.filter(s => (s === 'noimprint' ? ev.german && ev.imprint === false : !!other) && !exempt(`shop-${s}`, reg));
+  return signs.length ? { signs, other: signs.includes('clone') ? other : '' } : null;
+}
