@@ -7,7 +7,7 @@ if (!/^[a-p]{32}$/.test(id)) throw new Error('usage: npm run store -- <extension
 const url = `https://chromewebstore.google.com/detail/${id}`;
 const edit = (file, fn) => writeFileSync(file, fn(readFileSync(file, 'utf8')));
 
-for (const f of ['docs/index.html', 'docs/impressum.html', 'docs/datenschutz.html', 'README.md'])
+for (const f of ['docs/index.html', 'docs/impressum.html', 'docs/datenschutz.html', 'docs/privacy.html', 'README.md'])
   edit(f, s => s.replaceAll('https://chromewebstore.google.com/search/Shield', url));
 edit('helper/host.json', s => {
   const j = JSON.parse(s), origin = `chrome-extension://${id}/`;
