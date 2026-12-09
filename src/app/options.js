@@ -1,4 +1,4 @@
-import { DNS, OPERA, ask, windows, bind, conf, host, save, settings, site, t } from './lib.js';
+import { DNS, OPERA, ask, windows, bind, conf, count, host, save, settings, site, t } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString();
@@ -38,7 +38,7 @@ const week = Array.from({ length: 7 }, (_, i) => {
 const sum = k => week.reduce((a, d) => a + d[k ?? 'all'], 0);
 const max = Math.max(1, ...week.map(d => d.all));
 $('total').textContent = fmt(sum());
-$('split').textContent = t('weekSplit', fmt(sum('pop')), fmt(sum('risk')));
+$('split').textContent = t('weekSplit', count('Pops', sum('pop'), fmt).join(''), count('Risks', sum('risk'), fmt).join(''));
 $('bars').append(...week.map(d => h('div', { title: fmt(d.all), style: `--h:${d.all / max}` }, d.day)));
 
 // Opera keeps its own switch for this and does not show the extension pref, so the row opens that page instead

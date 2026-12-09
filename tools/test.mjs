@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { policy, register, unregister } from './host.mjs';
 
@@ -161,6 +161,85 @@ const stats = sw && await sw.evaluate(async () => {
   return { tab: schildTabs[t?.id], scripts: (await chrome.scripting.getRegisteredContentScripts()).map(s => s.id) };
 });
 rows.push({ id: 'werbezähler', ok: stats?.tab?.ads > 0 ? 'ja' : 'NEIN' });
+
+const COUNTED = ['Ads', 'Pops', 'Risks', 'Cookies', 'Links'];
+const gaps = readdirSync(at('../i18n')).flatMap(f => {
+  const s = JSON.parse(readFileSync(at(`../i18n/${f}`), 'utf8')), rule = new Intl.PluralRules(f.slice(0, -5).replace('_', '-'));
+  const used = new Set([...Array.from({ length: 10001 }, (_, n) => rule.select(n)), 'other']), known = rule.resolvedOptions().pluralCategories;
+  return [...COUNTED.flatMap(k => [
+    ...[...used].filter(c => !s[`count${k}_${c}`]).map(c => `${f} count${k}_${c} fehlt`),
+    ...Object.keys(s).filter(x => x.startsWith(`count${k}_`)).flatMap(x => {
+      const c = x.slice(k.length + 6), n = s[x].split('$1').length - 1;
+      return !known.includes(c) ? [`${f} ${x} ist keine Form der Sprache`] : n > 1 || (!n && !['zero', 'one', 'two'].includes(c)) ? [`${f} ${x} hat $1 ${n}-mal`] : [];
+    }),
+  ]), ...['cookies', 'links'].filter(k => k in s).map(k => `${f} ${k} ist übrig`), ...s.weekSplit.includes('$1') && s.weekSplit.includes('$2') ? [] : [`${f} weekSplit`]];
+});
+rows.push({ id: 'zählformen', ok: gaps.length ? `NEIN (${gaps.length}: ${gaps.slice(0, 2).join('; ')})` : 'ja' });
+
+const FORMS = {
+  en: [
+    ['leiste-1', 'note', { ads: 1, cookies: 1, links: 1, pop: 1, risk: 1 }, 'Stopped: 1 ad or tracker · 1 cookie banner · 1 link tracker · 1 pop-up · 1 threat'],
+    ['leiste-n', 'note', { ads: 47, cookies: 2, links: 3, pop: 2, risk: 5 }, 'Stopped: 47 ads and trackers · 2 cookie banners · 3 link trackers · 2 pop-ups · 5 threats'],
+    ['popup-1', 'stats', { cookies: 1, links: 1 }, 'Also: 1 cookie banner · 1 link tracker'],
+    ['popup-n', 'stats', { cookies: 2, links: 3 }, 'Also: 2 cookie banners · 3 link trackers'],
+    ['woche', 'week', { pop: 1, risk: 2 }, 'including 1 pop-up and 2 threats'],
+  ],
+  ru: [
+    ['leiste', 'note', { ads: 21, cookies: 2, links: 5, pop: 3, risk: 11 }, 'Остановлено: 21 реклама или трекер · 2 баннера cookie · 5 трекеров в ссылках · 3 всплывающих окна · 11 угроз'],
+    ['popup', 'stats', { cookies: 1, links: 22 }, 'Ещё: 1 баннер cookie · 22 трекера в ссылках'],
+    ['woche', 'week', { pop: 0, risk: 1 }, 'из них 0 всплывающих окон и 1 угроза'],
+  ],
+};
+if (sw) for (const [lang, cases] of Object.entries(FORMS)) try {
+  const dir = at(`../.cache/profile-${lang}`);
+  rmSync(dir, { recursive: true, force: true });
+  const c = await chromium.launchPersistentContext(dir, {
+    ...BROWSER ? { executablePath: BROWSER } : { channel: 'chromium' }, headless: !flag('--show'), locale: lang,
+    args: [`--lang=${lang}`, `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
+  });
+  const w = c.serviceWorkers()[0] ?? await c.waitForEvent('serviceworker');
+  const app = `chrome-extension://${new URL(w.url()).host}/app/`;
+  const site = await c.newPage();
+  await site.goto(`${BASE}plural.html`);
+  const read = async (path, sel, stub, arg) => {
+    const p = await c.newPage();
+    await p.addInitScript(stub, arg);
+    await p.goto(app + path);
+    await p.waitForTimeout(1500);
+    const text = await p.locator(sel).textContent();
+    await p.close();
+    return text;
+  };
+  const run = {
+    note: async m => {
+      await site.evaluate(() => document.querySelectorAll('schild-sum').forEach(e => e.remove()));
+      await w.evaluate(m => chrome.tabs.query({ url: '*://a.localhost/plural.html' }).then(([t]) => chrome.tabs.sendMessage(t.id, m, { frameId: 0 })).catch(() => {}), { what: 'schild:sum', ...m });
+      await site.waitForTimeout(400);
+      const cdp = await c.newCDPSession(site);
+      const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
+      await cdp.detach();
+      const find = n => n.localName === 'schild-sum' ? n : [...n.children ?? [], ...n.shadowRoots ?? []].map(find).find(Boolean);
+      const text = n => n.nodeType === 3 ? n.nodeValue : n.localName === 'style' ? '' : [...n.shadowRoots ?? [], ...n.children ?? []].map(text).join('');
+      const host = find(root);
+      return host ? text(host) : 'keine Leiste';
+    },
+    stats: tab => read('popup.html', '#extra', tab => {
+      const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+      chrome.runtime.sendMessage = (m, ...a) => m?.what === 'schild:stats' ? Promise.resolve({ tab, days: {} }) : send(m, ...a);
+    }, tab),
+    week: day => read('options.html', '#split', day => {
+      const get = chrome.storage.local.get.bind(chrome.storage.local);
+      chrome.storage.local.get = k => k === 'schildDays' ? Promise.resolve({ schildDays: { [new Date().toLocaleDateString('sv')]: day } }) : get(k);
+    }, day),
+  };
+  for (const [id, kind, input, want] of cases) {
+    const got = await run[kind](input);
+    rows.push({ id: `${id}-${lang}`, ok: got === want ? 'ja' : `NEIN (${got})` });
+  }
+  await c.close();
+} catch (e) {
+  rows.push({ id: `formen-${lang}`, ok: `Fehler: ${e.message.split('\n')[0]}` });
+}
 
 console.table(rows.map(r => ({ ...r, ok: r.ok ?? (r.alive === r.want && !r.moved && (r.want || !r.created) ? 'ja' : 'NEIN') })));
 console.log(JSON.stringify(stats));

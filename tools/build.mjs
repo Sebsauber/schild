@@ -118,13 +118,14 @@ patch('js/scripting-manager.js', `        if ( excludeMatches.length !== 0 ) {
             }
         }
 `);
+const strings = f => Object.fromEntries(Object.entries({ ...read(at(`i18n/${f}`)), lang: f.slice(0, -5).replace('_', '-') }).map(([k, message]) => [`s_${k}`, { message }]));
 for (const f of readdirSync(at('i18n'))) {
   const dir = `${dist}/_locales/${f.slice(0, -5)}`, file = `${dir}/messages.json`;
-  const msgs = Object.fromEntries(Object.entries(read(at(`i18n/${f}`))).map(([k, message]) => [`s_${k}`, { message }]));
+  const msgs = strings(f);
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, JSON.stringify({ ...existsSync(file) && read(file), ...msgs }));
 }
-const fallback = Object.fromEntries(Object.entries(read(at('i18n/en.json'))).map(([k, message]) => [`s_${k}`, { message }]));
+const fallback = strings('en.json');
 for (const l of readdirSync(`${dist}/_locales`)) {
   const file = `${dist}/_locales/${l}/messages.json`, msgs = read(file);
   if (!msgs.s_name) writeFileSync(file, JSON.stringify({ ...msgs, ...fallback }));
