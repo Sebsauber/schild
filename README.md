@@ -4,7 +4,7 @@ Alle Blocker, eine Erweiterung: Shield sperrt Werbung, Tracker, Cookie-Banner, h
 
 <img src="docs/img/popup-light.png" alt="Das Fenster von Shield" width="300">
 
-**Installieren:** [Chrome Web Store](https://chromewebstore.google.com/search/Shield) · **Webseite:** https://sebsauber.github.io/schild/
+**Installieren:** [Chrome Web Store](https://chromewebstore.google.com/detail/oigohghjldnnlelljdmkbgfomccfclka) · **Webseite:** https://sebsauber.github.io/schild/
 
 ## Was Shield macht
 

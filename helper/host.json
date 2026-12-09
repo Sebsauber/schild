@@ -3,5 +3,8 @@
   "description": "Shield DNS",
   "path": "dns.cmd",
   "type": "stdio",
-  "allowed_origins": ["chrome-extension://gjocngjlfbmaiimpedidpboeaeojikgm/"]
+  "allowed_origins": [
+    "chrome-extension://gjocngjlfbmaiimpedidpboeaeojikgm/",
+    "chrome-extension://oigohghjldnnlelljdmkbgfomccfclka/"
+  ]
 }
