@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, r
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const UBOL = '2026.1204.2038';
+const UBOL = '2026.1210.1510';
 const EXTRA = ['annoyances-cookies', 'annoyances-notifications', 'adguard-spyware-url'];
 
 const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
