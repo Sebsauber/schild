@@ -7,7 +7,10 @@
 // Each run takes the next slice of the Tranco list past the top 100 000 (those count as known as a whole already),
 // plus the next slice of its German-speaking domains (.de .at .ch), opens each home page and its login page, and
 // reads the page and its script files. Shared hosts never get in: anyone can open a page on github.io or weebly.
-// Run: node tools/exempt.mjs [out dir] [sites] [parallel] [German-speaking sites]
+// A run stops taking new sites after [minutes] and moves the cursors only past what it checked, so it always gets to
+// publish (a hosted runner was shut down after about 80 minutes, halfway through a full slice). Chromium is started
+// fresh every BATCH sites, its memory grows over thousands of pages.
+// Run: node tools/exempt.mjs [out dir] [sites] [parallel] [German-speaking sites] [minutes]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +20,8 @@ import { pack } from '../src/app/threats.js';
 import '../src/app/signals.js';
 
 const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const [out = at('.cache/exempt'), count = '12000', parallel = '10', shops = '4000'] = process.argv.slice(2);
+const [out = at('.cache/exempt'), count = '12000', parallel = '10', shops = '4000', minutes = '60'] = process.argv.slice(2);
+const until = Date.now() + +minutes * 6e4, BATCH = 1000;
 const cache = at('.cache/exempt-src');
 for (const d of [out, cache]) mkdirSync(d, { recursive: true });
 const KIT = readFileSync(at('src/app/signals.js'), 'utf8'), { scan } = globalThis.schildKit;
@@ -62,7 +66,6 @@ const dach = tranco.filter(d => /\.(de|at|ch)$/.test(d)), shopStart = (state.sho
 for (let i = 0; i < Math.min(+shops, dach.length); i++) shopSlice.push(dach[(shopStart + i) % dach.length]);
 
 const LOGIN = /\b(log\s?in|sign\s?in|anmelden|einloggen|login|my\s?account|mein\s?konto|connexion|se connecter|iniciar sesi[oó]n|accedi|inloggen|zaloguj|entrar|giriş|войти|ログイン|登录|로그인)\b/i;
-const browser = await chromium.launch();
 const visit = async (ctx, url) => {
   const p = await ctx.newPage(), bodies = [], signs = new Set();
   p.on('response', r => { if (r.request().resourceType() === 'script' && bodies.length < 30) bodies.push(r.text().then(t => t.slice(0, 3e6), () => '')); });
@@ -100,35 +103,43 @@ const visit = async (ctx, url) => {
 };
 
 let done = 0, reached = 0, found = 0;
-const queue = [...new Set([...slice, ...shopSlice])];
-await Promise.all(Array.from({ length: +parallel }, async () => {
-  for (let site; (site = queue.shift());) {
-    const reg = regOf(site);
-    if (open(reg) || phish.has(reg)) { done++; continue; }
-    const ctx = await browser.newContext({ acceptDownloads: false, ignoreHTTPSErrors: false });
-    ctx.setDefaultTimeout(20000);
-    try {
-      let v = await visit(ctx, `https://${site}/`);
-      if (!v.ok) v = await visit(ctx, `http://${site}/`);
-      // only what the site itself serves: a redirect elsewhere (a parked or sold domain) proves nothing for it
-      if (v.ok && regOf(hostOf(v.final)) === reg) {
-        reached++;
-        const signs = new Set(v.signs);
-        if (v.login && regOf(hostOf(v.login)) === reg && v.login !== v.final) {
-          const w = await visit(ctx, v.login);
-          if (w.ok && regOf(hostOf(w.final)) === reg) for (const s of w.signs) signs.add(s);
+const queue = [...new Set([...slice, ...shopSlice])], taken = new Set();
+while (queue.length && Date.now() < until) {
+  const batch = queue.splice(0, BATCH), browser = await chromium.launch();
+  await Promise.all(Array.from({ length: +parallel }, async () => {
+    for (let site; Date.now() < until && (site = batch.shift());) {
+      taken.add(site);
+      const reg = regOf(site);
+      if (open(reg) || phish.has(reg)) { done++; continue; }
+      const ctx = await browser.newContext({ acceptDownloads: false, ignoreHTTPSErrors: false });
+      ctx.setDefaultTimeout(20000);
+      try {
+        let v = await visit(ctx, `https://${site}/`);
+        if (!v.ok) v = await visit(ctx, `http://${site}/`);
+        // only what the site itself serves: a redirect elsewhere (a parked or sold domain) proves nothing for it
+        if (v.ok && regOf(hostOf(v.final)) === reg) {
+          reached++;
+          const signs = new Set(v.signs);
+          if (v.login && regOf(hostOf(v.login)) === reg && v.login !== v.final) {
+            const w = await visit(ctx, v.login);
+            if (w.ok && regOf(hostOf(w.final)) === reg) for (const s of w.signs) signs.add(s);
+          }
+          for (const s of signs) { (state.signs[s] ??= {})[reg] ??= day; found++; }
         }
-        for (const s of signs) { (state.signs[s] ??= {})[reg] ??= day; found++; }
-      }
-    } catch {}
-    await ctx.close().catch(() => {});
-    if (++done % 500 === 0) console.log(done, 'von', queue.length + done, 'erreicht', reached, 'Merkmale', found);
-  }
-}));
-await browser.close();
+      } catch {}
+      await ctx.close().catch(() => {});
+      if (++done % 500 === 0) console.log(done, 'von', queue.length + batch.length + done, 'erreicht', reached, 'Merkmale', found);
+    }
+  }));
+  await browser.close().catch(() => {});
+}
+// the cursors move past the leading part of each slice that was checked; the rest comes first next time
+const lead = list => { let n = 0; while (n < list.length && taken.has(list[n])) n++; return n; };
+const sliceDone = lead(slice), shopDone = lead(shopSlice);
+if (sliceDone < slice.length || shopDone < shopSlice.length) console.log('Zeit um nach', done, 'Seiten');
 
-state.cursor = (start + slice.length) % tranco.length;
-state.shopCursor = (shopStart + shopSlice.length) % dach.length;
+state.cursor = (start + sliceDone) % tranco.length;
+state.shopCursor = (shopStart + shopDone) % dach.length;
 state.checked += reached;
 // once on a phishing list, out for good
 for (const sites of Object.values(state.signs)) for (const r of Object.keys(sites)) if (phish.has(r)) delete sites[r];
@@ -139,7 +150,7 @@ const keys = Object.entries(state.signs).flatMap(([s, sites]) => Object.keys(sit
 const shopSites = [...new Set(dach.map(regOf))].filter(r => r && !open(r) && !phish.has(r));
 keys.push(...shopSites.map(r => `shop:${r}`));
 writeFileSync(`${out}/exempt.bin`, pack(keys));
-const meta = { built: new Date().toISOString(), cursor: state.cursor, shopCursor: state.shopCursor, checked: state.checked, shopSites: shopSites.length, run: { sites: slice.length + shopSlice.length, reached },
+const meta = { built: new Date().toISOString(), cursor: state.cursor, shopCursor: state.shopCursor, checked: state.checked, shopSites: shopSites.length, run: { sites: done, reached },
   signs: Object.fromEntries(Object.entries(state.signs).map(([s, sites]) => [s, Object.keys(sites).length])) };
 writeFileSync(`${out}/meta.json`, JSON.stringify(meta, null, 1));
 console.log(JSON.stringify(meta));
