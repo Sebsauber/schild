@@ -1,0 +1,17 @@
+{
+ "built": "2026-12-12T08:02:19.476Z",
+ "phish": 172749,
+ "phishBuilt": "2026-12-12T08:02:19.476Z",
+ "fresh": 625,
+ "sources": {
+  "openphish": 300,
+  "pdbLinks": 3,
+  "pdbDomains": 3,
+  "certpl": 131870,
+  "phishingFilter": 40479
+ },
+ "malware": 55751,
+ "malwareBuilt": "2026-12-12T08:02:19.476Z",
+ "established": 1000000,
+ "license": "phish.bin and fresh.bin: CC BY-SA 4.0 (contain phishing-filter by malware-filter, CC BY-SA 4.0)"
+}
