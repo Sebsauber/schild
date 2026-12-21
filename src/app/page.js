@@ -97,7 +97,7 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
       return post === undefined ? [pre] : [pre, make('b', n.toLocaleString()), post];
     };
     const parts = [['ads', 'Ads'], ['cookies', 'Cookies'], ['links', 'Links'], ['pop', 'Pops'], ['risk', 'Risks']].filter(([k]) => m[k] > 0);
-    const host = make('schild-sum', '', { popover: 'manual' });
+    const host = make('schild-sum', '', { popover: 'manual', dir: chrome.i18n.getMessage('@@bidi_dir') });
     host.style.cssText = 'position:fixed;inset:16px 16px auto auto;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:auto';
     const pill = make('div');
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -241,7 +241,7 @@ button:hover{background:#0000000f}button:active{transform:scale(.97)}button:focu
   const shopHint = m => {
     if (window !== top || document.querySelector('schild-shop')) return;
     const t = (k, ...a) => chrome.i18n.getMessage(`s_${k}`, a);
-    const host = make('schild-shop', '', { popover: 'manual' });
+    const host = make('schild-shop', '', { popover: 'manual', dir: chrome.i18n.getMessage('@@bidi_dir') });
     host.style.cssText = 'position:fixed;inset:16px auto auto 50%;transform:translateX(-50%);margin:0;padding:0;border:0;background:none;overflow:visible';
     const card = make('div');
     card.setAttribute('role', 'alert');
@@ -273,7 +273,7 @@ button:hover{background:#0000000f}button:active{transform:scale(.97)}button:focu
     last = m.url;
     count++;
     if (!box) {
-      const host = make('schild-toast', '', { popover: 'manual' });
+      const host = make('schild-toast', '', { popover: 'manual', dir: chrome.i18n.getMessage('@@bidi_dir') });
       host.style.cssText = 'position:fixed;inset:auto auto 24px 24px;margin:0;padding:0;border:0;background:none;overflow:visible';
       box = make('div');
       box.append(make('span'), make('button', chrome.i18n.getMessage('s_open'), { onclick: () => { send('open', last); hide(); } }),

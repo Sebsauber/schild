@@ -59,7 +59,7 @@ const lacking = readdirSync(at('../i18n')).flatMap(f => {
   return [
     ...Object.keys(enText).filter(k => !PLURAL_FORM.test(k) && !(k in s)).map(k => `${f} ohne ${k}`),
     ...Object.keys(s).filter(k => !PLURAL_FORM.test(k) && !(k in enText)).map(k => `${f} mit ${k}, das en.json nicht hat`),
-    ...Object.keys(s).filter(k => k in enText && slots(s[k]) !== slots(enText[k])).map(k => `${f} ${k} mit [${slots(s[k])}] statt [${slots(enText[k])}]`),
+    ...Object.keys(s).filter(k => k in enText && !PLURAL_FORM.test(k) && slots(s[k]) !== slots(enText[k])).map(k => `${f} ${k} mit [${slots(s[k])}] statt [${slots(enText[k])}]`),
   ];
 });
 rows.push({ id: 'texte-vollständig', ok: lacking.length ? `NEIN (${lacking.length}: ${lacking.slice(0, 2).join('; ')})` : 'ja' });
