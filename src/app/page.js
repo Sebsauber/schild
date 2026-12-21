@@ -90,8 +90,13 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
 .off{opacity:0;transform:translateY(-14px) scale(.96)}svg{width:18px;height:18px;fill:#83d5c3;flex:none}b{font-weight:700}
 @media (prefers-reduced-motion:reduce){div{transition:opacity .2s}}`;
   const summary = m => {
-    const t = k => chrome.i18n.getMessage(`s_${k}`);
-    const parts = [['ads', 'ads'], ['cookies', 'cookies'], ['links', 'links'], ['pop', 'pops'], ['risk', 'risks']].filter(([k]) => m[k] > 0);
+    const t = (k, ...a) => chrome.i18n.getMessage(`s_${k}`, a);
+    const counted = (key, n) => {
+      const form = c => t(`count${key}_${c}`, '\uE000');
+      const [pre, post] = (form(new Intl.PluralRules(t('lang')).select(n)) || form('other')).split('\uE000');
+      return post === undefined ? [pre] : [pre, make('b', n.toLocaleString()), post];
+    };
+    const parts = [['ads', 'Ads'], ['cookies', 'Cookies'], ['links', 'Links'], ['pop', 'Pops'], ['risk', 'Risks']].filter(([k]) => m[k] > 0);
     const host = make('schild-sum', '', { popover: 'manual' });
     host.style.cssText = 'position:fixed;inset:16px 16px auto auto;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:auto';
     const pill = make('div');
@@ -101,7 +106,7 @@ transition:transform .5s linear(0,.108,.329,.561,.753,.89,.975,1.02,1.037,1.037,
     path.setAttribute('d', 'M467-85q-6-1-12-3-135-45-215-166.5T160-516v-189q0-25 14.5-45t37.5-29l240-90q14-5 28-5t28 5l240 90q23 9 37.5 29t14.5 45v189q0 140-80 261.5T505-88q-6 2-12 3t-13 1q-7 0-13-1Z');
     icon.append(path);
     const text = make('span', `${t('sumHead')} `);
-    parts.forEach(([k, label], i) => text.append(...i ? [' · '] : [], make('b', m[k].toLocaleString()), ` ${t(label)}`));
+    parts.forEach(([k, key], i) => text.append(...i ? [' · '] : [], ...counted(key, m[k])));
     pill.append(icon, text);
     host.attachShadow({ mode: 'closed' }).append(make('style', SUM), pill);
     document.documentElement.append(host);

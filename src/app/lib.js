@@ -28,6 +28,11 @@ export const BROWSER_VERSION = opera?.version ?? '';
 export const OPERA = BROWSER !== 'Chrome';
 // texts that name the browser have their own Opera key: grammar differs by language (Korean "Chrome이", "Opera가")
 export const t = (k, ...a) => chrome.i18n.getMessage(`s_${k}`, a.map(String));
+export const count = (key, n, num = String) => {
+  const form = c => t(`count${key}_${c}`, '\uE000');
+  const [pre, post] = (form(new Intl.PluralRules(t('lang')).select(n)) || form('other')).split('\uE000');
+  return post === undefined ? [pre] : [pre, num(n), post];
+};
 export const settings = page => chrome.tabs.create({ url: `chrome://settings/${page}` });
 
 export const DNS = [

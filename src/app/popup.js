@@ -1,4 +1,4 @@
-import { BROWSER, BROWSER_VERSION, DNS, OPERA, ask, bind, conf, host, newer, save, settings, site, t, windows } from './lib.js';
+import { BROWSER, BROWSER_VERSION, DNS, OPERA, ask, bind, conf, count, host, newer, save, settings, site, t, windows } from './lib.js';
 
 const $ = id => document.getElementById(id);
 const fmt = n => (n ?? 0).toLocaleString();
@@ -26,9 +26,9 @@ const render = async fresh => {
   counts = Object.fromEntries(['ads', 'pop', 'risk', 'cookies', 'links'].map(k => [k, now[k] ?? 0]));
   preview();
   for (const k of ['ads', 'pop', 'risk']) $(k).textContent = fmt(now[k]);
-  const extra = [['cookies', 'cookies'], ['links', 'links']].filter(([k]) => now[k] > 0);
+  const extra = [['cookies', 'Cookies'], ['links', 'Links']].filter(([k]) => now[k] > 0);
   $('extra').hidden = !extra.length;
-  $('extra').replaceChildren(`${t('extraHead')} `, ...extra.flatMap(([k, label], i) => [...i ? [' · '] : [], h('b', { textContent: fmt(now[k]) }), ` ${t(label)}`]));
+  $('extra').replaceChildren(`${t('extraHead')} `, ...extra.flatMap(([k, key], i) => [...i ? [' · '] : [], ...count(key, now[k], n => h('b', { textContent: fmt(n) }))]));
   const d = days[new Date().toLocaleDateString('sv')] ?? {};
   $('today').textContent = t('today', fmt(['ads', 'cookies', 'links', 'pop', 'risk'].reduce((a, k) => a + (d[k] ?? 0), 0)));
 };
