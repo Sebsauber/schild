@@ -92,6 +92,33 @@ for (const f of readdirSync(mainDir).filter(f => f.endsWith('.js') && !/^(script
 }
 writeFileSync(`${dist}/app/direct.json`, JSON.stringify([...direct].sort()));
 
+const loadsRemoteScript = s => /createElement\(\s*["'`]script/i.test(s) && /https?:\/\//i.test(s);
+for (const world of ['main', 'isolated']) {
+  const dir = `${dist}/rulesets/scripting/scriptlet/${world}`;
+  for (const f of readdirSync(dir)) {
+    let s = readFileSync(`${dir}/${f}`, 'utf8');
+    const line = name => s.match(new RegExp(`const ${name} = /\\* \\d+ \\*/ (\\[.*?\\]);\\n`))?.[1];
+    const args = JSON.parse(line('args') ?? '[]');
+    const remote = new Set(args.map((a, i) => loadsRemoteScript(a) ? i : -1).filter(i => i >= 0));
+    if (!remote.size) continue;
+    const lists = JSON.parse(line('arglists')).map(l => JSON.parse(`[${l}]`).slice(1).some(i => remote.has(i)) ? '' : l);
+    for (const [name, value] of [['arglists', lists], ['args', args.map((a, i) => remote.has(i) ? '' : a)]]) {
+      const old = line(name);
+      s = s.replace(old, () => JSON.stringify(value));
+    }
+    writeFileSync(`${dir}/${f}`, s);
+    console.log(`${world}/${f}: ${remote.size} filters that load a remote script left out`);
+  }
+}
+const REMOTE_SCRIPT = [
+  /\.src\s*=\s*\\*["'`](?:https?:)?\/\/[^"'`\\]+\.m?js/i,
+  /createElement\(\\*["'`]script\\*["'`]\)[^\n]{0,300}?https?:\/\//i,
+];
+for (const f of readdirSync(dist, { recursive: true }).filter(f => /\.(m?js|html)$/.test(f))) {
+  const s = readFileSync(`${dist}/${f}`, 'utf8');
+  for (const rx of REMOTE_SCRIPT) if (rx.test(s)) throw new Error(`${f}: loads a remote script: ${s.match(rx)[0].slice(0, 200)}`);
+}
+
 const patch = (file, from, to) => {
   const path = `${dist}/${file}`, s = readFileSync(path, 'utf8'), n = s.split(from).length - 1;
   if (n !== 1) throw new Error(`${file}: patch anchor found ${n} times, expected once`);
