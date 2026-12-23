@@ -88,5 +88,5 @@ jobs:
         run: |
           title='Prüfung der Fake-Seiten-Daten fehlgeschlagen'
           [ -n "$(gh issue list --state open --search "in:title $title" --json number --jq '.[].number')" ] && exit 0
-          { echo "Der tägliche Lauf ist gescheitert: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo '```'; cat check.log 2>/dev/null | tail -40; echo '```'; } > body.md
+          { echo "Der tägliche Lauf ist gescheitert: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; echo '```'; tail -40 check.log 2>/dev/null || true; echo '```'; } > body.md
           gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body-file body.md
