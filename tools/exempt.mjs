@@ -21,7 +21,7 @@ import '../src/app/signals.js';
 
 const at = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const [out = at('.cache/exempt'), count = '12000', parallel = '10', shops = '4000', minutes = '60'] = process.argv.slice(2);
-const until = Date.now() + +minutes * 6e4, BATCH = 1000;
+const until = Date.now() + +minutes * 6e4, BATCH = 1000, SITE = 120000;
 const cache = at('.cache/exempt-src');
 for (const d of [out, cache]) mkdirSync(d, { recursive: true });
 const KIT = readFileSync(at('src/app/signals.js'), 'utf8'), { scan } = globalThis.schildKit;
@@ -113,7 +113,10 @@ while (queue.length && Date.now() < until) {
       if (open(reg) || phish.has(reg)) { done++; continue; }
       const ctx = await browser.newContext({ acceptDownloads: false, ignoreHTTPSErrors: false });
       ctx.setDefaultTimeout(20000);
-      try {
+      // a site may hang a step that has no timeout of its own (page.evaluate, a script response that never ends):
+      // after SITE ms the context is closed, which ends every pending step, so a worker never stalls the run
+      let timer;
+      const work = (async () => {
         let v = await visit(ctx, `https://${site}/`);
         if (!v.ok) v = await visit(ctx, `http://${site}/`);
         // only what the site itself serves: a redirect elsewhere (a parked or sold domain) proves nothing for it
@@ -126,12 +129,15 @@ while (queue.length && Date.now() < until) {
           }
           for (const s of signs) { (state.signs[s] ??= {})[reg] ??= day; found++; }
         }
-      } catch {}
-      await ctx.close().catch(() => {});
+      })();
+      work.catch(() => {});
+      await Promise.race([work, new Promise(res => { timer = setTimeout(res, SITE); })]).catch(() => {});
+      clearTimeout(timer);
+      await Promise.race([ctx.close().catch(() => {}), new Promise(res => setTimeout(res, 10000))]);
       if (++done % 500 === 0) console.log(done, 'von', queue.length + batch.length + done, 'erreicht', reached, 'Merkmale', found);
     }
   }));
-  await browser.close().catch(() => {});
+  await Promise.race([browser.close().catch(() => {}), new Promise(res => setTimeout(res, 30000))]);
 }
 // the cursors move past the leading part of each slice that was checked; the rest comes first next time
 const lead = list => { let n = 0; while (n < list.length && taken.has(list[n])) n++; return n; };
