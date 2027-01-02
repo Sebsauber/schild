@@ -1,0 +1,22 @@
+{
+ "built": "2027-01-02T08:51:48.191Z",
+ "cursor": 167247,
+ "shopCursor": 305,
+ "checked": 152692,
+ "shopSites": 35239,
+ "run": {
+  "sites": 5144,
+  "reached": 3843
+ },
+ "signs": {
+  "noindex": 28799,
+  "obf": 6909,
+  "geo": 3344,
+  "nolinks": 26999,
+  "dead": 1084,
+  "lock": 8950,
+  "shop-clone": 14,
+  "exfil": 24,
+  "shop-noimprint": 113
+ }
+}
